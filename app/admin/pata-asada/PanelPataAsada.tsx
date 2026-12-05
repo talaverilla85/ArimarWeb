@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react'
 import InstallPataAdmin from './InstallPataAdmin'
 import Link from 'next/link'
+import {PATA_CAPACIDAD_MAX_CONFIGURABLE} from '@/lib/pataAsadaConfig'
 import {operationalDay} from '@/lib/pataReservasDates'
 type Day={date:string;capacity:number;occupied:number;available:number;blocked:boolean;note:string|null}
 type ManualPaymentMethod='PENDING'|'CARD'|'CASH'|'MONEI'
@@ -181,7 +182,7 @@ export default function PanelPataAsada(){
  async function submitManual(event:React.FormEvent<HTMLFormElement>){
   event.preventDefault()
   if(loading||loadingCalendar||!current||current.blocked||historical||current.available<1)return
-  const confirmedQuantity=Math.min(quantity,current.available)
+  const confirmedQuantity=Math.min(3,quantity,current.available)
   setLoading(true);setManualFeedback('');setMessage('')
   try{
    if(paymentMethod!=='PENDING'&&(!paymentDate||!paymentReceipt.trim()||paymentDate>today))
@@ -353,7 +354,7 @@ export default function PanelPataAsada(){
           selected===d.date?'border-[#207F85] ring-2 ring-[#207F85]/50 ':'border-slate-200 ')+
          (past?'bg-rose-100 text-rose-800 hover:border-rose-500 ':
           d.blocked?'bg-slate-200 ':d.available===0?'bg-rose-50 ':
-          d.available===3?'bg-teal-50 ':'bg-amber-50 ')}>
+          d.available>=3?'bg-teal-50 ':'bg-amber-50 ')}>
          <span className="block text-sm font-bold sm:text-base">{Number(d.date.slice(-2))}</span>
          <span className="mt-1 block text-base font-black sm:text-xl">{d.blocked?'×':d.available}</span>
          <span className="block text-[9px] leading-tight sm:text-xs">
@@ -363,7 +364,7 @@ export default function PanelPataAsada(){
       })}
      </div>}
    <div className="mt-4 flex flex-wrap gap-3 text-xs text-slate-600">
-    <span>🟢 3 disponibles</span><span>🟡 1 o 2 disponibles</span>
+    <span>🟢 3 o más disponibles</span><span>🟡 1 o 2 disponibles</span>
     <span>🔴 Completo</span><span>⚪ Bloqueado</span>
     <span className="font-semibold text-rose-800">▣ Día pasado</span>
     <span className="font-semibold text-[#207F85]">▢ Hoy (borde destacado)</span>
@@ -499,7 +500,7 @@ export default function PanelPataAsada(){
        Capacidad máxima de esta fecha
        <select className={input+' mt-2'} value={capacity} disabled={historical||loading}
         onChange={e=>setCapacity(Number(e.target.value))}>
-        {[0,1,2,3].map(n=><option key={n} value={n}>{n} {n===1?'pata':'patas'}</option>)}
+        {Array.from({length:PATA_CAPACIDAD_MAX_CONFIGURABLE+1},(_,i)=>i).map(n=><option key={n} value={n}>{n} {n===1?'pata':'patas'}</option>)}
        </select>
       </label>
       <label className="flex items-center gap-3 text-sm font-semibold">
@@ -625,8 +626,8 @@ export default function PanelPataAsada(){
        </label>
        <label className="block text-sm font-semibold">Número de patas enteras
         <select className={input+' mt-2 min-h-12 text-base'} disabled={loading}
-         value={Math.min(quantity,current.available)} onChange={e=>setQuantity(Number(e.target.value))}>
-         {Array.from({length:current.available},(_,i)=>i+1).map(n=><option key={n} value={n}>
+         value={Math.min(3,quantity,current.available)} onChange={e=>setQuantity(Number(e.target.value))}>
+         {Array.from({length:Math.min(3,current.available)},(_,i)=>i+1).map(n=><option key={n} value={n}>
           {n} {n===1?'pata':'patas'} · {n*90} €
          </option>)}
         </select>
@@ -668,9 +669,9 @@ export default function PanelPataAsada(){
        </label>
        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 sm:col-span-2">
         <div><p className="text-xs font-medium text-slate-500">Total del encargo</p>
-         <p className="text-2xl font-black text-slate-900">{Math.min(quantity,current.available)*90} €</p>
+         <p className="text-2xl font-black text-slate-900">{Math.min(3,quantity,current.available)*90} €</p>
         </div>
-        <button type="submit" disabled={loading||loadingCalendar||Math.min(quantity,current.available)<1}
+        <button type="submit" disabled={loading||loadingCalendar||Math.min(3,quantity,current.available)<1}
          className="min-h-14 rounded-xl bg-[#207F85] px-6 py-3 text-base font-extrabold text-white disabled:opacity-50">
          {loading?'Guardando…':'Confirmar reserva'}
         </button>

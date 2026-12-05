@@ -4,7 +4,7 @@ import {useEffect,useRef,useState,type FormEvent,type KeyboardEvent} from 'react
 import Link from 'next/link'
 import CalendarioPataCliente from './CalendarioPataCliente'
 import {getWhatsAppUrl,siteConfig} from '@/lib/siteConfig'
-import {PATA_PRECIO_EUR,PATA_PESO_FINAL_KG_APROX,PATA_PESO_CRUDO_KG_APROX} from '@/lib/pataAsadaConfig'
+import {PATA_PRECIO_EUR,PATA_PESO_FINAL_KG_APROX,PATA_PESO_CRUDO_KG_APROX,PATA_CAPACIDAD_MAX_CONFIGURABLE} from '@/lib/pataAsadaConfig'
 
 // Production explicitly keeps payment disabled; MONEI stays on sandbox branch.
 const PAYMENT_TEST=false
@@ -50,7 +50,7 @@ async function fetchAvailability(from:string,to:string,signal?:AbortSignal){
  const entries:Record<string,number>={}
  for(const row of data.days as PublicDay[]){
   if(row&&typeof row.date==='string'&&Number.isInteger(row.available)
-    &&row.available>=1&&row.available<=3)entries[row.date]=row.available
+    &&row.available>=1&&row.available<=PATA_CAPACIDAD_MAX_CONFIGURABLE)entries[row.date]=row.available
  }
  return entries
 }

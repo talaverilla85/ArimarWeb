@@ -232,7 +232,7 @@ export default function PanelMostradorPata(){
    <div>
     <p className="text-xs font-extrabold uppercase tracking-wider text-[#207F85]">AriMar · Mostrador</p>
     <h1 className="mt-2 text-2xl font-black sm:text-3xl">Reservas de pata asada</h1>
-    <p className="mt-2 text-sm text-slate-600">Máximo 3 patas por día · 90 € por unidad · Recogida 11:30–16:00 h</p>
+    <p className="mt-2 text-sm text-slate-600">Capacidad según fecha · 90 € por unidad · Recogida 11:30–16:00 h</p>
    </div>
    <button type="button" onClick={()=>void logout()}
     className="min-h-12 rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold">Salir</button>
@@ -300,7 +300,7 @@ export default function PanelMostradorPata(){
         (past||leadTimeBlocked?'bg-rose-100 text-rose-800 ':
          d.blocked?'bg-slate-200 text-slate-700 ':
          d.available===0?'bg-rose-50 text-slate-900 ':
-         d.available===3?'bg-teal-50 text-slate-900 ':'bg-amber-50 text-slate-900 ')+
+         d.available>=3?'bg-teal-50 text-slate-900 ':'bg-amber-50 text-slate-900 ')+
         (canBook?'hover:border-[#207F85] cursor-pointer':'cursor-default')}>
        <span className="block text-sm font-bold sm:text-base">{i+1}</span>
        {!leadTimeBlocked&&<>
@@ -313,7 +313,7 @@ export default function PanelMostradorPata(){
      })}
     </div>}
     <div className="mt-4 flex flex-wrap gap-3 text-xs text-slate-600">
-     <span>🟢 3 disponibles</span><span>🟡 1–2 disponibles</span>
+     <span>🟢 3 o más disponibles</span><span>🟡 1–2 disponibles</span>
      <span>🔴 Completo</span><span>⚪ Bloqueado</span>
      <span className="font-semibold text-rose-800">▣ Día pasado</span>
      <span className="font-semibold text-[#207F85]">▢ Hoy (borde)</span>

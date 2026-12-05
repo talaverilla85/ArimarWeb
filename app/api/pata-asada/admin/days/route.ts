@@ -1,4 +1,5 @@
 import {NextResponse} from 'next/server'
+import {PATA_CAPACIDAD_MAX_CONFIGURABLE} from '@/lib/pataAsadaConfig'
 import {validAdmin,validOrigin} from '@/lib/pataReservasAdmin'
 import {getDays,configureDay,reservationsReady} from '@/lib/pataReservasDb'
 import {dateISO,dateRange,operationalDay} from '@/lib/pataReservasDates'
@@ -20,7 +21,7 @@ export async function PATCH(request:Request){
  try{
   const a=await parseBody(request),date=a.date,capacity=a.capacity,blocked=a.blocked,note=str(a.note??'',250)
   if(!dateISO(date)||date<operationalDay()
-   ||typeof capacity!=='number'||!Number.isInteger(capacity)||Number(capacity)<0||Number(capacity)>3
+   ||typeof capacity!=='number'||!Number.isInteger(capacity)||Number(capacity)<0||Number(capacity)>PATA_CAPACIDAD_MAX_CONFIGURABLE
    ||typeof blocked!=='boolean'||note===null)
    return NextResponse.json({error:'Datos incorrectos'},{status:400,headers:noStore})
   await configureDay({date,capacity:Number(capacity),blocked,note})
