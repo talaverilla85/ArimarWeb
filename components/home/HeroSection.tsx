@@ -2,11 +2,36 @@ import Link from 'next/link'
 import Image from 'next/image'
 import SinGlutenBlock from '@/components/SinGlutenBlock'
 import { siteConfig } from '@/lib/siteConfig'
+import { connection } from 'next/server'
+import { canaryDate, earliestNavidadPickup, isNavidadCampaignOpen, NAVIDAD_LAST_DAY } from '@/lib/navidadSeason'
 
-export default function HeroSection() {
+export default async function HeroSection() {
+  // Evaluate the seasonal link on each request, not at build time.
+  await connection()
+  const day = canaryDate()
+  const campaignOpen = isNavidadCampaignOpen(day)
+  const canBook = earliestNavidadPickup(day) <= NAVIDAD_LAST_DAY
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-primary-50 via-white to-amber-50 pt-28 pb-12 md:pt-32 md:pb-20" aria-labelledby="portada-titulo">
       <div className="pointer-events-none absolute -right-20 top-0 h-72 w-72 rounded-full bg-primary-100/50 blur-3xl" aria-hidden="true" />
+      {campaignOpen && (
+        <aside aria-labelledby="navidad-portada-titulo" className="relative mx-auto mb-7 max-w-7xl px-4 sm:px-6 lg:mb-10 lg:px-8">
+          <div className="relative isolate overflow-hidden rounded-2xl border border-[#d6b46f] bg-gradient-to-br from-[#4c1526] via-[#702536] to-[#451923] px-4 py-4 text-white shadow-lg sm:px-6 sm:py-5">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-5 -top-12 h-40 w-40 rounded-full border border-[#e6c982]/25" />
+            <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 right-16 h-40 w-40 rounded-full border border-[#e6c982]/20" />
+            <div className="relative flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-6">
+              <div className="min-w-0">
+                <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#f3d996] sm:text-xs">✦ Especial Navidad 2026 · 100 % sin gluten</p>
+                <h2 id="navidad-portada-titulo" className="text-xl font-extrabold leading-tight sm:text-2xl">Estas fiestas, tú disfrutas. AriMar cocina.</h2>
+                <p className="mt-1 text-sm leading-relaxed text-white/90 sm:text-base">Crea tu menú navideño a tu gusto. {canBook ? 'Encargos con 7 días de antelación.' : 'El plazo de encargos ha finalizado.'}</p>
+              </div>
+              <Link href="/navidad" prefetch={false} className="inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#f2d89b] px-5 py-3 text-center text-sm font-extrabold text-[#451923] transition-colors hover:bg-[#ffedc5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#702536] sm:w-auto sm:text-base">
+                {canBook ? 'Crea tu menú de Navidad' : 'Ver carta de Navidad'} <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </div>
+        </aside>
+      )}
       <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14 lg:px-8">
         <div className="max-w-2xl">
           <p className="mb-5 text-xs font-bold uppercase tracking-[0.2em] text-primary-800 md:text-sm">
