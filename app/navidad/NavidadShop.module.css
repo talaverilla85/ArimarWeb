@@ -128,3 +128,80 @@
 }
 
 .datePanel button:disabled { background: #f0ede7; border-color: #ded8cb; color: #777269; cursor: not-allowed; box-shadow: none; }
+
+/* Touch-friendly layout: phone = full-width catalogue and summary; landscape tablet = two panes. */
+.page { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 20px; }
+.catalogue { min-width: 0; container: navidad-products / inline-size; scroll-margin-top: 85px; }
+.dateGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dateGrid button { min-width: 0; overflow-wrap: anywhere; }
+.categoryNav { grid-template-columns: repeat(2, minmax(0, 1fr)); position: relative; top: auto; box-shadow: none; }
+.categoryButton { min-width: 0; min-height: 48px; }
+.categoryButton > span:last-child { overflow-wrap: anywhere; }
+.productGrid { grid-template-columns: minmax(0, 1fr); }
+.productCard h4 { min-width: 0; overflow-wrap: anywhere; }
+.productCard button { touch-action: manipulation; }
+.productCard button[aria-label^="Añadir"] { min-height: 44px; }
+.productCard button[aria-label^="Quitar"] { min-height: 44px; }
+.summary { scroll-margin-top: 84px; min-width: 0; }
+.summaryHeader h2 span { display: inline-block; }
+.summary :is(input, select, textarea), .datePanel input { font-size: 16px; max-width: 100%; }
+.summary :is(a, button, select, input, textarea):focus-visible { outline: 2px solid #a87c40; outline-offset: 2px; }
+.summary ul li { min-width: 0; }
+.summary ul li p { overflow-wrap: anywhere; }
+.summary ul li strong { flex-shrink: 0; }
+.summary .total { flex-wrap: wrap; align-items: center; }
+.summary .total span:last-child { margin-left: auto; }
+.checkoutStart { scroll-margin-top: 90px; }
+.backToCatalogue, .checkoutJump {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; min-height: 44px; padding: 8px 10px;
+  font-size: .85rem; font-weight: 800; border-radius: 12px;
+  border: 1px solid #c9ab78; background: #fff5df; color: #15555a;
+}
+.backToCatalogue { margin: 0 0 8px; }
+.checkoutJump { display: none; margin: 8px 0; }
+.mobileBar {
+  padding: 10px max(12px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+}
+.mobileBar button { min-height: 44px; touch-action: manipulation; }
+@media (min-width: 640px) { .dateGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 768px) { .dateGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container navidad-products (min-width: 420px) {
+  .categoryNav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container navidad-products (min-width: 580px) {
+  .categoryNav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .productGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 768px) and (orientation: landscape), (min-width: 1024px) {
+  .page { padding-bottom: 2.5rem; }
+  .layout { grid-template-columns: minmax(0, 1fr) clamp(285px, 33vw, 365px); gap: clamp(12px, 2vw, 24px); }
+  .catalogue { scroll-margin-top: 96px; }
+  .summary {
+    position: sticky; top: 90px;
+    max-height: calc(100vh - 102px);
+    max-height: calc(100dvh - 102px);
+    overflow-y: auto; overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin; scrollbar-color: #d2b37d #fffdfa;
+    scroll-padding-block: 12px;
+  }
+  .summaryHeader { padding-right: 44px; }
+  .checkoutStart { scroll-margin-top: 0; }
+  .checkoutJump { display: flex; }
+  .backToCatalogue { display: none; }
+  .mobileBar { display: none; }
+}
+@media (min-width: 1200px) and (min-height: 780px) {
+  .categoryNav { position: sticky; top: 80px; z-index: 20; box-shadow: 0 4px 8px #7051280e; }
+}
+@media (max-width: 374px) {
+  .categoryButton { gap: 5px; font-size: .76rem; padding: 8px; }
+  .categoryHeader { padding-right: 55px; }
+  .summaryHeader { padding-right: 45px; }
+  .mobileBar button { padding-left: 12px; padding-right: 12px; }
+}
+
+.checkoutJump { justify-content: space-between; gap: 6px; }
+@container navidad-products (min-width: 550px) { .productGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
