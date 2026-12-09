@@ -9,9 +9,10 @@ const empty:Catalog={enabled:false,days:[],products:[],slots:[]}
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Atlantic/Canary',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
 const fullDate=(d:string)=>new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'))
 const formatKg=(n:number)=>n.toLocaleString('es-ES',{maximumFractionDigits:2})+' kg'
+const pickupTimes=['13:00','13:30','14:00','14:30','15:00','15:30','16:00']
 export default function NavidadShop(){
- const [preview,setPreview]=useState(false),[catalog,setCatalog]=useState<Catalog>(empty),[loading,setLoading]=useState(true),[error,setError]=useState(''),[date,setDate]=useState(''),[other,setOther]=useState(false),[category,setCategory]=useState('todos'),[cart,setCart]=useState<Record<string,number>>({}),[diners,setDiners]=useState(''),[notes,setNotes]=useState('')
- const summaryRef=useRef<HTMLDivElement>(null),dateRef=useRef<HTMLElement>(null)
+ const [preview,setPreview]=useState(false),[catalog,setCatalog]=useState<Catalog>(empty),[loading,setLoading]=useState(true),[error,setError]=useState(''),[date,setDate]=useState(''),[pickupTime,setPickupTime]=useState(''),[other,setOther]=useState(false),[category,setCategory]=useState('todos'),[cart,setCart]=useState<Record<string,number>>({}),[diners,setDiners]=useState(''),[notes,setNotes]=useState('')
+ const summaryRef=useRef<HTMLDivElement>(null),dateRef=useRef<HTMLElement>(null),pickupTimeRef=useRef<HTMLSelectElement>(null)
  useEffect(()=>{
   let alive=true
   const p=new URLSearchParams(location.search).get('vista')==='previa'
@@ -28,12 +29,14 @@ export default function NavidadShop(){
  const actual=Number(diners),actualCount=Number.isInteger(actual)&&actual>=1&&actual<=1000?actual:0
  const costRange=actualCount?money(Math.round(total/actualCount)):estimate.base.min>0?estimate.base.min===estimate.base.max?money(Math.round(total/estimate.base.min)):money(Math.round(total/estimate.base.max))+' – '+money(Math.round(total/estimate.base.min)):null
  const products=catalog.products.filter(p=>category==='todos'||p.category===category)
- const ready=!!date&&date>=today()&&selected.length>0
+ const validDate=!!date&&date>=today()
+ const ready=validDate&&pickupTimes.includes(pickupTime)&&selected.length>0
  function quantity(p:Product,delta:number){const step=isWeight(p)?0.5:1;setCart(old=>({...old,[p.id]:Math.max(0,Math.min(100,(old[p.id]||0)+delta*step))}))}
  function chooseDate(next:string){setOther(false);setDate(next)}
  function chooseOther(){setOther(true);setDate('')}
  function message(forSharing=false){
   const lines=forSharing?['Nuestro menú de Navidad · AriMar FoodLab','100% sin gluten','',date?'Fecha prevista: '+fullDate(date)+(other?' (a consultar)':''):'Fecha por decidir','']:['Hola AriMar, me gustaría solicitar este menú de Navidad.', '', 'Fecha de recogida: '+fullDate(date)+(other?' (otras fechas, a consultar)':''),'']
+  lines.splice(lines.length-1,0,pickupTime?'Hora de recogida solicitada: '+pickupTime+' h':'Hora por decidir')
   for(const c of categories){const group=selected.filter(x=>x.product.category===c.id);if(!group.length)continue;lines.push(c.name.toUpperCase());for(const {product:p,quantity:q} of group){lines.push('• '+(isWeight(p)?formatKg(q)+' de '+p.name:q+' × '+p.name+' ('+p.unit+')')+' — '+money(Math.round(q*(p.price_cents||0))))}lines.push('')}
   lines.push('TOTAL: '+money(total)+' (IGIC incluido)')
   if(actualCount)lines.push('Comensales indicados: '+actualCount)
@@ -97,11 +100,11 @@ export default function NavidadShop(){
        <div className="space-y-1 text-sm text-slate-700">{estimate.main.max>0&&<div className="flex justify-between gap-2"><span>Principales y asados</span><strong>{rangeText(estimate.main)}</strong></div>}{estimate.extraGrams>0&&<div className="flex justify-between gap-2"><span>Entrantes, patés y guarniciones <span className="text-xs">({estimate.extraGrams.toLocaleString('es-ES')} g)</span></span><strong className="whitespace-nowrap">+{estimate.extras}</strong></div>}{estimate.salads>0&&<div className="flex justify-between gap-2"><span>Ensaladas</span><strong>+{estimate.salads}</strong></div>}{estimate.hasPata&&<p className="text-xs text-slate-500">Raciones de pata entera orientativas; confirmar rendimiento real con AriMar.</p>}</div>
        <label className="block text-sm font-bold text-primary-800">¿Cuántas personas sois? <span className="font-normal">(opcional)</span><input type="number" min={1} max={1000} step={1} inputMode="numeric" placeholder={estimate.base.max>0?rangeText(estimate.base):'Comensales'} value={diners} onChange={e=>setDiners(e.target.value)} className="mt-1 w-full min-h-11 rounded-xl border border-primary-200 p-2.5 bg-white"/></label>
        {costRange&&<div className="border-t border-primary-200 pt-2"><p className="text-xs text-primary-800 font-bold">{actualCount?'Coste por persona':'Coste orientativo por persona'}</p><p className="font-black text-xl text-primary-800">{costRange}</p></div>}
-       <p className="text-[11px] leading-relaxed text-slate-500">Estimación orientativa: raciones de principales y asados, 1 persona adicional por cada 500 g de entrantes, patés y guarniciones en conjunto, y 1 por cada ensalada. Las salsas solo aportan coste.</p>
       </div>}
       <div className="mt-4 rounded-xl bg-slate-50 p-3 text-sm"><strong>Recogida:</strong> {date?<span className="capitalize">{fullDate(date)}{other?' (consultar)':''}</span>:<button className="text-primary-700 underline" onClick={chooseDateScroll}>Seleccionar fecha</button>}</div>
+      <label className="block mt-3 text-sm font-bold text-slate-700" htmlFor="pickup-time">Hora de recogida<select ref={pickupTimeRef} id="pickup-time" value={pickupTime} onChange={e=>setPickupTime(e.target.value)} className="mt-1 w-full min-h-12 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal text-slate-900 focus:ring-2 focus:ring-primary-400"><option value="">Seleccionar hora</option>{pickupTimes.map(time=><option key={time} value={time}>{time} h</option>)}</select></label>
       <label className="block mt-3 text-xs font-bold text-slate-600">Observaciones (opcional)<textarea className="mt-1 w-full rounded-xl border border-slate-200 p-2.5 text-sm font-normal" rows={2} maxLength={300} value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Algo que quieras comentarnos"/></label>
-      {whatsapp?<a className="block text-center rounded-2xl bg-[#16803d] text-white font-black px-4 py-4 mt-4 hover:bg-[#116832]" target="_blank" rel="noreferrer" href={whatsapp}>Enviar menú por WhatsApp</a>:<button className={primary+' w-full mt-4'} disabled={!selected.length||preview} onClick={()=>{if(!ready)chooseDateScroll()}}>{preview?'Vista previa · sin envío':!selected.length?'Añade productos':!date?'Elegir fecha de recogida':'Selecciona una fecha válida'}</button>}
+      {whatsapp?<a className="block text-center rounded-2xl bg-[#16803d] text-white font-black px-4 py-4 mt-4 hover:bg-[#116832]" target="_blank" rel="noreferrer" href={whatsapp}>Enviar menú por WhatsApp</a>:<button className={primary+' w-full mt-4'} disabled={!selected.length||preview} onClick={()=>{if(!validDate)chooseDateScroll();else pickupTimeRef.current?.focus()}}>{preview?'Vista previa · sin envío':!selected.length?'Añade productos':!date?'Elegir fecha de recogida':!validDate?'Selecciona una fecha válida':'Elegir hora de recogida'}</button>}
       {!preview&&(shareUrl?<a className="block text-center border border-primary-300 rounded-2xl bg-white text-primary-800 font-bold px-4 py-3.5 mt-2 hover:bg-primary-50" target="_blank" rel="noreferrer" href={shareUrl} onClick={e=>{if(typeof navigator.share==='function'&&shareText){e.preventDefault();void navigator.share({text:shareText}).catch(error=>{if(error?.name!=='AbortError')window.location.assign(shareUrl)})}}}>Compartir menú con amigos y familiares</a>:<button type="button" className="w-full text-center border border-slate-200 rounded-2xl text-slate-400 font-bold px-4 py-3.5 mt-2 cursor-not-allowed" disabled>Compartir menú con amigos y familiares</button>)}
       <p className="mt-3 text-xs text-slate-500 leading-relaxed">No estás realizando una compra ni un pago. AriMar confirmará disponibilidad y te enviará el enlace de pago por WhatsApp.</p>
       <p className="text-xs text-slate-500 mt-1">{siteConfig.address.street}, Playa de Arinaga.</p>
