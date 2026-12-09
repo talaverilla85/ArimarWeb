@@ -24,7 +24,8 @@ export async function POST(req:Request){
    return {id:i.id as string,qty:i.qty as number,priceCents:integer(i.priceCents,1,1000000)}
   }).sort((a,b)=>a.id.localeCompare(b.id))
   const totalCents=integer(d.totalCents,1,100000000),depositCents=integer(d.depositCents,1,100000000)
-  const payload={key,date:pickup,slot,name,phone,operator,notes,paymentMethod,paymentReceipt,totalCents,depositCents,items}
+  const pataQuantity=integer(d.pataQuantity,0,3),pataCents=integer(d.pataCents,0,3000000)
+  const payload={key,date:pickup,slot,name,phone,operator,notes,paymentMethod,paymentReceipt,totalCents,depositCents,pataQuantity,pataCents,items}
   const fingerprint=createHash('sha256').update(JSON.stringify(payload)).digest('hex')
   const rows=await db()`SELECT navidad_counter_reserve(${JSON.stringify(payload)}::jsonb,${fingerprint}) AS result`
   return json(rows[0].result,201)
