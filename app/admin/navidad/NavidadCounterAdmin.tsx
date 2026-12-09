@@ -5,7 +5,7 @@ import {categories,money,dateLabel,statusLabel,type Product,type Day,type Order}
 import {productionRows,type ProductionLine,type ProductionOrder} from '@/lib/navidadProduction'
 import {isWeight} from '@/lib/navidadEstimate'
 type Line=ProductionLine&{price_cents:number;line_cents:number}
-type CounterOrder=ProductionOrder&{id:string;reference:string;slot:string;name:string;phone:string;operator:string;notes:string;total_cents:number;deposit_cents:number;balance_cents:number;payment_method:string;settlement_cents:number|null;settlement_method:string|null;revision:number;created_at:string;items:Line[];history:{revision:number;reason:string;created_at:string;before_total:number;after_total:number;before_status:string;after_status:string}[]}
+type CounterOrder=Omit<ProductionOrder,'items'>&{id:string;reference:string;slot:string;name:string;phone:string;operator:string;notes:string;total_cents:number;deposit_cents:number;balance_cents:number;payment_method:string;settlement_cents:number|null;settlement_method:string|null;revision:number;created_at:string;items:Line[];history:{revision:number;reason:string;created_at:string;before_total:number;after_total:number;before_status:string;after_status:string}[]}
 const endpoint='/api/navidad/admin/counter'
 const card='rounded-2xl border border-[#bfd5d0] bg-white p-4 shadow-sm'
 const btn='min-h-11 rounded-xl bg-[#17666d] px-4 py-2 font-bold text-white disabled:opacity-40'
@@ -44,7 +44,7 @@ export default function NavidadCounterAdmin({products,days,legacy,mode}:{product
   try{await api(payload);setEdit(null);setTransition(null);setNotice('Cambios guardados.');await load()}catch(e){setError((e as Error).message)}finally{working.current=false;setBusy(false)}
  }
  function openEdit(o:CounterOrder){setEdit({...o,items:o.items.map(i=>({...i}))});setReason('');setAdd('');setError('')}
- function addLine(){if(!edit)return;const p=products.find(p=>p.id===add);if(!p||p.price_cents===null||edit.items.some(i=>i.product_id===p.id))return;setEdit({...edit,items:[...edit.items,{product_id:p.id,category:p.category,name:p.name,unit:p.unit,quantity_kind:isWeight(p)?'KG':'UNIT',quantity:isWeight(p)?0.5:1,price_cents:p.price_cents,line_cents:p.price_cents}]});setAdd('')}
+ function addLine(){if(!edit)return;const old=orders.find(o=>o.id===edit.id)?.items.find(i=>i.product_id===add);if(old&&!edit.items.some(i=>i.product_id===add)){setEdit({...edit,items:[...edit.items,{...old}]});setAdd('');return}const p=products.find(p=>p.id===add);if(!p||p.price_cents===null||edit.items.some(i=>i.product_id===p.id))return;setEdit({...edit,items:[...edit.items,{product_id:p.id,category:p.category,name:p.name,unit:p.unit,quantity_kind:isWeight(p)?'KG':'UNIT',quantity:isWeight(p)?0.5:1,price_cents:p.price_cents,line_cents:p.price_cents}]});setAdd('')}
  function editSave(e:FormEvent){e.preventDefault();if(!edit)return;void change({action:'edit',id:edit.id,revision:edit.revision,date:edit.pickup_date,slot:edit.slot,name:edit.name,phone:edit.phone,notes:edit.notes,reason,totalCents:editTotal,items:edit.items.map(i=>({id:i.product_id,qty:i.quantity,priceCents:i.price_cents}))})}
  function startStatus(o:CounterOrder,s:string){setTransition({order:o,status:s});setReason(s==='CANCELLED'?'':s==='READY'?'Preparación completada':s==='COLLECTED'?'Entrega y liquidación confirmadas':'Volver a preparación');setSettlementMethod('CASH');setSettlementConfirmed(false);setError('')}
  function statusSave(e:FormEvent){e.preventDefault();if(!transition)return;const o=transition.order;void change({action:'status',id:o.id,revision:o.revision,status:transition.status,reason,...(transition.status==='COLLECTED'?{settlementCents:o.balance_cents,settlementMethod,confirmed:settlementConfirmed}:{})})}
@@ -56,7 +56,7 @@ export default function NavidadCounterAdmin({products,days,legacy,mode}:{product
  const modal=(title:string,content:React.ReactNode,close:()=>void)=><div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-900/60 p-3"><section role="dialog" aria-modal="true" aria-label={title} className="max-h-[94dvh] w-full max-w-3xl overflow-auto rounded-3xl bg-[#f7f2ec] p-5 shadow-xl"><div className="mb-4 flex items-center justify-between gap-2"><h2 className="text-xl font-black">{title}</h2><button className={secondary} disabled={busy} onClick={close}>Cerrar</button></div>{error&&<p role="alert" className="mb-3 rounded-xl bg-rose-100 p-3 text-rose-900">{error}</p>}{content}</section></div>
  return <section id="nav-counter-admin" className="space-y-4 text-slate-800">
  <style>{`@media print {
- @page {size:A4;margin:12mm}
+ @page {${receipt?'margin:3mm':'size:A4;margin:12mm'}}
  body:has(#counter-production-print) *:not(:has(#counter-production-print)):not(#counter-production-print):not(#counter-production-print *) {display:none!important}
  body:has(#counter-reprint) *:not(:has(#counter-reprint)):not(#counter-reprint):not(#counter-reprint *) {display:none!important}
  body *:has(#counter-production-print),body *:has(#counter-reprint) {position:static!important;display:block!important;max-width:none!important;padding:0!important;margin:0!important;overflow:visible!important;min-height:0!important;background:white!important}
