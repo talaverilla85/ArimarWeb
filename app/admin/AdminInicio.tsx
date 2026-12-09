@@ -1,6 +1,7 @@
 'use client'
 import {useEffect,useRef,useState,type FormEvent} from 'react'
 import Link from 'next/link'
+import InstallAdmin from './InstallAdmin'
 
 const endpoint='/api/pata-asada/admin/session'
 async function session(method='GET',password?:string){
@@ -56,6 +57,7 @@ export default function AdminInicio(){
    <button type="submit" disabled={busy} className="mt-5 min-h-14 w-full rounded-xl bg-[#17666d] px-4 py-3 font-bold text-white disabled:opacity-50">{busy?'Comprobando…':'Acceder al administrador'}</button>
    {error&&<p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
   </form>
+  <InstallAdmin/>
  </section>
  return <section className="mx-auto max-w-5xl px-4 pb-20 pt-28 sm:pt-32">
  <div className="mb-4 flex justify-end"><button type="button" disabled={busy} onClick={logout} className="min-h-12 rounded-xl border border-slate-300 bg-white px-4 font-bold text-slate-700 disabled:opacity-50">Cerrar sesión</button></div>{error&&<p role="alert" className="mb-4 rounded-xl bg-rose-50 p-3 text-center text-rose-800">{error}</p>}
@@ -66,5 +68,6 @@ export default function AdminInicio(){
  <Link href="/admin/pata-asada" className="flex min-h-[220px] flex-col justify-between rounded-3xl bg-[#17666d] p-7 text-white shadow-lg transition hover:bg-[#12545a] focus-visible:ring-4 focus-visible:ring-amber-400"><span className="text-4xl" aria-hidden="true">🍖</span><div><h2 className="text-3xl font-black">Pata asada</h2><p className="mt-2 text-white/90">Disponibilidad, reservas, cobros y recogidas.</p></div><span className="mt-4 font-bold">Acceder →</span></Link>
  <Link href="/admin/navidad" className="flex min-h-[220px] flex-col justify-between rounded-3xl border border-[#d6b46f] bg-[#f3e1e7] p-7 text-[#63364a] shadow-lg transition hover:bg-[#ecd2dc] focus-visible:ring-4 focus-visible:ring-amber-400"><span className="text-4xl" aria-hidden="true">🎄</span><div><h2 className="text-3xl font-black">Navidad</h2><p className="mt-2 text-[#63364a]">Reservas, anticipos, producción de cocina y catálogo.</p></div><span className="mt-4 font-bold text-[#63364a]">Acceder →</span></Link>
  </div>
+ <InstallAdmin/>
  </section>
 }

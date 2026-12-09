@@ -1,6 +1,5 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
-import InstallPataAdmin from './InstallPataAdmin'
 import Link from 'next/link'
 import {PATA_CAPACIDAD_MAX_CONFIGURABLE} from '@/lib/pataAsadaConfig'
 import {operationalDay} from '@/lib/pataReservasDates'
@@ -311,7 +310,7 @@ export default function PanelPataAsada(){
     <button className="min-h-11 rounded-xl border px-4 py-2 text-sm" onClick={()=>action(async()=>{await api('session',{method:'DELETE'});setAuthenticated(false)})}>Salir</button>
    </div>
   </div>
-  <InstallPataAdmin/>
+  <Link href="/admin" className="mt-5 inline-flex min-h-11 items-center rounded-xl border border-teal-200 bg-teal-50 px-4 font-bold text-teal-900">Instalar AriMar Reservas desde el inicio</Link>
   {message&&<p role="status" className="my-5 rounded-xl border bg-slate-50 p-3 text-sm">{message}</p>}
   <section className="mt-7 rounded-2xl border bg-white p-4 shadow-sm sm:p-6">
    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
