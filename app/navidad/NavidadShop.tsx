@@ -32,8 +32,8 @@ export default function NavidadShop(){
  function quantity(p:Product,delta:number){const step=isWeight(p)?0.5:1;setCart(old=>({...old,[p.id]:Math.max(0,Math.min(100,(old[p.id]||0)+delta*step))}))}
  function chooseDate(next:string){setOther(false);setDate(next)}
  function chooseOther(){setOther(true);setDate('')}
- function message(){
-  const lines=['Hola AriMar, me gustaría solicitar este menú de Navidad.', '', 'Fecha de recogida: '+fullDate(date)+(other?' (otras fechas, a consultar)':''),'']
+ function message(forSharing=false){
+  const lines=forSharing?['Nuestro menú de Navidad · AriMar FoodLab','100% sin gluten','',date?'Fecha prevista: '+fullDate(date)+(other?' (a consultar)':''):'Fecha por decidir','']:['Hola AriMar, me gustaría solicitar este menú de Navidad.', '', 'Fecha de recogida: '+fullDate(date)+(other?' (otras fechas, a consultar)':''),'']
   for(const c of categories){const group=selected.filter(x=>x.product.category===c.id);if(!group.length)continue;lines.push(c.name.toUpperCase());for(const {product:p,quantity:q} of group){lines.push('• '+(isWeight(p)?formatKg(q)+' de '+p.name:q+' × '+p.name+' ('+p.unit+')')+' — '+money(Math.round(q*(p.price_cents||0))))}lines.push('')}
   lines.push('TOTAL: '+money(total)+' (IGIC incluido)')
   if(actualCount)lines.push('Comensales indicados: '+actualCount)
@@ -42,11 +42,14 @@ export default function NavidadShop(){
   if(estimate.main.max>0)lines.push('Principales: '+rangeText(estimate.main)+' raciones aprox.')
   if(estimate.extraGrams>0)lines.push('Entrantes, patés y guarniciones: '+formatKg(estimate.extraGrams/1000)+' (+'+estimate.extras+' comensales aprox.)')
   if(estimate.salads>0)lines.push('Ensaladas: +'+estimate.salads+' comensales aprox.')
-  if(notes.trim())lines.push('Observaciones: '+notes.trim())
-  lines.push('', 'Quedo pendiente de vuestra confirmación de disponibilidad y del enlace de pago. ¡Gracias!')
+  if(!forSharing&&notes.trim())lines.push('Observaciones: '+notes.trim())
+  if(forSharing)lines.push('', 'Propuesta de menú pendiente de confirmar disponibilidad con AriMar.', 'Confecciona tu menú: https://arimarfoodlab.es/navidad')
+  else lines.push('', 'Quedo pendiente de vuestra confirmación de disponibilidad y del enlace de pago. ¡Gracias!')
   return lines.join('\n')
  }
  const whatsapp=ready&&!preview?getWhatsAppUrl(message()):undefined
+ const shareText=selected.length>0&&!preview?message(true):undefined
+ const shareUrl=shareText?'https://wa.me/?'+new URLSearchParams({text:shareText}).toString():undefined
  const summary=()=>summaryRef.current?.scrollIntoView({behavior:'smooth',block:'start'})
  const chooseDateScroll=()=>dateRef.current?.scrollIntoView({behavior:'smooth',block:'start'})
  return <div className="min-h-screen bg-[#fffaf2] pt-16 md:pt-20 pb-28 lg:pb-10 text-slate-800">
@@ -99,6 +102,7 @@ export default function NavidadShop(){
       <div className="mt-4 rounded-xl bg-slate-50 p-3 text-sm"><strong>Recogida:</strong> {date?<span className="capitalize">{fullDate(date)}{other?' (consultar)':''}</span>:<button className="text-primary-700 underline" onClick={chooseDateScroll}>Seleccionar fecha</button>}</div>
       <label className="block mt-3 text-xs font-bold text-slate-600">Observaciones (opcional)<textarea className="mt-1 w-full rounded-xl border border-slate-200 p-2.5 text-sm font-normal" rows={2} maxLength={300} value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Algo que quieras comentarnos"/></label>
       {whatsapp?<a className="block text-center rounded-2xl bg-[#16803d] text-white font-black px-4 py-4 mt-4 hover:bg-[#116832]" target="_blank" rel="noreferrer" href={whatsapp}>Enviar menú por WhatsApp</a>:<button className={primary+' w-full mt-4'} disabled={!selected.length||preview} onClick={()=>{if(!ready)chooseDateScroll()}}>{preview?'Vista previa · sin envío':!selected.length?'Añade productos':!date?'Elegir fecha de recogida':'Selecciona una fecha válida'}</button>}
+      {!preview&&(shareUrl?<a className="block text-center border border-primary-300 rounded-2xl bg-white text-primary-800 font-bold px-4 py-3.5 mt-2 hover:bg-primary-50" target="_blank" rel="noreferrer" href={shareUrl} onClick={e=>{if(typeof navigator.share==='function'&&shareText){e.preventDefault();void navigator.share({text:shareText}).catch(error=>{if(error?.name!=='AbortError')window.location.assign(shareUrl)})}}}>Compartir menú con amigos y familiares</a>:<button type="button" className="w-full text-center border border-slate-200 rounded-2xl text-slate-400 font-bold px-4 py-3.5 mt-2 cursor-not-allowed" disabled>Compartir menú con amigos y familiares</button>)}
       <p className="mt-3 text-xs text-slate-500 leading-relaxed">No estás realizando una compra ni un pago. AriMar confirmará disponibilidad y te enviará el enlace de pago por WhatsApp.</p>
       <p className="text-xs text-slate-500 mt-1">{siteConfig.address.street}, Playa de Arinaga.</p>
      </aside>
