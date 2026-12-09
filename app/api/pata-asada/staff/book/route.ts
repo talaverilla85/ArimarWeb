@@ -19,8 +19,10 @@ export async function POST(request:Request){
   const name=str(data.name,100),phone=str(data.phone,30)
   const notes=str(data.notes??'',420),operator=str(data.operator,60)
   const review=parseReviewEmail(data)
-  const paymentMethod=data.paymentMethod,paymentDate=data.paymentDate
-  const paymentReceipt=str(data.paymentReceipt,100)
+  const paymentMethod=data.paymentMethod
+  const internal=data.received===true
+  const paymentDate=internal?todayCanary():data.paymentDate
+  const paymentReceipt=internal?'REFERENCIA FISCAL PENDIENTE':str(data.paymentReceipt,100)
   const first=firstPickupDate(),last=shiftDate(operationalDay(),62)
   if(!dateISO(date)||date<first||date>last
    ||typeof quantity!=='number'||!Number.isInteger(quantity)||quantity<1||quantity>3
@@ -28,7 +30,7 @@ export async function POST(request:Request){
    ||!operator||operator.length<2||notes===null||typeof key!=='string'||!uuid.test(key)
    ||(paymentMethod!=='CARD'&&paymentMethod!=='CASH')
    ||!dateISO(paymentDate)||paymentDate>todayCanary()||!paymentReceipt||!review)
-   return NextResponse.json({error:'Revisa fecha, cliente, teléfono, empleado, forma de pago, ticket y correo electrónico si se indica.'},
+   return NextResponse.json({error:'Revisa fecha, cliente, teléfono, empleado, forma de pago, confirmación del cobro y correo electrónico si se indica.'},
     {status:400,headers:noStore})
   const order=await bookFromCounter({date,quantity,name,phone,notes,operator,key,
    paymentMethod,paymentDate,paymentReceipt,email:review!.email,reviewConsent:review!.reviewConsent})

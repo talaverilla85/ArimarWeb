@@ -61,11 +61,19 @@ export default function PanelMostradorPata(){
  const [operator,setOperator]=useState('')
  const [notes,setNotes]=useState('')
  const [paymentMethod,setPaymentMethod]=useState<PaymentMethod>('CASH')
- const [paymentDate,setPaymentDate]=useState('')
- const [paymentReceipt,setPaymentReceipt]=useState('')
+ const [received,setReceived]=useState(false)
  const [busy,setBusy]=useState(false)
  const [error,setError]=useState('')
  const [confirmation,setConfirmation]=useState<Confirmation|null>(null)
+ const printedReference=useRef<string|null>(null)
+ useEffect(()=>{
+  if(!confirmation||printedReference.current===confirmation.reference)return
+  const timer=window.setTimeout(()=>{
+   if(!document.getElementById('pata-counter-ticket'))return
+   printedReference.current=confirmation.reference;window.print()
+  },250)
+  return()=>window.clearTimeout(timer)
+ },[confirmation])
  const [reload,setReload]=useState(0)
  const [overview,setOverview]=useState<StaffOverview|null>(null)
  const [overviewBusy,setOverviewBusy]=useState(false)
@@ -133,8 +141,8 @@ export default function PanelMostradorPata(){
   previousFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null
   change(()=>{
    setSelected(date);setQuantity(1);setName('');setPhone('');setEmail('');setReviewConsent(false);setNotes('')
-   setPaymentMethod('CASH');setPaymentDate(calendar.today);setPaymentReceipt('')
-   setConfirmation(null);setModalOpen(true)
+   setPaymentMethod('CASH');setReceived(false)
+   setConfirmation(null);printedReference.current=null;setModalOpen(true)
   })
  }
  function close(){
@@ -166,9 +174,7 @@ export default function PanelMostradorPata(){
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault()
   if(busy||!valid||quantity>left||!calendar)return
-  if(!paymentDate||paymentDate>calendar.today||!paymentReceipt.trim()){
-   setError('Indica la fecha del pago y el número de ticket o factura.');return
-  }
+  if(!received){setError('Confirma que has recibido el importe completo.');return}
   if(!keyRef.current)keyRef.current=crypto.randomUUID()
   const customer=name.trim(),units=quantity,date=selected
   setBusy(true);setError('')
@@ -176,7 +182,7 @@ export default function PanelMostradorPata(){
    const result=await staffApi('book',{method:'POST',body:JSON.stringify({
     key:keyRef.current,date,quantity:units,
     name:customer,phone:phone.trim(),notes:notes.trim(),operator:operator.trim(),
-    paymentMethod,paymentDate,paymentReceipt:paymentReceipt.trim(),
+    paymentMethod,received:true,
     email:email.trim(),reviewConsent
    })}) as {
     reference:string;amountCents:number;date:string;quantity:number;
@@ -187,10 +193,10 @@ export default function PanelMostradorPata(){
     paymentMethod:result.paymentMethod,paymentDate:result.paymentDate,
     paymentReceipt:result.paymentReceipt})
    setName('');setPhone('');setEmail('');setReviewConsent(false);setNotes('');setSelected('');setQuantity(1)
-   setPaymentReceipt('');keyRef.current=null
+   setReceived(false);keyRef.current=null
    setModalOpen(false)
    await refreshAll()
-  }catch(e){setError(e instanceof Error?e.message:'No se pudo registrar')}
+  }catch(e){setError((e instanceof Error?e.message:'No se pudo registrar')+' Si el cobro ya se realizó, no lo repitas; reintenta con los mismos datos.')}
   finally{setBusy(false)}
  }
  async function logout(){
@@ -245,7 +251,7 @@ export default function PanelMostradorPata(){
    <p className="mt-2 text-sm font-semibold text-teal-900">
     Cobro anotado: {confirmation.paymentMethod==='CARD'?'Tarjeta':'Efectivo'} · {confirmation.paymentDate.split('-').reverse().join('/')}
    </p>
-   <p className="text-sm font-semibold text-teal-900">Ticket/factura: {confirmation.paymentReceipt}</p>
+   <p className="text-sm font-semibold text-teal-900">{confirmation.paymentReceipt==='REFERENCIA FISCAL PENDIENTE'?'Referencia fiscal pendiente de vincular':'Ticket/factura: '+confirmation.paymentReceipt}</p>
    <p className="mt-2 text-xs text-slate-600">El registro anota el pago realizado en caja; no efectúa el cobro.</p>
    <button className="mt-4 min-h-12 rounded-xl border border-[#207F85] bg-white px-4 font-bold text-[#207F85]"
     type="button" onClick={()=>{const summary=
@@ -253,9 +259,27 @@ export default function PanelMostradorPata(){
      dateLabel(confirmation.date)+'\n'+confirmation.quantity+' patas · '+
      confirmation.amountCents/100+' €\nRecogida: 11:30–16:00 h\n'+
      'Cobro: '+(confirmation.paymentMethod==='CARD'?'Tarjeta':'Efectivo')+
-     ' · '+confirmation.paymentDate+'\nTicket/factura: '+confirmation.paymentReceipt
+     ' · '+confirmation.paymentDate+'\n'+(confirmation.paymentReceipt==='REFERENCIA FISCAL PENDIENTE'?'Justificante interno · referencia fiscal pendiente':'Ticket/factura: '+confirmation.paymentReceipt)
      void navigator.clipboard?.writeText(summary)}}>Copiar datos de la reserva</button>
+   <button type="button" className="ml-2 mt-4 min-h-12 rounded-xl bg-[#207F85] px-4 font-bold text-white" onClick={()=>window.print()}>Reimprimir justificante</button>
   </section>}
+  {confirmation&&<>
+   <style>{`@media print {
+    @page { margin: 3mm; }
+    body:has(#pata-counter-ticket) *:not(:has(#pata-counter-ticket)):not(#pata-counter-ticket):not(#pata-counter-ticket *) {display:none!important}
+    html,body {margin:0!important;padding:0!important;background:white!important;color:black!important}
+    body *:has(#pata-counter-ticket) {display:block!important;position:static!important;padding:0!important;margin:0!important;min-height:0!important;max-width:none!important;background:white!important;overflow:visible!important}
+    #pata-counter-ticket {display:block!important;width:72mm!important;max-width:72mm!important;margin:0!important;padding:0!important;color:black!important;font-size:11px!important;line-height:1.35!important}
+    #pata-counter-ticket * {color:black!important;background:white!important}
+   }`}</style>
+   <section id="pata-counter-ticket" className="hidden text-sm">
+    <div className="text-center"><h2 className="text-2xl font-black">AriMar</h2><p>100 % sin gluten · Playa de Arinaga</p><p className="mt-2 font-black">JUSTIFICANTE DE RESERVA DE PATA</p><p className="mt-1 font-mono font-bold">{confirmation.reference}</p></div>
+    <div className="my-3 border-y border-dashed py-3"><p><b>Cliente:</b> {confirmation.name}</p><div className="my-2 rounded-lg border p-2 text-center"><p className="text-xs font-bold uppercase">Fecha de recogida</p><p className="text-lg font-black">{confirmation.date.split('-').reverse().join('/')}</p><p className="font-bold">11:30–16:00 h</p></div></div>
+    <p className="flex justify-between gap-2 font-bold">{confirmation.quantity} × Pata asada <span>{(confirmation.amountCents/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'})}</span></p>
+    <div className="mt-3 border-t border-dashed pt-3"><p className="flex justify-between gap-2 font-black">TOTAL ABONADO (100 %) <span>{(confirmation.amountCents/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'})}</span></p><p className="my-2 rounded-lg border-2 p-2 text-center font-black">PENDIENTE DE PAGO: 0,00 €</p><p>Forma de pago: {confirmation.paymentMethod==='CARD'?'Tarjeta':'Efectivo'}</p><p>Fecha del cobro: {confirmation.paymentDate.split('-').reverse().join('/')}</p><p>Atendido por: {operator}</p></div>
+    <p className="mt-3 text-center text-xs">Presenta este justificante al recoger tu pedido. No sustituye al ticket o factura del cobro.</p>
+   </section>
+  </>}
   <section className="mt-6 rounded-2xl border bg-white p-3 shadow-sm sm:p-6">
    <div className="flex flex-wrap items-start justify-between gap-3 px-1">
     <div>
@@ -388,7 +412,7 @@ export default function PanelMostradorPata(){
           o.paymentMethod==='PENDING'||!o.paymentMethod?'Cobro pendiente':
           'Cobro anotado: '+(o.paymentMethod==='CARD'?'Tarjeta':o.paymentMethod==='CASH'?'Efectivo':'Monei')}</span>
          {o.staffCreator&&<span>Registrada por: {o.staffCreator}</span>}
-         {o.paymentReceipt&&<span>Ticket: {o.paymentReceipt}</span>}
+         {o.paymentReceipt&&<span>{o.paymentReceipt==='REFERENCIA FISCAL PENDIENTE'?'Referencia fiscal pendiente de vincular':'Ticket: '+o.paymentReceipt}</span>}
         </div>
        </article>)}
       {summaryOrders.length>6&&<button type="button" onClick={()=>setShowAllOrders(v=>!v)}
@@ -442,7 +466,7 @@ export default function PanelMostradorPata(){
       </label>
       <label className="block text-sm font-semibold">Patas enteras
        <select className={input} disabled={busy} value={Math.min(left,quantity)}
-        onChange={e=>change(()=>setQuantity(Number(e.target.value)))}>
+        onChange={e=>change(()=>{setQuantity(Number(e.target.value));setReceived(false)})}>
         {Array.from({length:Math.min(3,left)},(_,i)=><option key={i+1} value={i+1}>
          {i+1} {i===0?'pata':'patas'} · {(i+1)*90} €
         </option>)}
@@ -450,19 +474,10 @@ export default function PanelMostradorPata(){
       </label>
       <label className="block text-sm font-semibold">Forma de pago
        <select className={input} required value={paymentMethod} disabled={busy}
-        onChange={e=>change(()=>setPaymentMethod(e.target.value as PaymentMethod))}>
+        onChange={e=>change(()=>{setPaymentMethod(e.target.value as PaymentMethod);setReceived(false)})}>
         <option value="CASH">Efectivo</option>
         <option value="CARD">Tarjeta</option>
        </select>
-      </label>
-      <label className="block text-sm font-semibold">Fecha de pago
-       <input className={input} type="date" required max={calendar.today} disabled={busy}
-        value={paymentDate} onChange={e=>change(()=>setPaymentDate(e.target.value))}/>
-      </label>
-      <label className="block text-sm font-semibold">Número de factura/ticket
-       <input className={input} required maxLength={100} disabled={busy}
-        placeholder="Número del ticket emitido en caja" value={paymentReceipt}
-        onChange={e=>change(()=>setPaymentReceipt(e.target.value))}/>
       </label>
       <details className="rounded-xl border border-slate-200 p-3">
        <summary className="min-h-10 cursor-pointer font-semibold text-[#207F85]">Observaciones (opcional)</summary>
@@ -473,18 +488,19 @@ export default function PanelMostradorPata(){
        <p className="text-xs text-slate-600">Importe total</p>
        <p className="text-2xl font-black text-[#1E293B]">{Math.min(left,quantity)*90} €</p>
        <p className="mt-2 text-xs leading-relaxed text-slate-600">
-        El pago debe realizarse en caja antes de registrarlo aquí. Esta pantalla no cobra; guarda su fecha y número de ticket.
+        Confirma el cobro únicamente cuando hayas recibido el importe completo. Se guarda la fecha automáticamente y se imprime un justificante de reserva, no una factura.
        </p>
       </div>
+      <label className="flex items-start gap-3 rounded-xl border border-teal-200 bg-teal-50 p-3 font-bold"><input type="checkbox" required checked={received} disabled={busy} className="mt-1 h-5 w-5 shrink-0" onChange={e=>change(()=>setReceived(e.target.checked))}/>Confirmo que he recibido {Math.min(left,quantity)*90} €.</label>
       {error&&<p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-800">{error}</p>}
      </form>
     </div>
     <div className="flex shrink-0 justify-end gap-3 border-t border-slate-100 bg-white px-5 py-4 sm:px-7">
      <button type="button" disabled={busy} onClick={close}
       className="min-h-12 rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold disabled:opacity-50">Cerrar</button>
-     <button type="submit" form="mostrador-booking-form" disabled={busy||!paymentReceipt.trim()||!paymentDate||quantity>left}
+     <button type="submit" form="mostrador-booking-form" disabled={busy||!received||quantity>left}
       className="min-h-12 rounded-xl bg-[#207F85] px-5 py-3 text-sm font-extrabold text-white disabled:opacity-50">
-      {busy?'Registrando…':'Confirmar reserva'}
+      {busy?'Registrando…':'Guardar e imprimir'}
      </button>
     </div>
    </div>
