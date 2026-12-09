@@ -11,9 +11,15 @@ const empty:Catalog={enabled:false,days:[],products:[],slots:[]}
 const fullDate=(d:string)=>new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'))
 const formatKg=(n:number)=>n.toLocaleString('es-ES',{maximumFractionDigits:2})+' kg'
 const pickupTimes=['13:00','13:30','14:00','14:30','15:00','15:30','16:00']
+const publicMediaUrl=(value:string)=>value.startsWith('/')?'https://arimarfoodlab.es'+value:value
+const mediaAction='inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#d6bc8d] bg-[#fff5df] px-3 py-2 text-sm font-bold text-primary-800 hover:bg-[#fae8c1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600'
 export default function NavidadShop({initialCatalog=null,initialPreview=false}:{initialCatalog?:Catalog|null;initialPreview?:boolean}){
  const [preview,setPreview]=useState(initialPreview),[catalog,setCatalog]=useState<Catalog>(initialCatalog??empty),[loading,setLoading]=useState(!initialCatalog),[error,setError]=useState(''),[date,setDate]=useState(''),[pickupTime,setPickupTime]=useState(''),[other,setOther]=useState(false),[category,setCategory]=useState('todos'),[cart,setCart]=useState<Record<string,number>>({}),[diners,setDiners]=useState(''),[notes,setNotes]=useState('')
  const [currentDate,setCurrentDate]=useState(canaryDate),[summaryVisible,setSummaryVisible]=useState(false)
+ const [photo,setPhoto]=useState<{name:string;url:string}|null>(null)
+ const photoDialog=useRef<HTMLDialogElement>(null)
+ const openPhoto=(p:Product)=>{setPhoto({name:p.name,url:p.image});photoDialog.current?.showModal()}
+ useEffect(()=>{if(!photo)return;const previous=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=previous}},[photo])
  useEffect(()=>{const update=()=>setCurrentDate(canaryDate());const timer=window.setInterval(update,30000);window.addEventListener('focus',update);return()=>{window.clearInterval(timer);window.removeEventListener('focus',update)}},[])
  const seasonOpen=isNavidadCampaignOpen(currentDate)
  const earliestPickup=earliestNavidadPickup(currentDate)
@@ -53,7 +59,11 @@ export default function NavidadShop({initialCatalog=null,initialPreview=false}:{
   if(estimate.extraGrams>0)lines.push('Entrantes, patés y guarniciones: '+formatKg(estimate.extraGrams/1000)+' (+'+estimate.extras+' comensales aprox.)')
   if(estimate.salads>0)lines.push('Ensaladas: +'+estimate.salads+' comensales aprox.')
   if(!forSharing&&notes.trim())lines.push('Observaciones: '+notes.trim())
-  if(forSharing)lines.push('', 'Propuesta de menú pendiente de confirmar disponibilidad con AriMar.', 'Confecciona tu menú: https://arimarfoodlab.es/navidad')
+  if(forSharing){
+   const videos=selected.filter(({product})=>product.video.trim())
+   if(videos.length){lines.push('', 'CÓMO PREPARAR Y SERVIR');for(const {product:p} of videos)lines.push(p.name+': '+publicMediaUrl(p.video))}
+   lines.push('', 'Propuesta de menú pendiente de confirmar disponibilidad con AriMar.')
+  }
   else lines.push('', 'Quedo pendiente de vuestra confirmación de disponibilidad y del enlace de pago. ¡Gracias!')
   return lines.join('\n')
  }
@@ -94,9 +104,10 @@ export default function NavidadShop({initialCatalog=null,initialPreview=false}:{
       <p className="mt-2 text-slate-600 text-sm">Añade solo lo que necesites. Puedes elegir cualquier combinación.</p>
       <div className={styles.categoryNav} aria-label="Categorías">{[{id:'todos',name:'Todo'},...categories].map(c=><button key={c.id} data-category={c.id} aria-pressed={category===c.id} onClick={()=>setCategory(c.id)} className={styles.categoryButton}><span className={styles.navDot} aria-hidden="true">✦</span><span>{c.name}</span></button>)}</div>
       {!products.length?<p className="rounded-2xl border bg-white p-6 text-slate-600">No hay elaboraciones en esta categoría.</p>:<div className="space-y-5">{categories.filter(c=>products.some(p=>p.category===c.id)).map(c=><div key={c.id} data-category={c.id} className={styles.categoryPanel}><header className={styles.categoryHeader}><h3>{c.name}</h3><p>{c.desc}</p></header><div className={styles.productGrid}>{products.filter(p=>p.category===c.id).map(p=><article key={p.id} data-selected={cart[p.id]>0} className={styles.productCard+' flex flex-col overflow-hidden rounded-xl'}>
-       {p.image&&<img loading="lazy" src={p.image} alt={p.name} className="w-full h-36 object-cover"/>}
+       {p.image&&<button type="button" className="group relative block w-full overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#d6bc8d]" aria-label={'Ampliar foto de '+p.name} onClick={()=>openPhoto(p)}><img loading="lazy" src={p.image} alt={p.name} className="w-full aspect-[16/10] object-cover motion-safe:transition-transform motion-safe:group-hover:scale-105"/><span className="absolute bottom-2 right-2 rounded-lg bg-slate-950/75 px-2.5 py-1.5 text-xs font-bold text-white">Ampliar foto ↗</span></button>}
        <div className="p-3.5 sm:p-4 flex flex-1 flex-col"><div className="flex items-start justify-between gap-2"><h4 className="text-base sm:text-lg font-black leading-snug">{p.name}</h4><span className="text-base sm:text-lg whitespace-nowrap font-black text-primary-700">{money(p.price_cents||0)}{isWeight(p)&&<small>/kg</small>}</span></div><p className="text-sm font-semibold text-slate-600 mt-1">{p.unit}{p.servings?' · '+p.servings:''}</p>{p.description&&<p className="mt-1 text-sm text-slate-600">{p.description}</p>}{p.booking_kind==='pata'&&<p className="mt-1 text-xs text-slate-500">Peso con hueso incluido.</p>}
-        {p.allergens&&<details className="mt-2 text-xs text-slate-500"><summary className="cursor-pointer">Alérgenos e información</summary><p className="mt-1">{p.allergens}</p>{p.video&&<a className="text-primary-700 underline" href={p.video} target="_blank" rel="noreferrer">Ver preparación</a>}</details>}
+        {p.allergens&&<details className="mt-2 text-xs text-slate-500"><summary className="cursor-pointer">Alérgenos e información</summary><p className="mt-1">{p.allergens}</p></details>}
+        {(p.image||p.video)&&<div className="mt-3 flex flex-wrap gap-2">{p.image&&<button type="button" className={mediaAction} onClick={()=>openPhoto(p)}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4 shrink-0"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Ver fotografía</button>}{p.video&&<a className={mediaAction} href={publicMediaUrl(p.video)} target="_blank" rel="noopener noreferrer" aria-label={'Cómo preparar y servir '+p.name+' (abre otra pestaña)'}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4 shrink-0"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg>Cómo preparar y servir</a>}</div>}
         <div className="mt-auto pt-3 flex items-center justify-between gap-3"><span className="text-xs text-slate-500">{cart[p.id]>0?money(Math.round(cart[p.id]*(p.price_cents||0))):isWeight(p)?'Desde 0,5 kg':''}</span>{cart[p.id]>0?<div className="inline-flex items-center bg-primary-50 rounded-xl"><button type="button" className="w-12 h-12 text-xl font-black" aria-label={'Quitar '+p.name} onClick={()=>quantity(p,-1)}>−</button><span className="min-w-[30px] px-1 text-center font-black">{isWeight(p)?formatKg(cart[p.id]):cart[p.id]}</span><button type="button" aria-label={'Añadir '+p.name} disabled={cart[p.id]>=100} className="w-12 h-12 text-xl font-black disabled:opacity-30" onClick={()=>quantity(p,1)}>+</button></div>:<button aria-label={'Añadir '+p.name} className="rounded-xl bg-primary-600 px-4 py-2.5 min-h-11 font-bold text-white" onClick={()=>quantity(p,1)}>+ {isWeight(p)?'0,5 kg':'Añadir'}</button>}</div>
        </div>
       </article>)}</div></div>)}</div>}
@@ -125,6 +136,7 @@ export default function NavidadShop({initialCatalog=null,initialPreview=false}:{
     </div>
    </>}
   </div>
+  <dialog ref={photoDialog} aria-labelledby="navidad-photo-title" onClose={()=>setPhoto(null)} onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}} className="m-auto max-h-[92dvh] w-[calc(100%-24px)] max-w-3xl overflow-auto rounded-2xl border border-[#d6bc8d] bg-[#fffdfa] p-0 text-slate-800 shadow-2xl backdrop:bg-slate-950/80"><div className="flex items-center justify-between gap-3 bg-[#123b3d] px-4 py-3 text-white"><h2 id="navidad-photo-title" className="min-w-0 text-base font-bold sm:text-xl">{photo?.name}</h2><button type="button" aria-label="Cerrar fotografía" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/30 text-2xl hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" onClick={()=>photoDialog.current?.close()}>×</button></div>{photo&&<img src={photo.url} alt={photo.name} className="mx-auto max-h-[calc(92dvh-80px)] w-full object-contain"/>}</dialog>
   {seasonOpen&&catalog.enabled&&selected.length>0&&!summaryVisible&&<div className={styles.mobileBar+' fixed bottom-0 inset-x-0 z-40 backdrop-blur shadow-xl'}><div className="mx-auto max-w-lg flex items-center justify-between gap-3"><button className="text-left min-w-0 min-h-11" onClick={summary}><p className="text-xs text-slate-500">{selected.length} elaboraciones</p><strong className="text-xl whitespace-nowrap">{money(total)}</strong></button>{whatsapp?<button className="rounded-2xl bg-[#16803d] px-4 py-3.5 min-h-11 font-black text-white shrink-0" onClick={summary}>Revisar y enviar →</button>:<button className={primary+' min-h-11 shrink-0'} onClick={summary}>Ver menú →</button>}</div></div>}
  </div>
 }
