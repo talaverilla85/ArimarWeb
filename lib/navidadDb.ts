@@ -59,26 +59,22 @@ export function fail(e:unknown){
  console.error('Navidad request failed',e instanceof Error?e.name:'unknown')
  return json({error:'No se ha podido completar la operación. Inténtalo de nuevo.'},503)
 }
-export async function catalog(selected:string|null):Promise<Catalog>{
+export async function catalog():Promise<Catalog>{
  const sql=db()
- const set=await sql`SELECT enabled FROM navidad_settings WHERE id=true`
- if(!set[0]?.enabled)return {enabled:false,days:[],products:[],slots:[]}
- const days=await sql`SELECT d.pickup_date::text AS date, d.open,d.slots,d.slot_limit,to_char(d.cutoff AT TIME ZONE 'Atlantic/Canary','YYYY-MM-DD"T"HH24:MI') AS cutoff,
- ARRAY(SELECT s FROM unnest(d.slots) s WHERE d.pickup_date+s::time > now() AT TIME ZONE 'Atlantic/Canary'
- AND (SELECT count(*) FROM navidad_live_orders o WHERE o.pickup_date=d.pickup_date AND o.slot=s)<d.slot_limit ORDER BY s) AS "availableSlots"
- FROM navidad_days d WHERE d.open AND d.cutoff>now() AND d.pickup_date >= (now() AT TIME ZONE 'Atlantic/Canary')::date ORDER BY d.pickup_date`
- const eligible=(days as Day[]).filter(d=>d.availableSlots?.length)
- const chosen=eligible.find(d=>d.date===selected)
- const products=chosen?await sql`SELECT p.*,greatest(0,s.capacity-coalesce((SELECT sum(i.quantity) FROM navidad_order_items i JOIN navidad_live_orders o ON o.id=i.order_id WHERE o.pickup_date=s.pickup_date AND i.product_id=p.id),0))::int AS available
- FROM navidad_products p JOIN navidad_stock s ON s.product_id=p.id WHERE p.active AND s.pickup_date=${chosen.date}::date AND s.capacity>0 ORDER BY p.category,p.sort_order,p.name`:[]
- return {enabled:true,days:eligible,products:products as Product[],slots:chosen?.availableSlots||[]}
+ const set=await sql`SELECT quote_enabled FROM navidad_settings WHERE id=true`
+ if(!set[0]?.quote_enabled)return {enabled:false,days:[],products:[],slots:[]}
+ const [days,products]=await Promise.all([
+  sql`SELECT pickup_date::text AS date,open,quote_visible,slots,slot_limit,to_char(cutoff AT TIME ZONE 'Atlantic/Canary','YYYY-MM-DD"T"HH24:MI') AS cutoff FROM navidad_days WHERE quote_visible AND pickup_date >= (now() AT TIME ZONE 'Atlantic/Canary')::date ORDER BY pickup_date`,
+  sql`SELECT id,category,name,description,unit,servings,allergens,price_cents,image,video,active,visible,portions_min,portions_max,booking_kind,archived,sort_order FROM navidad_products WHERE visible AND NOT archived AND price_cents IS NOT NULL ORDER BY category,sort_order,name`
+ ])
+ return {enabled:true,days:days as Day[],products:products as Product[],slots:[]}
 }
 export async function adminData():Promise<AdminData>{
  const sql=db()
  const [settings,products,days,stock,orders]=await Promise.all([
- sql`SELECT enabled FROM navidad_settings WHERE id=true`,
- sql`SELECT * FROM navidad_products ORDER BY category,sort_order,name`,
- sql`SELECT pickup_date::text AS date,open,slots,slot_limit,to_char(cutoff AT TIME ZONE 'Atlantic/Canary','YYYY-MM-DD"T"HH24:MI') AS cutoff FROM navidad_days ORDER BY pickup_date`,
+ sql`SELECT quote_enabled AS enabled FROM navidad_settings WHERE id=true`,
+ sql`SELECT * FROM navidad_products WHERE NOT archived ORDER BY category,sort_order,name`,
+ sql`SELECT pickup_date::text AS date,open,quote_visible,slots,slot_limit,to_char(cutoff AT TIME ZONE 'Atlantic/Canary','YYYY-MM-DD"T"HH24:MI') AS cutoff FROM navidad_days ORDER BY pickup_date`,
  sql`SELECT s.pickup_date::text AS date,s.product_id,s.capacity,coalesce((SELECT sum(i.quantity) FROM navidad_order_items i JOIN navidad_live_orders o ON o.id=i.order_id WHERE o.pickup_date=s.pickup_date AND i.product_id=s.product_id),0)::int AS used FROM navidad_stock s ORDER BY pickup_date`,
  sql`SELECT o.id,o.reference,o.pickup_date::text AS date,o.slot,o.name,o.phone,o.email,o.notes,o.status,o.payment,o.total_cents,o.source,o.created_at::text,o.expires_at::text,
  (o.status='PENDING' AND o.expires_at<=now()) AS expired,coalesce((SELECT jsonb_agg(jsonb_build_object('product_id',i.product_id,'name',i.name,'unit',i.unit,'quantity',i.quantity,'price_cents',i.price_cents) ORDER BY i.name) FROM navidad_order_items i WHERE i.order_id=o.id),'[]'::jsonb) AS items
@@ -93,31 +89,33 @@ export async function saveAdmin(data:Record<string,unknown>){
  case 'settings':{
   const enabled=boolean(data.enabled)
   if(enabled){
-   const rows=await sql`SELECT 1 FROM navidad_days d JOIN navidad_stock s ON s.pickup_date=d.pickup_date JOIN navidad_products p ON p.id=s.product_id WHERE d.open AND d.cutoff>now() AND d.pickup_date >= (now() AT TIME ZONE 'Atlantic/Canary')::date AND p.active AND s.capacity>0 LIMIT 1`
+   const rows=await sql`SELECT 1 FROM navidad_products WHERE visible AND NOT archived AND price_cents IS NOT NULL LIMIT 1`
    if(!rows.length)throw Error('NAV_INPUT')
   }
-  await sql.transaction([locked,sql`UPDATE navidad_settings SET enabled=${enabled} WHERE id=true`]);break
+  await sql.transaction([locked,sql`UPDATE navidad_settings SET quote_enabled=${enabled},enabled=false WHERE id=true`]);break
  }
  case 'product':{
   const id=data.id?uuid(data.id):null
   const category=str(data.category,30,true)
   if(!categories.some(c=>c.id===category))throw Error('NAV_INPUT')
   const name=str(data.name,120,true),description=str(data.description,1000),unit=str(data.unit,120),servings=str(data.servings,120),allergens=str(data.allergens,800)
-  const price=data.price_cents===null?null:integer(data.price_cents,1,1000000),image=media(data.image),video=media(data.video),active=boolean(data.active),sort=integer(data.sort_order,0,10000)
-  if(active&&(!price||!unit||!allergens))throw Error('NAV_INPUT')
-  if(id)await sql.transaction([locked,sql`UPDATE navidad_products SET category=${category},name=${name},description=${description},unit=${unit},servings=${servings},allergens=${allergens},price_cents=${price},image=${image},video=${video},active=${active},sort_order=${sort} WHERE id=${id}::uuid`])
-  else await sql.transaction([locked,sql`INSERT INTO navidad_products(category,name,description,unit,servings,allergens,price_cents,image,video,active,sort_order) VALUES(${category},${name},${description},${unit},${servings},${allergens},${price},${image},${video},${active},${sort})`])
+  const price=data.price_cents===null?null:integer(data.price_cents,1,1000000),image=media(data.image),video=media(data.video),active=boolean(data.active),visible=boolean(data.visible),sort=integer(data.sort_order,0,10000)
+  const minPortions=data.portions_min===null?null:integer(data.portions_min,1,1000),maxPortions=data.portions_max===null?null:integer(data.portions_max,1,1000)
+  if((minPortions===null)!==(maxPortions===null)||(minPortions!==null&&maxPortions!==null&&minPortions>maxPortions))throw Error('NAV_INPUT')
+  if((active&&(!price||!unit||!allergens))||(visible&&(!price||!unit)))throw Error('NAV_INPUT')
+  if(id)await sql.transaction([locked,sql`UPDATE navidad_products SET category=${category},name=${name},description=${description},unit=${unit},servings=${servings},allergens=${allergens},price_cents=${price},image=${image},video=${video},active=${active},visible=${visible},portions_min=${minPortions},portions_max=${maxPortions},sort_order=${sort} WHERE id=${id}::uuid AND NOT archived`])
+  else await sql.transaction([locked,sql`INSERT INTO navidad_products(category,name,description,unit,servings,allergens,price_cents,image,video,active,visible,portions_min,portions_max,sort_order) VALUES(${category},${name},${description},${unit},${servings},${allergens},${price},${image},${video},${active},${visible},${minPortions},${maxPortions},${sort})`])
   break
  }
  case 'day':{
-  const day=date(data.date),open=boolean(data.open),limit=integer(data.slot_limit,1,200)
+  const day=date(data.date),open=boolean(data.open),quoteVisible=boolean(data.quote_visible),limit=integer(data.slot_limit,1,200)
   if(!Array.isArray(data.slots)||data.slots.length<1||data.slots.length>48)throw Error('NAV_INPUT')
   const slots=[...new Set(data.slots.map(time))].sort()
   const cutoff=str(data.cutoff,16,true)
   if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(cutoff))throw Error('NAV_INPUT')
   date(cutoff.slice(0,10));time(cutoff.slice(11))
   if(cutoff.slice(0,10)>day)throw Error('NAV_INPUT')
-  await sql.transaction([locked,sql`INSERT INTO navidad_days(pickup_date,open,slots,slot_limit,cutoff) VALUES(${day}::date,${open},${slots}::text[],${limit},${cutoff}::timestamp AT TIME ZONE 'Atlantic/Canary') ON CONFLICT(pickup_date) DO UPDATE SET open=excluded.open,slots=excluded.slots,slot_limit=excluded.slot_limit,cutoff=excluded.cutoff`]);break
+  await sql.transaction([locked,sql`INSERT INTO navidad_days(pickup_date,open,quote_visible,slots,slot_limit,cutoff) VALUES(${day}::date,${open},${quoteVisible},${slots}::text[],${limit},${cutoff}::timestamp AT TIME ZONE 'Atlantic/Canary') ON CONFLICT(pickup_date) DO UPDATE SET open=excluded.open,quote_visible=excluded.quote_visible,slots=excluded.slots,slot_limit=excluded.slot_limit,cutoff=excluded.cutoff`]);break
  }
  case 'stock':{
   const day=date(data.date),product=uuid(data.product_id),capacity=integer(data.capacity,0,10000)

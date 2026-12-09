@@ -1,12 +1,15 @@
 export const categories = [
  {id:'entrantes',name:'Entrantes',desc:'Para compartir y abrir el apetito'},
- {id:'principales',name:'Principales',desc:'El centro de tu mesa'},
- {id:'salsas',name:'Salsas',desc:'El toque final'},
+ {id:'pates',name:'Patés y cremas',desc:'200 g por variedad'},
+ {id:'ensaladas',name:'Ensaladas navideñas',desc:'Frescas y especiales'},
+ {id:'salsas',name:'Salsas y compota',desc:'250 g por variedad'},
+ {id:'principales',name:'Carnes y pescado',desc:'El centro de tu mesa'},
+ {id:'asados',name:'Asados completos',desc:'Para compartir'},
  {id:'guarniciones',name:'Guarniciones',desc:'Acompaña a tu manera'},
 ] as const
 export type Category=typeof categories[number]['id']
-export type Product={id:string;category:Category;name:string;description:string;unit:string;servings:string;allergens:string;price_cents:number|null;image:string;video:string;active:boolean;sort_order:number;available?:number}
-export type Day={date:string;open:boolean;slots:string[];slot_limit:number;cutoff:string;availableSlots?:string[]}
+export type Product={id:string;category:Category;name:string;description:string;unit:string;servings:string;allergens:string;price_cents:number|null;image:string;video:string;active:boolean;visible:boolean;portions_min:number|null;portions_max:number|null;booking_kind:'cart'|'pata';archived:boolean;sort_order:number;available?:number}
+export type Day={date:string;open:boolean;quote_visible:boolean;slots:string[];slot_limit:number;cutoff:string;availableSlots?:string[]}
 export type Stock={date:string;product_id:string;capacity:number;used:number}
 export type Item={id:string;qty:number;priceCents:number}
 export type OrderItem={product_id:string;name:string;unit:string;quantity:number;price_cents:number}

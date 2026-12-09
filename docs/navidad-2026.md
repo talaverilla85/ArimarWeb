@@ -1,11 +1,10 @@
 # Campaña Navidad a tu gusto
-
-- Tienda independiente: /navidad. Sin combinación obligatoria de categorías.
-- Administración: /admin/navidad; misma contraseña que el panel de pata, sesión independiente.
-- Vista previa privada: /navidad?vista=previa (demostración sin escrituras).
-- Migración: db/navidad/001_reservas.sql. Solo crea objetos navidad_ y borradores inactivos. No modifica objetos ni datos pata_.
-- Antes de publicar: completar y validar precio final, formato, alérgenos, fotos e instrucciones de cada producto; activar productos; crear las fechas, horas, cierre y cupos de cada elaboración; abrir la campaña desde el panel. Las fechas y precios no se han decidido ni inventado.
-- Solicitud web: retención provisional de cupo máximo 24 horas, referencia única, confirmación manual tras contacto. No cobra por internet. MONEI de pata está en pruebas; la integración necesita validación antes de aceptar pagos reales.
-- Pedidos de mostrador, estado, cobro registrado manualmente y producción agregada. Los cobros registrados no ejecutan pagos.
-- Telegram: aviso de nuevas solicitudes si las variables del bot existente están configuradas; si falla, la solicitud permanece en el panel. No hay envío de correo automático.
-- Pata asada entera continúa en su calendario original, enlazado desde la carta. No duplicar su capacidad con un producto navideño independiente.
+- /navidad: configurador público. Sin compra, reserva automática, pago ni retención de stock. Selección de cualquier combinación, fecha de recogida y cálculo de total. El cliente abre WhatsApp con el resumen; AriMar confirma y facilita el enlace de pago.
+- /admin/navidad: catálogo, visibilidad, fechas, encargos manuales y producción. Mismo acceso de pata asada, sesión independiente.
+- /navidad?vista=previa: vista privada, sin enlace de envío.
+- 002: carta oficial PDF de 9 de diciembre, 29 platos en 7 categorías, 6 fechas de diciembre 2026 y enero 2027; bacalao sin consulta según aclaración. 4 borradores obsoletos archivados, IDs conservados. No cambia datos de pata.
+- 003: visibilidad pública sin activar pedidos web. Campo visible independiente de active (registro interno, con alérgenos/cupo); quote_enabled controla carta pública y enabled queda false. Fecha quote_visible independiente de open (manual). Otras fechas permiten escoger fecha en calendario.
+- Pata asada se puede añadir a una solicitud de presupuesto WhatsApp, sin reservar ni duplicar el stock del sistema independiente. No hay POST público de pedidos.
+- Guarniciones a precio/kg, configurables en incrementos de 0,5 kg en solicitud; las disponibilidades, recogida, alérgenos y condiciones se confirman por WhatsApp. No se inventan alérgenos ni fotos.
+- 004: raciones editables (mínimo/máximo); las principales determinan la estimación de comensales, sin sumar entrantes, salsas ni guarniciones. Si no hay principal, se indica estimación de aperitivo o acompañamiento. Las estimaciones de productos sin raciones impresas son orientativas, incluyendo pata con hueso (20–25); ajustar tras comprobar el rendimiento. El usuario puede indicar el número real de comensales para calcular coste por persona.
+- Guarniciones por peso: 300 g/persona (1,5 kg son 5 raciones). Se muestran aparte de los principales; no se suman ambas cifras como si fueran personas distintas. Solo se usan como estimación de comensales si no hay principales ni entrantes.
