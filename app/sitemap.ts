@@ -1,4 +1,6 @@
 import type { MetadataRoute } from 'next'
+import {isNavidadCampaignOpen} from '@/lib/navidadSeason'
+export const dynamic='force-dynamic'
 
 const baseUrl = 'https://arimarfoodlab.es'
 
@@ -21,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/comida-sin-gluten-playa-de-arinaga`, changeFrequency: 'weekly', priority: 0.85 },
     { url: `${baseUrl}/pollos-asados-arinaga`, changeFrequency: 'weekly', priority: 0.85 },
     { url: `${baseUrl}/pata-asada-gran-canaria`, changeFrequency: 'weekly', priority: 0.95 },
+    ...(isNavidadCampaignOpen()?[{ url: 'https://arimarfoodlab.es/navidad', changeFrequency: 'daily' as const, priority: 0.9 }]:[]),
     { url: `${baseUrl}/nuestra-cocina`, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${baseUrl}/valores`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${baseUrl}/contacto`, changeFrequency: 'weekly', priority: 0.8 },

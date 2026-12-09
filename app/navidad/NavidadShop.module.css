@@ -126,3 +126,5 @@
   .categoryButton { font-size: .75rem; padding: 8px; }
   .categoryHeader { padding-left: 14px; }
 }
+
+.datePanel button:disabled { background: #f0ede7; border-color: #ded8cb; color: #777269; cursor: not-allowed; box-shadow: none; }

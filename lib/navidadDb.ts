@@ -1,4 +1,5 @@
 import 'server-only'
+import {isNavidadCampaignOpen} from './navidadSeason'
 import {neon} from '@neondatabase/serverless'
 import {createHash,createHmac,timingSafeEqual} from 'node:crypto'
 import {NextResponse} from 'next/server'
@@ -60,6 +61,7 @@ export function fail(e:unknown){
  return json({error:'No se ha podido completar la operación. Inténtalo de nuevo.'},503)
 }
 export async function catalog():Promise<Catalog>{
+ if(!isNavidadCampaignOpen())return {enabled:false,days:[],products:[],slots:[]}
  const sql=db()
  const set=await sql`SELECT quote_enabled FROM navidad_settings WHERE id=true`
  if(!set[0]?.quote_enabled)return {enabled:false,days:[],products:[],slots:[]}

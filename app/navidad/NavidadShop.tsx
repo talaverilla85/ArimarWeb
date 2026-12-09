@@ -5,36 +5,41 @@ import {estimateMenu,isWeight,quantityText,rangeText} from '@/lib/navidadEstimat
 import {getWhatsAppUrl,siteConfig} from '@/lib/siteConfig'
 import Link from 'next/link'
 import styles from './NavidadShop.module.css'
+import {canaryDate,earliestNavidadPickup,isNavidadCampaignOpen,isNavidadPickupAllowed,NAVIDAD_LAST_DAY} from '@/lib/navidadSeason'
 const primary='rounded-2xl bg-primary-600 px-4 py-3.5 font-bold text-white hover:bg-primary-700 disabled:opacity-40 disabled:cursor-not-allowed'
 const empty:Catalog={enabled:false,days:[],products:[],slots:[]}
-const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Atlantic/Canary',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
 const fullDate=(d:string)=>new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'))
 const formatKg=(n:number)=>n.toLocaleString('es-ES',{maximumFractionDigits:2})+' kg'
 const pickupTimes=['13:00','13:30','14:00','14:30','15:00','15:30','16:00']
-export default function NavidadShop(){
- const [preview,setPreview]=useState(false),[catalog,setCatalog]=useState<Catalog>(empty),[loading,setLoading]=useState(true),[error,setError]=useState(''),[date,setDate]=useState(''),[pickupTime,setPickupTime]=useState(''),[other,setOther]=useState(false),[category,setCategory]=useState('todos'),[cart,setCart]=useState<Record<string,number>>({}),[diners,setDiners]=useState(''),[notes,setNotes]=useState('')
+export default function NavidadShop({initialCatalog=null,initialPreview=false}:{initialCatalog?:Catalog|null;initialPreview?:boolean}){
+ const [preview,setPreview]=useState(initialPreview),[catalog,setCatalog]=useState<Catalog>(initialCatalog??empty),[loading,setLoading]=useState(!initialCatalog),[error,setError]=useState(''),[date,setDate]=useState(''),[pickupTime,setPickupTime]=useState(''),[other,setOther]=useState(false),[category,setCategory]=useState('todos'),[cart,setCart]=useState<Record<string,number>>({}),[diners,setDiners]=useState(''),[notes,setNotes]=useState('')
+ const [currentDate,setCurrentDate]=useState(canaryDate)
+ useEffect(()=>{const update=()=>setCurrentDate(canaryDate());const timer=window.setInterval(update,30000);window.addEventListener('focus',update);return()=>{window.clearInterval(timer);window.removeEventListener('focus',update)}},[])
+ const seasonOpen=isNavidadCampaignOpen(currentDate)
+ const earliestPickup=earliestNavidadPickup(currentDate)
+ const canChooseOther=seasonOpen&&earliestPickup<=NAVIDAD_LAST_DAY
  const summaryRef=useRef<HTMLDivElement>(null),dateRef=useRef<HTMLElement>(null),pickupTimeRef=useRef<HTMLSelectElement>(null)
  useEffect(()=>{
   let alive=true
-  const p=new URLSearchParams(location.search).get('vista')==='previa'
+  const p=initialPreview||new URLSearchParams(location.search).get('vista')==='previa'
   if(p){
    fetch('/api/navidad/admin',{cache:'no-store'}).then(async r=>{if(!r.ok)throw Error('Inicia sesión en administración para ver la carta.');return r.json() as Promise<AdminData>}).then(d=>{if(!alive)return;setPreview(true);setCatalog({enabled:true,days:d.days.filter(x=>x.quote_visible),products:d.products.filter(x=>x.visible&&x.price_cents!==null),slots:[]});setLoading(false)}).catch(e=>{if(alive){setError(e.message);setLoading(false)}})
-  }else{
+  }else if(!initialCatalog){
    fetch('/api/navidad',{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error);return d as Catalog}).then(d=>{if(alive){setCatalog(d);setLoading(false)}}).catch(()=>{if(alive){setError('No hemos podido cargar la carta. Vuelve a intentarlo.');setLoading(false)}})
   }
   return()=>{alive=false}
- },[])
+ },[initialCatalog,initialPreview])
  const selected=useMemo(()=>categories.flatMap(c=>catalog.products.filter(p=>p.category===c.id&&cart[p.id]>0&&p.price_cents!==null).map(product=>({product,quantity:cart[product.id]}))),[catalog.products,cart])
  const total=selected.reduce((sum,{product,quantity})=>sum+Math.round(quantity*(product.price_cents||0)),0)
  const estimate=useMemo(()=>estimateMenu(selected),[selected])
  const actual=Number(diners),actualCount=Number.isInteger(actual)&&actual>=1&&actual<=1000?actual:0
  const costRange=actualCount?money(Math.round(total/actualCount)):estimate.base.min>0?estimate.base.min===estimate.base.max?money(Math.round(total/estimate.base.min)):money(Math.round(total/estimate.base.max))+' – '+money(Math.round(total/estimate.base.min)):null
  const products=catalog.products.filter(p=>category==='todos'||p.category===category)
- const validDate=!!date&&date>=today()
+ const validDate=isNavidadPickupAllowed(date,currentDate)
  const ready=validDate&&pickupTimes.includes(pickupTime)&&selected.length>0
  function quantity(p:Product,delta:number){const step=isWeight(p)?0.5:1;setCart(old=>({...old,[p.id]:Math.max(0,Math.min(100,(old[p.id]||0)+delta*step))}))}
- function chooseDate(next:string){setOther(false);setDate(next)}
- function chooseOther(){setOther(true);setDate('')}
+ function chooseDate(next:string){if(isNavidadPickupAllowed(next,currentDate)){setOther(false);setDate(next)}}
+ function chooseOther(){if(canChooseOther){setOther(true);setDate('')}}
  function message(forSharing=false){
   const lines=forSharing?['Nuestro menú de Navidad · AriMar FoodLab','100% sin gluten','',date?'Fecha prevista: '+fullDate(date)+(other?' (a consultar)':''):'Fecha por decidir','']:['Hola AriMar, me gustaría solicitar este menú de Navidad.', '', 'Fecha de recogida: '+fullDate(date)+(other?' (otras fechas, a consultar)':''),'']
   lines.splice(lines.length-1,0,pickupTime?'Hora de recogida solicitada: '+pickupTime+' h':'Hora por decidir')
@@ -52,7 +57,7 @@ export default function NavidadShop(){
   return lines.join('\n')
  }
  const whatsapp=ready&&!preview?getWhatsAppUrl(message()):undefined
- const shareText=selected.length>0&&!preview?message(true):undefined
+ const shareText=seasonOpen&&selected.length>0&&!preview?message(true):undefined
  const shareUrl=shareText?'https://wa.me/?'+new URLSearchParams({text:shareText}).toString():undefined
  const summary=()=>summaryRef.current?.scrollIntoView({behavior:'smooth',block:'start'})
  const chooseDateScroll=()=>dateRef.current?.scrollIntoView({behavior:'smooth',block:'start'})
@@ -60,9 +65,9 @@ export default function NavidadShop(){
   <section className={styles.hero+' relative overflow-hidden bg-[#123b3d] text-white px-5 sm:px-8 py-8 md:py-12'}>
    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_#397879,_transparent_60%)] opacity-70"/>
    <div className="relative z-10 mx-auto max-w-6xl grid md:grid-cols-[1.4fr_1fr] gap-6 items-center">
-    <div><p className="text-xs sm:text-sm font-bold uppercase tracking-[.22em] text-[#edc487]">AriMar · Navidad 2026</p>
-     <h1 className="mt-3 text-4xl sm:text-5xl font-black tracking-tight leading-[1.03]">Navidad <span className="text-[#f4d6a5]">a tu gusto.</span></h1>
-     <p className="mt-3 max-w-lg text-base sm:text-lg leading-relaxed text-white/90">Confecciona tu menú, calcula el importe y envíanos tu elección por WhatsApp. Tú eliges qué te apetece; nosotros confirmamos el encargo.</p>
+    <div><p className="text-xs sm:text-sm font-bold uppercase tracking-[.22em] text-[#edc487]">AriMar · Navidad a tu gusto</p>
+     <h1 className="mt-3 text-4xl sm:text-5xl font-black tracking-tight leading-[1.03]">Menús de Navidad 2026 <span className="text-[#f4d6a5]">sin gluten</span> <span className="block text-2xl sm:text-3xl mt-2">en Gran Canaria</span></h1>
+     <p className="mt-3 max-w-lg text-base sm:text-lg leading-relaxed text-white/90">Disfruta de nuestra comida navideña para llevar en Nochebuena, Navidad, Nochevieja, Año Nuevo y Reyes. Elige tus platos, calcula el precio y consulta disponibilidad por WhatsApp. Recogida en Playa de Arinaga.</p>
      <div className="mt-4 flex flex-wrap gap-2 text-xs sm:text-sm"><span className="rounded-full bg-white/10 border border-white/30 px-3 py-1.5">100% sin gluten</span><span className="rounded-full bg-white/10 border border-white/30 px-3 py-1.5">Playa de Arinaga</span><span className="rounded-full bg-white/10 border border-white/30 px-3 py-1.5">Sin menú obligatorio</span></div>
     </div>
     <div className="hidden md:block relative rounded-[2rem] overflow-hidden border border-white/20 shadow-xl h-48"><img src="/images/arimar-20261023-costillas-asadas.webp" alt="Costillas asadas de AriMar" className="w-full h-full object-cover"/><div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent p-4 pt-12 text-sm font-semibold">Todo el sabor de AriMar, en tu mesa.</div></div>
@@ -71,16 +76,17 @@ export default function NavidadShop(){
   <div className="mx-auto max-w-6xl px-3 sm:px-6">
    {preview&&<div className="mt-5 rounded-xl border border-amber-300 bg-amber-100 p-4 text-amber-900 font-bold">VISTA PREVIA PRIVADA · Carta real. No abre WhatsApp ni guarda pedidos. <Link className="underline" href="/admin/navidad">Volver a administración</Link></div>}
    {error&&<div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">{error} <button type="button" className="underline font-bold" onClick={()=>location.reload()}>Actualizar</button></div>}
-   {loading?<div className="my-8 bg-white p-8 text-center rounded-3xl">Cargando la carta…</div>:!catalog.enabled?(<section className="my-8 bg-white border border-slate-200 rounded-3xl p-8 text-center"><h2 className="text-2xl font-black">Estamos preparando nuestra carta de Navidad</h2><p className="mt-3 text-slate-600">Consulta disponibilidad directamente con AriMar.</p><a className={primary+' inline-block mt-5'} href={getWhatsAppUrl('Hola AriMar, quisiera información sobre los encargos de Navidad.')}>Consultar Navidad por WhatsApp</a></section>):<>
+   {!seasonOpen&&!preview?<section className="my-8 bg-white border border-[#d3b781] rounded-3xl p-8 text-center"><h2 className="text-2xl font-black">La campaña de Navidad 2026 ha finalizado</h2><p className="mt-3 text-slate-600">Gracias por compartir estas fiestas con AriMar. Descubre nuestra carta habitual de comida 100% sin gluten para llevar.</p><Link className={primary+' inline-block mt-5'} href="/carta">Ver la carta de AriMar</Link></section>:loading?<div className="my-8 bg-white p-8 text-center rounded-3xl">Cargando la carta…</div>:!catalog.enabled?(<section className="my-8 bg-white border border-slate-200 rounded-3xl p-8 text-center"><h2 className="text-2xl font-black">Estamos preparando nuestra carta de Navidad</h2><p className="mt-3 text-slate-600">Consulta disponibilidad directamente con AriMar.</p><a className={primary+' inline-block mt-5'} href={getWhatsAppUrl('Hola AriMar, quisiera información sobre los encargos de Navidad.')}>Consultar Navidad por WhatsApp</a></section>):<>
     <section ref={dateRef} className={styles.datePanel+' my-5 rounded-3xl border p-4 sm:p-6 scroll-mt-24'}>
-     <h2 className="text-xl font-black"><span className={styles.step+' mr-2 inline-flex items-center justify-center rounded-full w-8 h-8'}>1</span> ¿Para qué día lo necesitas?</h2>
+     <h2 className="text-xl font-black"><span className={styles.step+' mr-2 inline-flex items-center justify-center rounded-full w-8 h-8'}>1</span> Elige la fecha de recogida</h2>
      <p className="mt-2 text-sm text-slate-500">Selecciona la fecha de recogida. Te confirmaremos disponibilidad.</p>
-     <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">{catalog.days.map(d=><button key={d.date} type="button" onClick={()=>chooseDate(d.date)} aria-pressed={!other&&date===d.date} className={'min-h-12 rounded-xl border px-3 py-3 font-semibold capitalize text-sm sm:text-base '+(!other&&date===d.date?'border-primary-500 bg-primary-50 text-primary-700 ring-1 ring-primary-500':'border-slate-200 bg-white hover:border-primary-300')}>{dateLabel(d.date)}</button>)}<button type="button" aria-pressed={other} onClick={chooseOther} className={'min-h-12 rounded-xl border px-3 py-3 font-bold text-sm '+(other?'border-primary-500 bg-primary-50 text-primary-700 ring-1 ring-primary-500':'border-slate-200 text-primary-700 hover:border-primary-300')}>Otras fechas (consultar)</button></div>
-     {other&&<div className="mt-3 rounded-xl bg-primary-50 p-3 sm:max-w-sm"><label className="block text-sm font-bold text-primary-800" htmlFor="other-date">Selecciona otra fecha en el calendario</label><input id="other-date" type="date" min={today()} value={date} onChange={e=>setDate(e.target.value)} className="mt-2 w-full min-h-12 rounded-xl border border-primary-300 bg-white p-3 text-slate-900 focus:ring-2 focus:ring-primary-400"/><p className="mt-2 text-xs text-primary-800">Se enviará como fecha a consultar.</p></div>}
+     <div className="mt-3 rounded-xl border border-[#e1cba5] bg-[#fff3db] px-4 py-3 text-sm text-[#674423] font-bold">Encargos con al menos 7 días de antelación (una semana antes de la recogida).{!canChooseOther&&<p className="mt-1 font-normal">El plazo de encargos de esta campaña ha finalizado.</p>}</div>
+     <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">{catalog.days.map(d=><button key={d.date} type="button" onClick={()=>chooseDate(d.date)} aria-pressed={!other&&date===d.date} disabled={!isNavidadPickupAllowed(d.date,currentDate)} className={'min-h-12 rounded-xl border px-3 py-3 font-semibold capitalize text-sm sm:text-base '+(!other&&date===d.date?'border-primary-500 bg-primary-50 text-primary-700 ring-1 ring-primary-500':'border-slate-200 bg-white hover:border-primary-300')}>{dateLabel(d.date)}{!isNavidadPickupAllowed(d.date,currentDate)&&<small className="block normal-case font-normal">Plazo cerrado</small>}</button>)}<button type="button" aria-pressed={other} onClick={chooseOther} disabled={!canChooseOther} className={'min-h-12 rounded-xl border px-3 py-3 font-bold text-sm '+(other?'border-primary-500 bg-primary-50 text-primary-700 ring-1 ring-primary-500':'border-slate-200 text-primary-700 hover:border-primary-300')}>Otras fechas (consultar)</button></div>
+     {other&&<div className="mt-3 rounded-xl bg-primary-50 p-3 sm:max-w-sm"><label className="block text-sm font-bold text-primary-800" htmlFor="other-date">Selecciona otra fecha en el calendario</label><input id="other-date" type="date" min={earliestPickup} max={NAVIDAD_LAST_DAY} value={date} onChange={e=>setDate(e.target.value)} className="mt-2 w-full min-h-12 rounded-xl border border-primary-300 bg-white p-3 text-slate-900 focus:ring-2 focus:ring-primary-400"/><p className="mt-2 text-xs text-primary-800">Se enviará como fecha a consultar.</p></div>}
     </section>
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_365px]">
      <section className="min-w-0">
-      <h2 className="text-2xl font-black"><span className={styles.step+' mr-2 inline-flex items-center justify-center rounded-full w-8 h-8 text-lg'}>2</span> Confecciona tu menú</h2>
+      <h2 className="text-2xl font-black"><span className={styles.step+' mr-2 inline-flex items-center justify-center rounded-full w-8 h-8 text-lg'}>2</span> Confecciona tu menú de Navidad</h2>
       <p className="mt-2 text-slate-600 text-sm">Añade solo lo que necesites. Puedes elegir cualquier combinación.</p>
       <div className={styles.categoryNav} aria-label="Categorías">{[{id:'todos',name:'Todo'},...categories].map(c=><button key={c.id} data-category={c.id} aria-pressed={category===c.id} onClick={()=>setCategory(c.id)} className={styles.categoryButton}><span className={styles.navDot} aria-hidden="true">✦</span><span>{c.name}</span></button>)}</div>
       {!products.length?<p className="rounded-2xl border bg-white p-6 text-slate-600">No hay elaboraciones en esta categoría.</p>:<div className="space-y-5">{categories.filter(c=>products.some(p=>p.category===c.id)).map(c=><div key={c.id} data-category={c.id} className={styles.categoryPanel}><header className={styles.categoryHeader}><h3>{c.name}</h3><p>{c.desc}</p></header><div className={styles.productGrid}>{products.filter(p=>p.category===c.id).map(p=><article key={p.id} data-selected={cart[p.id]>0} className={styles.productCard+' flex flex-col overflow-hidden rounded-xl'}>
@@ -93,7 +99,7 @@ export default function NavidadShop(){
       <p className="mt-6 text-sm text-slate-600">Platos envasados al vacío según el producto, con indicaciones para regenerar y servir en casa. Consulta alérgenos y condiciones de recogida con AriMar antes de confirmar.</p>
      </section>
      <aside ref={summaryRef} className={styles.summary+' lg:sticky lg:top-24 self-start rounded-3xl border p-4 sm:p-5 scroll-mt-24 min-w-0'}>
-      <div className={styles.summaryHeader}><h2 className="text-xl font-black">3 · Tu menú <span className="ml-1 text-sm">{selected.length} elaboraciones</span></h2></div>
+      <div className={styles.summaryHeader}><h2 className="text-xl font-black">3 · Tu menú de Navidad <span className="ml-1 text-sm">{selected.length} elaboraciones</span></h2></div>
       {selected.length===0?<p className="my-5 text-sm text-slate-500">Añade los platos que te apetezcan. Aquí verás tu resumen y el importe final.</p>:<ul className="my-3 divide-y">{selected.map(({product:p,quantity:q})=><li key={p.id} className="py-2.5 flex items-center gap-2"><div className="flex-1"><p className="font-semibold text-sm">{quantityText(p,q)} {p.name}</p><p className="text-xs text-slate-500">{p.unit} · {money(p.price_cents||0)}{isWeight(p)?'/kg':''}</p><button className="text-xs underline text-slate-500" onClick={()=>setCart(old=>({...old,[p.id]:0}))}>Eliminar</button></div><strong>{money(Math.round(q*(p.price_cents||0)))}</strong></li>)}</ul>}
       <div className={styles.total+' flex justify-between gap-2 text-lg font-black'}><span>Total (IGIC incl.)</span><span className="text-primary-700">{money(total)}</span></div>
       {selected.length>0&&<div className={styles.estimate+' mt-3 rounded-2xl p-3.5 space-y-3'}>
@@ -105,7 +111,7 @@ export default function NavidadShop(){
       <div className="mt-4 rounded-xl bg-slate-50 p-3 text-sm"><strong>Recogida:</strong> {date?<span className="capitalize">{fullDate(date)}{other?' (consultar)':''}</span>:<button className="text-primary-700 underline" onClick={chooseDateScroll}>Seleccionar fecha</button>}</div>
       <label className="block mt-3 text-sm font-bold text-slate-700" htmlFor="pickup-time">Hora de recogida<select ref={pickupTimeRef} id="pickup-time" value={pickupTime} onChange={e=>setPickupTime(e.target.value)} className="mt-1 w-full min-h-12 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal text-slate-900 focus:ring-2 focus:ring-primary-400"><option value="">Seleccionar hora</option>{pickupTimes.map(time=><option key={time} value={time}>{time} h</option>)}</select></label>
       <label className="block mt-3 text-xs font-bold text-slate-600">Observaciones (opcional)<textarea className="mt-1 w-full rounded-xl border border-slate-200 p-2.5 text-sm font-normal" rows={2} maxLength={300} value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Algo que quieras comentarnos"/></label>
-      {whatsapp?<a className="block text-center rounded-2xl bg-[#16803d] text-white font-black px-4 py-4 mt-4 hover:bg-[#116832]" target="_blank" rel="noreferrer" href={whatsapp}>Enviar menú por WhatsApp</a>:<button className={primary+' w-full mt-4'} disabled={!selected.length||preview} onClick={()=>{if(!validDate)chooseDateScroll();else pickupTimeRef.current?.focus()}}>{preview?'Vista previa · sin envío':!selected.length?'Añade productos':!date?'Elegir fecha de recogida':!validDate?'Selecciona una fecha válida':'Elegir hora de recogida'}</button>}
+      {whatsapp?<a className="block text-center rounded-2xl bg-[#16803d] text-white font-black px-4 py-4 mt-4 hover:bg-[#116832]" target="_blank" rel="noreferrer" href={whatsapp} onClick={e=>{if(!isNavidadPickupAllowed(date)){e.preventDefault();setCurrentDate(canaryDate());chooseDateScroll()}}}>Enviar menú por WhatsApp</a>:<button className={primary+' w-full mt-4'} disabled={!selected.length||preview||!canChooseOther} onClick={()=>{if(!validDate)chooseDateScroll();else pickupTimeRef.current?.focus()}}>{preview?'Vista previa · sin envío':!selected.length?'Añade productos':!date?'Elegir fecha de recogida':!validDate?'Elige una fecha con 7 días de antelación':'Elegir hora de recogida'}</button>}
       {!preview&&(shareUrl?<a className="block text-center border border-primary-300 rounded-2xl bg-white text-primary-800 font-bold px-4 py-3.5 mt-2 hover:bg-primary-50" target="_blank" rel="noreferrer" href={shareUrl} onClick={e=>{if(typeof navigator.share==='function'&&shareText){e.preventDefault();void navigator.share({text:shareText}).catch(error=>{if(error?.name!=='AbortError')window.location.assign(shareUrl)})}}}>Compartir menú con amigos y familiares</a>:<button type="button" className="w-full text-center border border-slate-200 rounded-2xl text-slate-400 font-bold px-4 py-3.5 mt-2 cursor-not-allowed" disabled>Compartir menú con amigos y familiares</button>)}
       <p className="mt-3 text-xs text-slate-500 leading-relaxed">No estás realizando una compra ni un pago. AriMar confirmará disponibilidad y te enviará el enlace de pago por WhatsApp.</p>
       <p className="text-xs text-slate-500 mt-1">{siteConfig.address.street}, Playa de Arinaga.</p>
@@ -113,6 +119,6 @@ export default function NavidadShop(){
     </div>
    </>}
   </div>
-  {catalog.enabled&&selected.length>0&&<div className={styles.mobileBar+' fixed bottom-0 inset-x-0 z-40 lg:hidden backdrop-blur p-3 shadow-xl'}><div className="mx-auto max-w-lg flex items-center justify-between gap-3"><button className="text-left" onClick={summary}><p className="text-xs text-slate-500">{selected.length} elaboraciones · Ver menú</p><strong className="text-xl">{money(total)}</strong></button>{whatsapp?<button className="rounded-2xl bg-[#16803d] px-4 py-3.5 font-black text-white" onClick={summary}>Revisar y enviar →</button>:<button className={primary} onClick={summary}>Ver menú →</button>}</div></div>}
+  {seasonOpen&&catalog.enabled&&selected.length>0&&<div className={styles.mobileBar+' fixed bottom-0 inset-x-0 z-40 lg:hidden backdrop-blur p-3 shadow-xl'}><div className="mx-auto max-w-lg flex items-center justify-between gap-3"><button className="text-left" onClick={summary}><p className="text-xs text-slate-500">{selected.length} elaboraciones · Ver menú</p><strong className="text-xl">{money(total)}</strong></button>{whatsapp?<button className="rounded-2xl bg-[#16803d] px-4 py-3.5 font-black text-white" onClick={summary}>Revisar y enviar →</button>:<button className={primary} onClick={summary}>Ver menú →</button>}</div></div>}
  </div>
 }

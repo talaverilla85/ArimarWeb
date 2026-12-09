@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import NavidadFooterLink from './NavidadFooterLink'
 import Logo from './Logo'
 import SocialLinks from './SocialLinks'
 import { siteConfig } from '@/lib/siteConfig'
@@ -51,6 +52,7 @@ export default function Footer() {
               <li>
                 <Link href="/pata-asada-gran-canaria" className="text-sm text-slate-600 underline underline-offset-2 hover:text-primary-500 hover:decoration-2 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none rounded transition-colors">Pata asada por encargo</Link>
               </li>
+              <NavidadFooterLink />
               <li>
                 <Link href="/preguntas-frecuentes" className="text-sm text-slate-600 underline underline-offset-2 hover:text-primary-500 hover:decoration-2 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:outline-none rounded transition-colors">Preguntas frecuentes</Link>
               </li>
