@@ -1,4 +1,5 @@
 import {NextResponse} from 'next/server'
+import {session as navidadSession} from '@/lib/navidadDb'
 import {reservationsReady} from '@/lib/pataReservasDb'
 import {adminConfigured,clearAdminCookie,passwordCorrect,setAdminCookie,validAdmin,validOrigin} from '@/lib/pataReservasAdmin'
 import {noStore,parseBody,rejectOrigin,unavailable} from '@/lib/pataReservasHttp'
@@ -15,11 +16,11 @@ export async function POST(request:Request){
  if(!passwordCorrect(password))return NextResponse.json({error:'Contraseña incorrecta'},{status:401,headers:noStore})
  const r=NextResponse.json({authenticated:true},{headers:noStore})
  setAdminCookie(r)
- return r
+ return navidadSession(r,true)
 }
 export async function DELETE(request:Request){
  if(!validOrigin(request))return rejectOrigin()
  const r=NextResponse.json({authenticated:false},{headers:noStore})
  clearAdminCookie(r)
- return r
+ return navidadSession(r,false)
 }

@@ -285,6 +285,7 @@ export default function PanelPataAsada(){
  if(!authenticated)return <main className="mx-auto min-h-[75vh] max-w-lg px-6 pb-20 pt-36">
   <div className="rounded-3xl border bg-white p-8 shadow-lg">
    <p className="text-xs font-bold uppercase tracking-widest text-teal-700">AriMar · Gestión interna</p>
+   <Link href="/admin" className="inline-flex min-h-11 items-center font-bold text-primary-700">← Inicio de administración</Link>
    <h1 className="mt-3 text-3xl font-black text-slate-900">Patas asadas</h1>
    <p className="my-5 text-sm text-slate-600">Panel privado de disponibilidad y reservas. No activa cobros.</p>
    <form onSubmit={e=>{e.preventDefault();action(async()=>{await api('session',{method:'POST',body:JSON.stringify({password})});setAuthenticated(true);setPassword('')})}}>
@@ -299,6 +300,7 @@ export default function PanelPataAsada(){
  return <main className="mx-auto min-h-screen max-w-6xl px-5 pb-20 pt-32 text-slate-800">
   <div className="flex flex-wrap items-start justify-between gap-4">
    <div><p className="text-xs font-extrabold uppercase tracking-widest text-teal-700">AriMar · Uso interno</p>
+    <Link href="/admin" className="inline-flex min-h-11 items-center rounded-xl border border-teal-200 bg-teal-50 px-3 text-sm font-bold text-teal-900">← Inicio de administración</Link>
     <h1 className="mt-2 text-3xl font-black">Disponibilidad de pata asada</h1>
     <p className="mt-2 text-sm text-slate-600">Máximo 3 por fecha · Precio 90 € · Los pagos online aún están desactivados.</p>
    </div>
