@@ -1,0 +1,128 @@
+.page {
+  background-color: #fbf3e5;
+  background-image: radial-gradient(ellipse at 2% 20%, #f5e5cf 0, transparent 38%), radial-gradient(ellipse at 100% 42%, #f1e7d4 0, transparent 38%);
+  --festive-deep: #13555a;
+  --festive-mid: #21787c;
+  --festive-pale: #e8f4f1;
+  --festive-line: #b7d4ce;
+  --festive-gold: #e7c48a;
+}
+.page [data-category="entrantes"] { --festive-deep: #7d3540; --festive-mid: #a44c50; --festive-pale: #faeeeb; --festive-line: #ddbab7; }
+.page [data-category="pates"] { --festive-deep: #17515a; --festive-mid: #267c82; --festive-pale: #e8f4f1; --festive-line: #b7d4ce; }
+.page [data-category="ensaladas"] { --festive-deep: #355d43; --festive-mid: #587d53; --festive-pale: #edf3e6; --festive-line: #c1d3b5; }
+.page [data-category="salsas"] { --festive-deep: #83562d; --festive-mid: #a87540; --festive-pale: #fcf0dc; --festive-line: #e0c397; }
+.page [data-category="principales"] { --festive-deep: #80343d; --festive-mid: #9e4b50; --festive-pale: #faeeeb; --festive-line: #ddbab7; }
+.page [data-category="asados"] { --festive-deep: #1d4e54; --festive-mid: #387879; --festive-pale: #e8f4f1; --festive-line: #b7d4ce; }
+.page [data-category="guarniciones"] { --festive-deep: #496143; --festive-mid: #6a8055; --festive-pale: #edf3e6; --festive-line: #c1d3b5; }
+
+.hero { border-bottom: 4px solid #d6ad70; }
+.hero::after, .categoryHeader::after, .summaryHeader::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 124px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 124 90'%3E%3Cg fill='none' stroke='%23f8db9b' stroke-linecap='round' stroke-width='1.3'%3E%3Cpath d='M117 88Q91 37 63 12M105 64L119 34M99 52L75 46M88 37L98 16M82 28L60 30M112 78L88 73' opacity='.55'/%3E%3Cpath d='M29 15v20M19 25h20M22 18l14 14m0-14L22 32M51 53v12m-6-6h12M114 7v12m-6-6h12' opacity='.9'/%3E%3C/g%3E%3Cg fill='%23f8db9b'%3E%3Ccircle cx='14' cy='51' r='1.7'/%3E%3Ccircle cx='64' cy='24' r='2'/%3E%3Ccircle cx='47' cy='81' r='1.6'/%3E%3Ccircle cx='108' cy='45' r='1.8'/%3E%3C/g%3E%3C/svg%3E") right center / contain no-repeat;
+  opacity: .8;
+}
+.hero::after { width: 260px; opacity: .32; }
+.step { background: #e8ce9d; color: #47391f; box-shadow: inset 0 0 0 1px #d5b87f; }
+.datePanel { background: linear-gradient(115deg,#fffdfa,#fff4df); border-color: #d3b781; box-shadow: 0 5px 22px #8f6e2d0b; }
+.datePanel button[aria-pressed=false] { border-color: #d7c8ab; background-color: #fffefa; }
+.datePanel button[aria-pressed=true] { border-color: #17666d; background: #17666d; color: #fff; box-shadow: 0 0 0 1px #17666d; }
+.categoryNav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 7px;
+  padding: 9px;
+  border-radius: 20px;
+  background: #f8edde;
+  border: 1px solid #dac6a8;
+  margin: 15px 0 20px;
+}
+.categoryButton {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  text-align: left;
+  border-radius: 11px;
+  border: 1px solid var(--festive-line);
+  background: var(--festive-pale);
+  color: var(--festive-deep);
+  padding: 8px 10px;
+  font-size: .79rem;
+  font-weight: 800;
+  line-height: 1.18;
+  transition: background-color .15s, box-shadow .15s;
+}
+.categoryButton:hover { box-shadow: inset 0 0 0 1px var(--festive-deep); }
+.categoryButton:focus-visible { outline: 2px solid #af7935; outline-offset: 2px; }
+.categoryButton[aria-pressed=true] {
+  background: linear-gradient(130deg,var(--festive-deep),var(--festive-mid));
+  border-color: var(--festive-deep);
+  color: #fff;
+  box-shadow: 0 2px 6px #24372d26, inset 0 -2px 0 #e7c48a;
+}
+.navDot { flex: 0 0 13px; font-size: 15px; color: var(--festive-deep); }
+.categoryButton[aria-pressed=true] .navDot { color: #f5d69c; }
+.categoryPanel {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--festive-pale);
+  border: 1px solid var(--festive-line);
+  box-shadow: 0 5px 14px #4e32200b;
+}
+.categoryHeader {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  min-height: 86px;
+  padding: 15px 76px 15px 19px;
+  background: linear-gradient(115deg,var(--festive-deep),var(--festive-mid));
+  border-bottom: 2px solid #d9b677;
+  color: #fff;
+  isolation: isolate;
+}
+.categoryHeader h3, .categoryHeader p { position: relative; z-index: 1; }
+.categoryHeader h3 { margin: 0; font-size: 1.23rem; font-weight: 900; line-height: 1.25; }
+.categoryHeader p { margin: 4px 0 0; color: #fff8e9; font-size: .82rem; line-height: 1.35; }
+.productGrid { display: grid; grid-template-columns: minmax(0,1fr); gap: 11px; padding: 11px; }
+.productCard { min-width: 0; background: #fffefa; border: 1px solid var(--festive-line); box-shadow: 0 2px 5px #34271908; }
+.productCard[data-selected=true] { background: #fffdf6; border-color: #b68b4d; box-shadow: inset 0 0 0 1px #dabb80,0 2px 5px #3427190d; }
+.summary { background: #fffdfa; border-color: #c9ab78; box-shadow: 0 6px 24px #70512813; }
+.summaryHeader {
+  position: relative;
+  isolation: isolate;
+  padding: 18px 58px 18px 18px;
+  border-radius: 23px 23px 0 0;
+  margin: -16px -16px 13px;
+  background: linear-gradient(115deg,#103e43,#246a6c);
+  color: #fff;
+  border-bottom: 2px solid #d9b677;
+  overflow: hidden;
+}
+.summaryHeader h2 { position: relative; z-index: 1; }
+.summaryHeader span { color: #f5d69c; }
+.summaryHeader::after { width: 102px; opacity: .65; }
+.total { border: 1px solid #e1cba5; background: linear-gradient(100deg,#f8ebd1,#fff5df); border-radius: 13px; padding: 12px; }
+.estimate { background: #eaf5ee; border: 1px solid #c6dbcd; }
+.mobileBar { border-top: 2px solid #ddbd83; background: #fffdfa; }
+@media (min-width: 640px) {
+  .categoryNav { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .categoryButton { min-height: 50px; font-size: .81rem; }
+  .productGrid { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 14px; gap: 12px; }
+  .summaryHeader { margin: -20px -20px 14px; padding: 20px 65px 20px 20px; }
+}
+@media (min-width: 1024px) {
+  .categoryNav { position: sticky; top: 5rem; z-index: 20; box-shadow: 0 4px 8px #7051280e; }
+}
+@media (max-width: 360px) {
+  .categoryButton { font-size: .75rem; padding: 8px; }
+  .categoryHeader { padding-left: 14px; }
+}
