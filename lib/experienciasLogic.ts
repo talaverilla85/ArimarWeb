@@ -1,9 +1,9 @@
 import {randomUUID} from 'node:crypto'
-import {available,occupied,initial,type State,type Experience,type Session,type Booking,type Review} from './experiencias'
+import {occupied,initial,type State,type Experience,type Session,type Booking,type Review} from './experiencias'
 const fail=(msg:string):never=>{throw new Error(msg)}
 const txt=(v:unknown,n:number,min=0)=>{if(typeof v!=='string'||v.trim().length<min||v.trim().length>n)fail('Revisa los textos del formulario.');return (v as string).trim()}
 const num=(v:unknown,min:number,max:number)=>{if(typeof v!=='number'||!Number.isInteger(v)||v<min||v>max)fail('Revisa las cantidades y el precio.');return v as number}
-const img=(v:unknown)=>{const t=txt(v,300,1);if(!/^\/images\/[a-zA-Z0-9_./-]+\.(jpg|jpeg|webp|png)$/i.test(t)||t.includes('..'))fail('Utiliza una imagen del directorio /images/.');return t}
+const img=(v:unknown)=>{const t=txt(v,300,1);if((!/^\/images\/[a-zA-Z0-9_./-]+\.(jpg|jpeg|webp|png)$/i.test(t)&&!/^\/api\/navidad\/admin\/experiencias\/foto\?id=[a-f0-9-]{36}$/i.test(t))||t.includes('..'))fail('Selecciona o sube una fotografía válida.');return t}
 const link=(v:unknown)=>{const t=txt(v,500);if(t&&!/^https:\/\/[^\s]+$/i.test(t))fail('El enlace debe comenzar por https://.');return t}
 const id=(v:unknown)=>txt(v,80,1)
 const fresh=()=>randomUUID()
@@ -39,12 +39,12 @@ export function change(old:State,d:Record<string,unknown>,now=Date.now()):State{
   const email=txt(d.email,150);if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))fail('Correo incorrecto.')
   const name=txt(d.name,100,2)
   if(s.bookings.some(b=>b.sessionId===c.id&&b.phone.replace(/\D/g,'')===phone.replace(/\D/g,'')&&b.status!=='cancelled'))fail('Ya hay una inscripción para ese teléfono y fecha.')
-  const status:Booking['status']=available(s,c)>=people?'pending':'waitlist'
+  const status:Booking['status']=Math.max(0,c.capacity-occupied(s,c.id,now))>=people?'pending':'waitlist'
   s.bookings.push({id:fresh(),sessionId:c.id,name,phone,email,people,price:c.price,status,created:new Date(now).toISOString(),expires:status==='pending'?new Date(now+86400000).toISOString():'',marketing:bool(d.marketing),offer:'',token:'',referral:txt(d.referral||'',80)});break}
  case 'booking':{
   const b=findBooking(d.id),c=findSession(b.sessionId),status=txt(d.status,20) as Booking['status']
   if(status==='confirmed'&&['pending','waitlist'].includes(b.status)){
-   if(c.status!=='open'||available(s,c)+(b.status==='pending'?b.people:0)<b.people||d.paid!==true)fail('No hay plazas disponibles o falta confirmar el pago de prueba.')
+   if(c.status!=='open'||Math.max(0,c.capacity-occupied(s,c.id,now))+(b.status==='pending'?b.people:0)<b.people||d.paid!==true)fail('No hay plazas disponibles o falta confirmar el pago de prueba.')
    b.status='confirmed';b.expires='';b.offer=''
   }else if(['attended','absent'].includes(status)&&b.status==='confirmed'){b.status=status;b.token=status==='attended'?fresh():''}
   else if(status==='cancelled'&&['pending','waitlist','confirmed'].includes(b.status)){b.status=status;b.expires='';b.offer=''}
@@ -52,14 +52,15 @@ export function change(old:State,d:Record<string,unknown>,now=Date.now()):State{
   break}
  case 'offer':{
   const b=findBooking(d.id),c=findSession(d.target),orig=findSession(b.sessionId)
-  if(!['waitlist','pending','confirmed'].includes(b.status)||c.id===orig.id||c.experienceId!==orig.experienceId||c.status!=='open'||available(s,c)<b.people)fail('Selecciona otra convocatoria abierta con plazas suficientes.')
+  if(!['waitlist','pending','confirmed'].includes(b.status)||c.id===orig.id||c.experienceId!==orig.experienceId||c.status!=='open'||Math.max(0,c.capacity-occupied(s,c.id,now))<b.people)fail('Selecciona otra convocatoria abierta con plazas suficientes.')
   if(b.status==='confirmed'&&c.price!==b.price)fail('Para trasladar una inscripción pagada, el precio debe coincidir.')
   b.offer=c.id;break}
  case 'accept':{
   const b=findBooking(d.id);if(!b.offer||!['waitlist','pending','confirmed'].includes(b.status))fail('No existe una propuesta activa.')
   if(d.accept!==true){b.offer='';break}
-  const c=findSession(b.offer);if(c.status!=='open'||available(s,c)<b.people)fail('Ya no quedan plazas en la nueva convocatoria.')
+  const c=findSession(b.offer);if(c.status!=='open'||Math.max(0,c.capacity-occupied(s,c.id,now))<b.people)fail('Ya no quedan plazas en la nueva convocatoria.')
   if(b.status==='confirmed'&&c.price!==b.price)fail('Ha cambiado el precio; revisa la propuesta.')
+  if(s.bookings.some(other=>other.id!==b.id&&other.sessionId===c.id&&other.status!=='cancelled'&&other.phone.replace(/\D/g,'')===b.phone.replace(/\D/g,'')))fail('Ya hay una inscripción para ese teléfono en la nueva fecha.');
   b.sessionId=c.id;b.offer='';if(b.status!=='confirmed'){b.status='pending';b.price=c.price;b.expires=new Date(now+86400000).toISOString()}break}
  case 'review':{
   const b=s.bookings.find(b=>b.token===id(d.token)&&b.status==='attended')||fail('Enlace de valoración no válido o ya utilizado.')

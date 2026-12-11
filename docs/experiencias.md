@@ -8,3 +8,5 @@ Fotos de referencia Pexels (no muestran talleres reales de AriMar; sustituir por
 - https://www.pexels.com/photo/preparing-food-together-5674145/
 - https://www.pexels.com/photo/close-up-photo-of-mouth-watering-tacos-8448335/
 Licencia https://www.pexels.com/license/ . Imágenes propias existentes: cocina-emplatado.webp.
+
+Subida privada de imágenes de prueba: JPG/PNG/WebP hasta 2 MB, 40 archivos; requiere administrador. El restablecimiento borra referencias y datos de la demo, no los archivos subidos. Los archivos no se muestran a visitantes.
