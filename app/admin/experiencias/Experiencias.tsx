@@ -124,7 +124,7 @@ function Mailbox({s}:{s:State}){
   <p className={styles.muted}>Bandeja de prueba · Estos correos se crean automáticamente y solo se muestran aquí. El enlace de pago simula el cobro.</p>
   <details className={styles.panel}>
    <summary>Ver las {reminderVersions.length} versiones del recordatorio</summary>
-   <p>Los textos rotan por correo electrónico. Si coinciden nombre y correo con una asistencia anterior, usamos la bienvenida de vuelta. La fecha, la hora, las plazas y la dirección se añaden a cada mensaje.</p>
+   <p>Para reconocer a quien vuelve, comprobamos el correo y el nombre de una asistencia anterior. Admitimos «Ana» por «Ana García» si no hay dudas. Si el mismo correo también figura con «Ana Ruiz», usamos el saludo general para «Ana». La fecha, la hora, las plazas y la dirección se añaden a cada mensaje.</p>
    {reminderVersions.map(v=><details key={v.id} className={styles.offer}>
     <summary>{v.subject}</summary>
     <p><b>Bienvenida</b><br/>{v.intro}</p>

@@ -161,7 +161,36 @@ test('legacy mail counts as first version and returning greeting requires matchi
  previous.status='attended'
  assert.ok(preview().body.includes(m.reminderVersions[1].back))
  previous.name='Otra persona'
- assert.ok(preview().body.includes(m.reminderVersions[1].intro))
+ assert.ok(preview().body.includes(m.reminderVersions[0].intro))
  previous.email='different@example.org'
  assert.equal(preview().reminderVersion,'delantal')
+})
+test('return greetings and version rotation need a matching inbox and unambiguous name',()=>{
+ const s=paidBooking(),b=s.bookings[0]
+ const prior={...b,id:'earlier',sessionId:'du-1',status:'attended',email:'  '+b.email.toUpperCase()+'  '}
+ s.bookings.push(prior)
+ s.mail.push({bookingId:prior.id,reminderKey:'earlier'})
+ function check(current,previous,match){
+  b.name=current;prior.name=previous
+  const mail=m.scheduledReminders(s)[0].mail
+  const v=m.reminderVersions[match?1:0]
+  assert.equal(mail.reminderVersion,v.id)
+  assert.ok(mail.body.includes(match?v.back:v.intro))
+ }
+ check('Ana','Ana García',true)
+ check(' ANA   GARCÍA López ','Ana Garcia',true)
+ check('Jose Luis','José-Luis Pérez',true)
+ check('Ana','Anabel',false)
+ check('María García','Ana García',false)
+ check('Ana Ruiz','Ana García',false)
+ check('Ana Peña','Ana Pena',false)
+ check('A','Ana García',false)
+ const email=prior.email
+ prior.email='other@example.org'
+ check('Ana','Ana',false)
+ prior.email=email
+ s.bookings.push({...prior,id:'third',name:'Ana Ruiz'})
+ check('Ana','Ana García',false)
+ check('Ana García','Ana',false)
+ check('Ana García','Ana García',true)
 })

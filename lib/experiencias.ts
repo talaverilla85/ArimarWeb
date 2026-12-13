@@ -106,21 +106,45 @@ export const reminderVersions=[
   back:'¡Otra cita en la cocina! Esta vez tenemos un reto para ti. ¿Conseguirás hacer una foto antes de darle el primer bocado?',
   close:'Con foto o sin ella, lo mejor va a ser probarlo juntos.'}
 ]
-const inbox=(b:Booking)=>b.email.trim().toLowerCase()
-const sameName=(a:Booking,b:Booking)=>a.name.trim().toLowerCase()===b.name.trim().toLowerCase()
+const inbox=(b:Booking)=> (b.email||'').trim().toLowerCase()
+// Keep ñ distinct. Match complete leading words, never substrings or a surname alone.
+const normalizedName=(b:Booking)=>b.name.toLowerCase().normalize('NFC')
+ .replace(/[áàäâ]/g,'a').replace(/[éèëê]/g,'e').replace(/[íìïî]/g,'i')
+ .replace(/[óòöô]/g,'o').replace(/[úùüû]/g,'u').replace(/[\s‐‑-]+/g,' ').trim()
+
+function reminderIdentities(bookings:Booking[]){
+ const names=new Map<string,Set<string>>()
+ for(const b of bookings){
+  const email=inbox(b)
+  if(!email)continue
+  if(!names.has(email))names.set(email,new Set())
+  names.get(email)!.add(normalizedName(b))
+ }
+ const identities=new Map<string,string>()
+ for(const b of bookings){
+  const email=inbox(b),name=normalizedName(b)
+  if(!email||!name||!/^\p{L}{2,}/u.test(name))continue
+  const candidates=Array.from(names.get(email)!).filter(n=>n===name||n.startsWith(name+' '))
+  const longest=candidates.reduce((a,n)=>a.length>=n.length?a:n)
+  // Ana cannot link two separate histories for Ana García and Ana Ruiz.
+  if(candidates.every(n=>n===longest||longest.startsWith(n+' '))){
+   identities.set(b.id,JSON.stringify([email,longest]))
+  }
+ }
+ return identities
+}
 
 export function scheduledReminders(s:State,now=Date.now()){
  const sent=new Set(s.mail?.map(m=>m.reminderKey))
  const items:{day:string,mail:Mail}[]=[]
  const today=localClock.format(now).slice(0,10)
  const sessions=new Map(s.sessions.map(c=>[c.id,c]))
- const byId=new Map(s.bookings.map(b=>[b.id,b]))
+ const identities=reminderIdentities(s.bookings)
  const history=new Map<string,string[]>()
  for(const m of s.mail||[]){
   if(!m.reminderKey)continue
-  const prior=byId.get(m.bookingId)
-  if(!prior?.email)continue
-  const key=inbox(prior)
+  const key=identities.get(m.bookingId)
+  if(!key)continue
   if(!history.has(key))history.set(key,[])
   // Reminders generated before rotation used the original delantal copy.
   history.get(key)!.push(m.reminderVersion??'delantal')
@@ -136,12 +160,12 @@ export function scheduledReminders(s:State,now=Date.now()){
   if(day<today||sent.has(reminderKey))continue
   const e=s.experiences.find(x=>x.id===c.experienceId)
   if(!e)continue
-  const key=inbox(b)
+  const key=identities.get(b.id)??b.id
   const used=history.get(key)||[]
   const version=reminderVersions.reduce((best,v)=>used.lastIndexOf(v.id)<used.lastIndexOf(best.id)?v:best)
   used.push(version.id)
   history.set(key,used)
-  const returning=s.bookings.some(p=>p.status==='attended'&&p.email&&inbox(p)===key&&sameName(p,b)&&slot(p)&&slot(p)<slot(b))
+  const returning=s.bookings.some(p=>p.status==='attended'&&identities.get(p.id)===key&&slot(p)&&slot(p)<slot(b))
   const body=[
    '¡Hola, '+b.name.trim().split(/\s+/)[0]+'!',
    returning?version.back:version.intro,
