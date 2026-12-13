@@ -97,3 +97,12 @@ test('publication copies only public details, is idempotent and isolates live re
  assert.equal(list.x.list[0].requests,1)
  assert.equal(rows.size,1)
 })
+test('workshop remains ongoing until its end, including summer and midnight in the Canaries',()=>{
+ assert.equal(m.phase(undefined,m.start-1),'upcoming')
+ assert.equal(m.phase(undefined,m.start),'ongoing')
+ assert.equal(m.phase(undefined,m.start+180*60000-1),'ongoing')
+ assert.equal(m.phase(undefined,m.start+180*60000),'finished')
+ const summer={date:'2027-07-12',time:'23:00',duration:120}
+ assert.equal(m.phase(summer,Date.parse('2027-07-12T23:59Z')),'ongoing')
+ assert.equal(m.phase(summer,Date.parse('2027-07-13T00:00Z')),'finished')
+})

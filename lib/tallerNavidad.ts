@@ -23,3 +23,17 @@ export const euro=(n:number)=>new Intl.NumberFormat('es-ES',{maximumFractionDigi
 export const workshopDate=(d:string)=>new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00Z'))
 const clock=new Intl.DateTimeFormat('sv-SE',{timeZone:'Atlantic/Canary',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
 export const started=(w:Workshop|undefined,now:number)=>w?w.date+' '+w.time<=clock.format(now):now>=start
+
+export const christmas:Workshop={
+ title:'Dulces navideños en familia',date:'2026-12-17',time:'18:00',duration:180,
+ image:'/images/experiencias/navidad.jpg',price:6000,familyExtra:2500,
+ description:'Una tarde para amasar en familia, decorar galletas y preparar los dulces de Navidad.',
+ menu:['Galletas de mantequilla decoradas','Mazapán artesanal','Polvorones de gofio de millo']
+}
+
+export function phase(w:Workshop|undefined,now:number){
+ const event=w??christmas
+ if(!started(event,now))return 'upcoming'
+ return started(event,now-event.duration*60000)?'finished':'ongoing'
+}
+export const askForDate=(title:string)=>'https://wa.me/34614881678?text='+encodeURIComponent('¡Hola, AriMar! Me interesa el taller «'+title+'». ¿Tenéis prevista otra fecha?')

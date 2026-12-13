@@ -1,9 +1,9 @@
 'use client'
 import {useEffect,useRef,useState,type FormEvent} from 'react'
-import {workshopUrl,christmasKey,workshopDate,euro,totals,persons,started,type Workshop,type Register,type Entry} from '@/lib/tallerNavidad'
+import {workshopUrl,christmasKey,christmas,askForDate,workshopDate,euro,totals,persons,started,type Workshop,type Register,type Entry} from '@/lib/tallerNavidad'
 import css from './taller.module.css'
 
-type Data=Register&{workshop?:Workshop,revision:number,free:number,closed:boolean,waiting?:boolean}
+type Data=Register&{phase?:'ongoing'|'finished',workshop?:Workshop,revision:number,free:number,closed:boolean,waiting?:boolean}
 export default function Taller({admin=false,eventId=christmasKey,info}:{admin?:boolean,eventId?:string,info?:Workshop}){
  const [data,setData]=useState<Data>(),[error,setError]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[done,setDone]=useState('')
  const [adults,setAdults]=useState(1),[extra,setExtra]=useState(0),[adding,setAdding]=useState(false)
@@ -85,12 +85,19 @@ export default function Taller({admin=false,eventId=christmasKey,info}:{admin?:b
    {notice&&<p role="status">{notice}</p>}
    {!admin&&<>
     {done?<div className={css.card} role="status"><h2>{done}</h2><p>{done==='Lista de espera'?'Te hemos anotado en espera. Si se libera espacio para tu grupo, podremos contactar contigo.':'¡Gracias por apuntarte! Tu plaza queda pendiente de confirmación por parte de AriMar.'}</p><p>No se ha realizado ningún cobro.</p></div>:<>
+     {data?.phase?<div className={css.card}>
+      <h2>{data.phase==='finished'?'Finalizado':'En curso'}</h2>
+      <b>{data.phase==='finished'?'Lo que cocinamos':'Lo que estamos cocinando'}</b>
+      {(w??christmas).menu.map((m,i)=><p key={i}>· {m}</p>)}
+      <a href={askForDate((w??christmas).title)} target="_blank" rel="noreferrer">Preguntar por otra fecha por WhatsApp ↗</a>
+      <a href="/experiencias">Ver todos los talleres →</a>
+     </div>:<>
      {w?<><p>{w.description}</p><div><b>Lo que cocinaremos</b>{w.menu.map((m,i)=><p key={i}>· {m}</p>)}</div>
      <div className={css.price}><b>{euro(w.price)}</b> {family?'un adulto y un niño · '+euro(w.familyExtra!)+' por niño adicional':'por persona'}</div></>:<><p>Una tarde para amasar en familia, decorar galletas y preparar mazapán y polvorones de gofio de millo.</p>
      <div className={css.price}><b>60 €</b> un adulto y un niño · <strong>25 €</strong> por niño adicional</div></>}
-     {data?.closed?<h2>Inscripciones cerradas</h2>:form}
+     {data?.closed?<h2>Inscripciones cerradas</h2>:form}</>}
     </>}
-    <p>AriMar · Avenida Polizón 67, Playa de Arinaga</p><a href="https://wa.me/34614881678">Consultar por WhatsApp</a>
+    <p>AriMar · Avenida Polizón 67, Playa de Arinaga</p>{!data?.phase&&<a href="https://wa.me/34614881678">Consultar por WhatsApp</a>}
    </>}
    {!data&&!error&&<p>Cargando inscripciones…</p>}
    {admin&&data&&summary&&<>

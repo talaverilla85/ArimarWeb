@@ -1,6 +1,6 @@
 import {randomUUID,createHmac} from 'node:crypto'
 import {authenticated,validOrigin,db,json,body} from './navidadDb'
-import {totals,persons,started,christmasKey,type Workshop,type Register,type Entry} from './tallerNavidad'
+import {totals,persons,started,phase,christmasKey,type Workshop,type Register,type Entry} from './tallerNavidad'
 type Data=Register&{workshop?:Workshop,hits:{key:string,at:number}[]}
 class Invalid extends Error{}
 const rejectInput=(message:string):never=>{throw new Invalid(message)}
@@ -72,7 +72,7 @@ export async function register(req:Request,admin:boolean,event=christmasKey){
    }
    if(admin)return json({workshop:s.workshop,entries:s.entries,capacity:s.capacity,paused:s.paused,revision:row.revision+(write?1:0)})
    const {free,waiting}=totals(s)
-   return json({...(s.workshop?{workshop:s.workshop}:{}),capacity:s.capacity,free,closed:s.paused||started(s.workshop,now),waiting:added?waiting.has(added.id):undefined})
+   return json({...(s.workshop?{workshop:s.workshop}:{}),capacity:s.capacity,free,...(started(s.workshop,now)?{phase:phase(s.workshop,now)}:{}),closed:s.paused||started(s.workshop,now),waiting:added?waiting.has(added.id):undefined})
   }
   return json({error:'Vuelve a intentarlo en unos segundos.'},409)
  }catch(e){return e instanceof Invalid?json({error:e.message},400):json({error:'No se pudo completar la operación. Inténtalo de nuevo o contacta con AriMar.'},503)}
