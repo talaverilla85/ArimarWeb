@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState,type FormEvent,type ReactNode} from 'react'
 import Link from 'next/link'
 import {reminderVersions,scheduledReminders,audience,broadcastText,phoneKey,agenda,canBook,waitingGroups,upcoming,available,occupied,waiting,money,dateLabel,statuses,photo,samplePhone,family,tariff,quote,bookingTotal,type State,type Experience,type Session,type Booking} from '@/lib/experiencias'
+import {managementUrl,type RealSummary} from '@/lib/tallerNavidad'
 import styles from './experiencias.module.css'
 
 const endpoint='/api/navidad/admin/experiencias'
@@ -53,11 +54,11 @@ export default function Experiencias({preview=false}:{preview?:boolean}){
  if(denied)return <div className={styles.loading}><h1>Vista privada</h1><p>Accede con la contraseña habitual de administración.</p><Link className={styles.primary} href="/admin">Iniciar sesión</Link></div>
  if(!state)return <div className={styles.loading}><p>{error||'No se pudo cargar.'}</p><button className={styles.primary} onClick={load}>Reintentar</button></div>
  return <div className={styles.root}>
-  {!preview&&<div style={{background:"#fff0cd",padding:"14px 18px",textAlign:"center"}}><a className={styles.primary} href="/admin/taller-navidad">17 dic · Gestionar inscripciones reales ↗</a></div>}
+  {!preview&&<div style={{background:"#fff0cd",padding:"14px 18px",textAlign:"center"}}><a className={styles.primary} href="/admin/experiencias/reales">Gestionar inscripciones reales ↗</a></div>}
   <div className={styles.privateBar}><span><b>LABORATORIO PRIVADO</b> · Datos de prueba · Sin pagos ni envíos reales</span><div><Link href="/admin">Inicio administración</Link><Link href={preview?'/admin/experiencias':previewPath}>{preview?'Gestionar':'Ver como cliente'}</Link></div></div>
   {error&&<div role="alert" className={styles.error}>{error} <button onClick={load}>Actualizar datos</button></div>}
   {notice&&<div role="status" className={styles.notice}>{notice}<button onClick={()=>setNotice('')} aria-label="Cerrar aviso">×</button></div>}
-  {preview?<Preview error={error} state={state} action={action} busy={busy} setNotice={setNotice}/>:<Admin state={state} action={action} busy={busy} reload={load} setNotice={setNotice}/>}
+  {preview?<Preview error={error} state={state} action={action} busy={busy} setNotice={setNotice}/>:<Admin revision={revision} state={state} action={action} busy={busy} reload={load} setNotice={setNotice}/>}
  </div>
 }
 
@@ -194,7 +195,21 @@ function Broadcast({s,action,busy}:{s:State,action:Action,busy:boolean}){
 const mainSections=['Agenda','Inscripciones','Talleres']
 const otherSections=['Correos','WhatsApp','Opiniones','Galería','Rentabilidad']
 const currentSection=()=>[...mainSections,...otherSections].find(t=>typeof window!=='undefined'&&window.location.hash==='#'+t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''))||'Agenda'
-function Admin({state:s,action,busy,reload,setNotice}:{state:State,action:Action,busy:boolean,reload:()=>void,setNotice:(s:string)=>void}){
+function Admin({state:s,action,busy,reload,setNotice,revision}:{revision:number,state:State,action:Action,busy:boolean,reload:()=>void,setNotice:(s:string)=>void}){
+ const [published,setPublished]=useState<string[]>([]),[opening,setOpening]=useState(false),[review,setReview]=useState<Session|null>(null),[reason,setReason]=useState('')
+ useEffect(()=>{
+  void fetch('/api/navidad/admin/talleres',{cache:'no-store'}).then(r=>r.json()).then(data=>{if(Array.isArray(data.list))setPublished(data.list.map((x:RealSummary)=>x.id))}).catch(()=>{})
+ },[])
+ async function openReal(c:Session){
+  if(opening)return
+  setOpening(true);setReason('')
+  try{
+   const r=await fetch('/api/navidad/admin/talleres',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:c.id,revision,confirm:true})})
+   const result=await r.json()
+   if(!r.ok)throw Error(result.error)
+   window.location.assign(managementUrl(result.id))
+  }catch(e){setReason((e as Error).message);setOpening(false)}
+ }
  const [query,setQuery]=useState(''),[more,setMore]=useState(false)
  const [tab,setTab]=useState(currentSection),[editExp,setEditExp]=useState<Experience|null>(null),[editSession,setEditSession]=useState<Session|null>(null),[sessionFilter,setSessionFilter]=useState('all'),[statusFilter,setStatusFilter]=useState('all'),[offerTarget,setOfferTarget]=useState<Record<string,string>>({}),[message,setMessage]=useState(''),[galleryImage,setGalleryImage]=useState(photo('equipo')),[galleryCaption,setGalleryCaption]=useState('')
  const pending=s.bookings.filter(b=>b.status==='pending'&&Date.parse(b.expires)>Date.now()),confirmed=s.bookings.filter(b=>['confirmed','attended','absent'].includes(b.status)),wait=s.bookings.filter(b=>b.status==='waitlist'||(b.status==='pending'&&Date.parse(b.expires)<=Date.now()))
@@ -239,8 +254,9 @@ function Admin({state:s,action,busy,reload,setNotice}:{state:State,action:Action
   return <button key={v} disabled={!count} onClick={()=>go('Inscripciones',c.id,v==='confirmed'?'paid':v)}><b>{count}</b> {label}</button>
  })}
  </div>
+ {c.id==='du-1'?<a className={styles.secondary} href="/admin/taller-navidad">Gestionar lista real del 17 dic ↗</a>:published.includes('curso-'+c.id)?<a className={styles.secondary} href={managementUrl('curso-'+c.id)}>Gestionar lista real ↗</a>:e.active&&i!==2&&upcoming(c)&&<button className={styles.secondary} onClick={()=>{setReason('');setReview(c)}}>Abrir inscripciones reales</button>}
  <div className={styles.actions}>
- {c.status!=='draft'&&<button className={styles.primary} onClick={()=>go('Inscripciones',c.id)}>Ver inscritos y pasar lista</button>}
+ {c.status!=='draft'&&<button className={styles.primary} onClick={()=>go('Inscripciones',c.id)}>Pasar lista de prueba</button>}
  <button className={c.status==='draft'?styles.primary:styles.secondary} onClick={()=>setEditSession({...c})}>Editar fecha</button>
  <button className={styles.share} onClick={()=>setEditSession({...c,id:'',date:'',status:'draft'})}>Repetir en otra fecha</button>
  </div>
@@ -284,6 +300,19 @@ function Admin({state:s,action,busy,reload,setNotice}:{state:State,action:Action
  <details className={styles.extras}><summary>Opciones de la demo</summary>
  <div className={styles.adminFoot}><button className={styles.secondary} disabled={busy} onClick={()=>{if(confirm('¿Restablecer exclusivamente todos los datos de esta demo?'))void action({action:'reset',confirm:'RESTABLECER DEMO'})}}>Restablecer demo</button><span>Referidos: registro de origen de prueba. Puntos y descuentos no activos.</span></div>
  </details>
+ {review&&<div className={styles.overlay}><section className={styles.modal+' '+styles.modalBody} role="dialog" aria-modal="true" aria-label="Revisar antes de abrir">
+ <h2>¿Abrir inscripciones reales?</h2>
+ <Photo src={expBy(review.experienceId).image} alt="" cls={styles.galleryAdmin}/>
+ <h3>{expBy(review.experienceId).title}</h3>
+ <b>{dateLabel(review.date)} de {review.date.slice(0,4)} · {review.time} h · {review.capacity} plazas</b>
+ <p>{money(review.price)} {tariff(review)} {family(review)&&' · Niño extra '+money(review.familyExtra||0)}</p>
+ <p>{expBy(review.experienceId).description}</p>
+ <p>{expBy(review.experienceId).menu.join(' · ')}</p>
+ <p className={styles.callout}>Cualquier persona con el enlace podrá solicitar plaza. Se crea una lista vacía, sin cobros ni envíos automáticos. La ficha y la tarifa quedan fijadas. Podrás ajustar el aforo y pausar el formulario en la lista real.</p>
+ {reason&&<p role="alert">{reason}</p>}
+ <button disabled={opening||busy} className={styles.primary} onClick={()=>openReal(review)}>{opening?'Abriendo…':'Confirmar y obtener enlace'}</button>
+ <button disabled={opening} className={styles.secondary} onClick={()=>setReview(null)}>Volver sin abrir</button>
+ </section></div>}
  {editExp&&<div className={styles.overlay}><form className={styles.modal+' '+styles.modalBody} onSubmit={saveExp}><button type="button" className={styles.close} onClick={()=>setEditExp(null)}>×</button><h2>{editExp.id?'Editar':'Crear'} taller</h2><Field label="Título"><input required value={editExp.title} onChange={e=>setEditExp({...editExp,title:e.target.value})}/></Field><Field label="Temática"><input required value={editExp.theme} onChange={e=>setEditExp({...editExp,theme:e.target.value})}/></Field><Field label="Subtítulo"><input value={editExp.subtitle} onChange={e=>setEditExp({...editExp,subtitle:e.target.value})}/></Field><Field label="Descripción"><textarea required rows={4} value={editExp.description} onChange={e=>setEditExp({...editExp,description:e.target.value})}/></Field><Field label="Elaboraciones (una por línea)"><textarea required rows={5} value={editExp.menu.join('\n')} onChange={e=>setEditExp({...editExp,menu:e.target.value.split('\n')})}/></Field><Field label="Foto de portada"><select value={editExp.image} onChange={e=>setEditExp({...editExp,image:e.target.value})}>{[...new Set([...photos,editExp.image])].map(p=><option key={p}>{p}</option>)}</select></Field><UploadPhoto onChange={url=>setEditExp(old=>old?{...old,image:url}:old)}/><details className={styles.extras}><summary>Ruta de imagen avanzada</summary><Field label="Ruta de imagen"><input value={editExp.image} onChange={e=>setEditExp({...editExp,image:e.target.value})}/></Field></details><Photo src={editExp.image} alt="Vista previa" cls={styles.galleryAdmin}/><Field label="Duración en minutos"><input type="number" min={30} max={360} required value={editExp.duration} onChange={e=>setEditExp({...editExp,duration:Number(e.target.value)})}/></Field><Field label="Enlace HTTPS del recetario (opcional)"><input value={editExp.recipeUrl} onChange={e=>setEditExp({...editExp,recipeUrl:e.target.value})}/></Field><label className={styles.check}><input type="checkbox" checked={editExp.active} onChange={e=>setEditExp({...editExp,active:e.target.checked})}/> Visible en vista privada</label><button className={styles.primary} disabled={busy}>Guardar taller</button></form></div>}
  {editSession&&<div className={styles.overlay}><form className={styles.modal+' '+styles.modalBody} onInvalid={ev=>(ev.target as HTMLElement).closest('details')?.setAttribute('open','')} onSubmit={saveSession}><button type="button" className={styles.close} onClick={()=>setEditSession(null)}>×</button><h2>{editSession.id?'Editar':'Crear'} fecha</h2><Field label="Taller"><select required value={editSession.experienceId} onChange={e=>setEditSession({...editSession,experienceId:e.target.value})}>{s.experiences.map(e=><option key={e.id} value={e.id}>{e.title}</option>)}</select></Field><Field label="Fecha"><input type="date" required value={editSession.date} onChange={e=>setEditSession({...editSession,date:e.target.value})}/></Field><Field label="Hora"><input type="time" required value={editSession.time} onChange={e=>setEditSession({...editSession,time:e.target.value})}/></Field><Field label="Máximo de participantes (incluidos niños)"><input type="number" min={1} max={80} required value={editSession.capacity} onChange={e=>setEditSession({...editSession,capacity:Number(e.target.value)})}/></Field><label className={styles.check}><input type="checkbox" checked={family(editSession)} onChange={e=>setEditSession({...editSession,familyExtra:e.target.checked?2500:undefined})}/> Tarifa familiar (1 adulto + 1 niño)</label><Field label={family(editSession)?'Precio adulto + niño (€)':'Precio por asistente (€)'}><input type="number" min={1} step=".01" required defaultValue={formatPrice(editSession.price)} onChange={e=>setEditSession({...editSession,price:euros(e.target.value)})}/></Field>{family(editSession)&&<Field label="Precio por niño adicional (€)"><input type="number" min={0} step=".01" required defaultValue={formatPrice(editSession.familyExtra||0)} onChange={e=>setEditSession({...editSession,familyExtra:euros(e.target.value)})}/></Field>}<details className={styles.extras}><summary>Costes para calcular rentabilidad</summary><Field label="Coste variable por asistente (€)"><input type="number" min={0} step=".01" defaultValue={formatPrice(editSession.costPerPerson)} onChange={e=>setEditSession({...editSession,costPerPerson:euros(e.target.value)})}/></Field><Field label="Costes fijos (€)"><input type="number" min={0} step=".01" defaultValue={formatPrice(editSession.fixedCost)} onChange={e=>setEditSession({...editSession,fixedCost:euros(e.target.value)})}/></Field></details><Field label="Estado"><select value={editSession.status} onChange={e=>setEditSession({...editSession,status:e.target.value as Session['status']})}><option value="draft">Borrador</option><option value="open">Abierta (solo demo)</option><option value="finished">Finalizada</option><option value="cancelled">Cancelada</option></select></Field><button className={styles.primary} disabled={busy}>Guardar fecha</button></form></div>}
  {message&&<div className={styles.overlay}><section className={styles.modal+' '+styles.modalBody}><button className={styles.close} onClick={()=>setMessage('')}>×</button><h2>Mensaje WhatsApp de prueba</h2><p>El mensaje no se envía. Puedes copiarlo para revisar su contenido.</p><textarea className={styles.message} rows={7} value={message} onChange={e=>setMessage(e.target.value)}/><button className={styles.primary} onClick={async()=>{try{await copy(message);setNotice('Mensaje copiado. No se ha enviado.');setMessage('')}catch{setNotice('Selecciona el texto y cópialo manualmente.')}}}>Copiar mensaje</button></section></div>}

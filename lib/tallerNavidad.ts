@@ -13,3 +13,13 @@ export function totals(s:Register){
  return {confirmed,free:blocked?0:free,waiting}
 }
 export const link='https://arimarfoodlab.es/taller-navidad'
+
+export type Workshop={title:string,date:string,time:string,duration:number,description:string,menu:string[],image:string,price:number,familyExtra?:number}
+export type RealSummary={id:string,title:string,date:string,time:string,capacity:number,confirmed:number,requests:number,waiting:number,closed:boolean}
+export const christmasKey='dulces-2026-12-17'
+export const workshopUrl=(id:string)=>id===christmasKey?link:'https://arimarfoodlab.es/experiencias/'+id
+export const managementUrl=(id:string)=>id===christmasKey?'/admin/taller-navidad':'/admin/experiencias/reales?id='+id
+export const euro=(n:number)=>new Intl.NumberFormat('es-ES',{maximumFractionDigits:2}).format(n/100)+' €'
+export const workshopDate=(d:string)=>new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00Z'))
+const clock=new Intl.DateTimeFormat('sv-SE',{timeZone:'Atlantic/Canary',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+export const started=(w:Workshop|undefined,now:number)=>w?w.date+' '+w.time<=clock.format(now):now>=start

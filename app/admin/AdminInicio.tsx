@@ -68,7 +68,11 @@ export default function AdminInicio(){
  <Link href="/admin/pata-asada" className="flex min-h-[220px] flex-col justify-between rounded-3xl bg-[#17666d] p-7 text-white shadow-lg transition hover:bg-[#12545a] focus-visible:ring-4 focus-visible:ring-amber-400"><span className="text-4xl" aria-hidden="true">🍖</span><div><h2 className="text-3xl font-black">Pata asada</h2><p className="mt-2 text-white/90">Disponibilidad, reservas, cobros y recogidas.</p></div><span className="mt-4 font-bold">Acceder →</span></Link>
  <Link href="/admin/navidad" className="flex min-h-[220px] flex-col justify-between rounded-3xl border border-[#d6b46f] bg-[#f3e1e7] p-7 text-[#63364a] shadow-lg transition hover:bg-[#ecd2dc] focus-visible:ring-4 focus-visible:ring-amber-400"><span className="text-4xl" aria-hidden="true">🎄</span><div><h2 className="text-3xl font-black">Navidad</h2><p className="mt-2 text-[#63364a]">Reservas, anticipos, producción de cocina y catálogo.</p></div><span className="mt-4 font-bold text-[#63364a]">Acceder →</span></Link>
  <Link href="/admin/taller-navidad" className="flex flex-col gap-2 rounded-3xl bg-[#155d54] p-7 text-white md:col-span-2"><span className="text-xs font-black uppercase tracking-widest">17 de diciembre · Inscripciones reales</span><h2 className="text-2xl font-black">Dulces navideños en familia</h2><span>Añadir confirmados y revisar solicitudes →</span></Link>
- <Link href="/admin/experiencias" className="flex min-h-[220px] flex-col justify-between rounded-3xl border border-[#d6b46f] bg-[#f2e6cf] p-7 text-[#65492b] shadow-lg transition hover:bg-[#ecddbf] focus-visible:ring-4 focus-visible:ring-amber-400 md:col-span-2"><span className="text-xs font-black uppercase tracking-widest">Laboratorio privado · Demo</span><div><h2 className="text-3xl font-black">AriMar Experiencias</h2><p className="mt-2">Talleres, convocatorias, inscripciones, opiniones y rentabilidad.</p></div><span className="mt-4 font-bold">Acceder →</span></Link>
+ <div className="flex flex-col gap-4 rounded-3xl border border-[#d6b46f] bg-[#f2e6cf] p-7 text-[#65492b] shadow-lg md:col-span-2">
+  <h2 className="text-3xl font-black">AriMar Experiencias</h2>
+  <Link href="/admin/experiencias/reales" className="rounded-xl bg-[#155d54] px-4 py-3 font-bold text-white">Inscripciones reales y asistencia →</Link>
+  <Link href="/admin/experiencias" className="py-2 font-bold underline">Preparar talleres y probar la agenda →</Link>
+ </div>
  </div>
  <InstallAdmin/>
  </section>
