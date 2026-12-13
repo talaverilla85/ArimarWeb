@@ -15,3 +15,5 @@
 .networks button{border:1px solid #17666d55;color:#145b61;padding:8px 11px;font-size:13px;font-weight:650;border-radius:22px;min-height:40px}
 .networks button:hover,.networks button:focus-visible{background:#17666d;color:white}
 @media(max-width:720px){.hero .heroPhoto{min-height:300px;display:grid;align-items:end}.heroPhoto .nextDate{position:relative;margin-top:100px;padding:52px 20px 20px;font-size:14px}.nextDate small{font-size:11px}}
+.panel .letter,.panel .bubble{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.panel .bubble{border-radius:16px 16px 3px 16px;padding:18px;background:#e4f4e3;color:#193e35}

@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto'
-import {upcoming,waitingGroups,occupied,initial,family,quote,bookingTotal,type State,type Experience,type Session,type Booking,type Review} from './experiencias'
+import {phoneKey,audience,broadcastText,money,dateLabel,upcoming,waitingGroups,occupied,initial,family,quote,bookingTotal,type State,type Experience,type Session,type Booking,type Review} from './experiencias'
 const fail=(msg:string):never=>{throw new Error(msg)}
 const txt=(v:unknown,n:number,min=0)=>{if(typeof v!=='string'||v.trim().length<min||v.trim().length>n)fail('Revisa los textos del formulario.');return (v as string).trim()}
 const num=(v:unknown,min:number,max:number)=>{if(typeof v!=='number'||!Number.isInteger(v)||v<min||v>max)fail('Revisa las cantidades y el precio.');return v as number}
@@ -13,10 +13,24 @@ const time=(v:unknown)=>{const t=txt(v,5,5);if(!/^([01]\d|2[0-3]):[0-5]\d$/.test
 export function change(old:State,d:Record<string,unknown>,now=Date.now()):State{
  const s:State=structuredClone(old)
  // Expired holds move to waiting on the next change, never occupy paid seats.
- for(const b of s.bookings)if(b.status==='pending'&&Date.parse(b.expires)<=now){b.status='waitlist';b.expires=''}
+ for(const b of s.bookings)if(b.status==='pending'&&Date.parse(b.expires)<=now){b.status='waitlist';b.expires='';delete b.payToken}
+ const timestamp=new Date(now).toISOString()
  const findSession=(v:unknown)=>s.sessions.find(c=>c.id===id(v))||fail('Convocatoria no encontrada.')
  const findBooking=(v:unknown)=>s.bookings.find(b=>b.id===id(v))||fail('Inscripción no encontrada.')
  const exp=(v:unknown)=>s.experiences.find(e=>e.id===id(v))||fail('Experiencia no encontrada.')
+ function emailFor(b:Booking,kind:'pending'|'confirmed'|'waitlist'){
+  if(!b.email)return
+  const c=findSession(b.sessionId),title=exp(c.experienceId).title
+  const details=title+' · '+dateLabel(c.date)+' de '+c.date.slice(0,4)+' · '+c.time+' h (Canarias) · '+b.people+' asistente(s).'
+  const amount=money(bookingTotal(b))
+  const [subject,message]=kind==='pending'
+   ?['¡Ya casi estás dentro! Completa tu inscripción','Te guardamos las plazas hasta el '+new Date(b.expires).toLocaleString('es-ES',{timeZone:'Atlantic/Canary'})+' (hora canaria). Completa el pago de '+amount+' para confirmarlas.']
+   :kind==='confirmed'
+    ?['Pago recibido · ¡Tu plaza está confirmada!','¡Enhorabuena! Hemos recibido tu pago de '+amount+'. Te esperamos en AriMar, Avenida Polizón 67, Playa de Arinaga.']
+    :['Estás en la lista de espera','Hemos anotado tu solicitud. Aún no tienes plaza confirmada. No tienes que pagar nada.']
+  b.payToken=kind==='pending'?fresh():undefined
+  ;(s.mail??=[]).push({bookingId:b.id,created:timestamp,subject:subject+' · '+title,body:['Hola, '+b.name.split(' ')[0]+':',details,message,'Referencia EX-'+b.id.slice(0,8).toUpperCase()+' · AriMar Experiencias'].join('\n\n'),payToken:b.payToken})
+ }
  switch(d.action){
  case 'experience':{
   const prev=d.id?s.experiences.find(e=>e.id===id(d.id)):undefined
@@ -39,18 +53,44 @@ export function change(old:State,d:Record<string,unknown>,now=Date.now()):State{
   const familyUnits=family(c)?num(d.familyUnits,1,6):undefined,extraChildren=family(c)?num(d.extraChildren,0,10):undefined
   const people=family(c)?num(2*familyUnits!+extraChildren!,2,Math.min(c.capacity,12)):num(d.people,1,Math.min(c.capacity,12)),phone=txt(d.phone,25,7)
   if(!/^\+?[0-9 ()-]{7,25}$/.test(phone)||phone.replace(/\D/g,'').length<7)fail('Teléfono incorrecto.')
-  const email=txt(d.email,150);if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))fail('Correo incorrecto.')
+  const email=txt(d.email,150);if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))fail('Correo incorrecto.')
   const name=txt(d.name,100,2)
-  if(s.bookings.some(b=>b.sessionId===c.id&&b.phone.replace(/\D/g,'')===phone.replace(/\D/g,'')&&b.status!=='cancelled'))fail('Ya hay una inscripción para ese teléfono y fecha.')
+  if(s.bookings.some(b=>b.sessionId===c.id&&phoneKey(b.phone)===phoneKey(phone)&&b.status!=='cancelled'))fail('Ya hay una inscripción para ese teléfono y fecha.')
   const status:Booking['status']=d.waitOnly!==true&&Math.max(0,c.capacity-occupied(s,c.id,now))>=people?'pending':'waitlist'
-  s.bookings.push({id:fresh(),sessionId:c.id,name,phone,email,people,price:c.price,total:quote(c,familyUnits??people,extraChildren??0),familyUnits,extraChildren,status,created:new Date(now).toISOString(),expires:status==='pending'?new Date(now+86400000).toISOString():'',marketing:bool(d.marketing),offer:'',token:'',referral:txt(d.referral||'',80)});break}
+  s.bookings.push({id:fresh(),sessionId:c.id,name,phone,email,people,price:c.price,total:quote(c,familyUnits??people,extraChildren??0),familyUnits,extraChildren,status,created:new Date(now).toISOString(),expires:status==='pending'?new Date(now+86400000).toISOString():'',marketing:bool(d.whatsapp),whatsappAt:bool(d.whatsapp)?timestamp:undefined,offer:'',token:'',referral:txt(d.referral||'',80)})
+  emailFor(s.bookings[s.bookings.length-1],status)
+  break}
+ case 'unsubscribe':{
+  const key=phoneKey(findBooking(d.id).phone)
+  for(const b of s.bookings)if(phoneKey(b.phone)===key){b.marketing=false;delete b.whatsappAt}
+  break}
+ case 'campaign':{
+  const segment=txt(d.segment,20,1),course=txt(d.course,80)
+  if(!['all','attended','registered'].includes(segment))fail('Selecciona el público.')
+  const contacts=audience(s,segment,course)
+  if(!contacts.length)fail('No hay suscriptores para esta selección.')
+  ;(s.campaigns??=[]).push({created:timestamp,text:broadcastText(txt(d.message,700,1)),count:contacts.length})
+  break}
+ case 'simulatePayment':{
+  const token=id(d.token)
+  const b=s.bookings.find(x=>x.payToken===token&&x.status==='pending')||fail('Enlace caducado o ya utilizado.')
+  const c=findSession(b.sessionId)
+  if(!upcoming(c,now)||c.status!=='open'||!exp(c.experienceId).active)fail('La convocatoria está cerrada.')
+  b.status='confirmed';b.expires='';b.offer=''
+  emailFor(b,'confirmed')
+  break}
  case 'booking':{
   const b=findBooking(d.id),c=findSession(b.sessionId),status=txt(d.status,20) as Booking['status']
   if(status==='confirmed'&&['pending','waitlist'].includes(b.status)){
    if(c.status!=='open'||Math.max(0,c.capacity-occupied(s,c.id,now))+(b.status==='pending'?b.people:0)<b.people||d.paid!==true)fail('No hay plazas disponibles o falta confirmar el pago de prueba.')
    b.status='confirmed';b.expires='';b.offer=''
-  }else if(['attended','absent'].includes(status)&&b.status==='confirmed'){b.status=status;b.token=status==='attended'?fresh():''}
-  else if(status==='cancelled'&&['pending','waitlist','confirmed'].includes(b.status)){b.status=status;b.expires='';b.offer=''}
+   emailFor(b,'confirmed')
+  }else if(['attended','absent'].includes(status)&&['confirmed','attended','absent'].includes(b.status)&&status!==b.status){
+   const review=s.reviews.find(r=>r.bookingId===b.id)
+   if(review&&status==='absent')review.public=false
+   b.status=status;b.token=status==='attended'&&!review?fresh():''
+  }
+  else if(status==='cancelled'&&['pending','waitlist','confirmed'].includes(b.status)){b.status=status;b.expires='';b.offer='';delete b.payToken}
   else fail('Transición no permitida.')
   break}
  case 'inviteWaiting':{
@@ -68,8 +108,8 @@ export function change(old:State,d:Record<string,unknown>,now=Date.now()):State{
   if(d.accept!==true){b.offer='';break}
   const c=findSession(b.offer);if(!upcoming(c,now)||!exp(c.experienceId).active||c.status!=='open'||Math.max(0,c.capacity-occupied(s,c.id,now))<b.people)fail('Ya no quedan plazas en la nueva convocatoria.')
   if(family(c)!==(b.familyUnits!==undefined))fail('La nueva fecha debe tener el mismo formato de tarifa.');if(b.status==='confirmed'&&quote(c,b.familyUnits??b.people,b.extraChildren??0)!==bookingTotal(b))fail('Ha cambiado el precio; revisa la propuesta.')
-  if(s.bookings.some(other=>other.id!==b.id&&other.sessionId===c.id&&other.status!=='cancelled'&&other.phone.replace(/\D/g,'')===b.phone.replace(/\D/g,'')))fail('Ya hay una inscripción para ese teléfono en la nueva fecha.');
-  b.sessionId=c.id;b.offer='';if(b.status!=='confirmed'){b.status='pending';b.price=c.price;b.total=quote(c,b.familyUnits??b.people,b.extraChildren??0);b.expires=new Date(now+86400000).toISOString()}break}
+  if(s.bookings.some(other=>other.id!==b.id&&other.sessionId===c.id&&other.status!=='cancelled'&&phoneKey(other.phone)===phoneKey(b.phone)))fail('Ya hay una inscripción para ese teléfono en la nueva fecha.');
+  b.sessionId=c.id;b.offer='';if(b.status!=='confirmed'){b.status='pending';b.price=c.price;b.total=quote(c,b.familyUnits??b.people,b.extraChildren??0);b.expires=new Date(now+86400000).toISOString();emailFor(b,'pending')}break}
  case 'review':{
   const b=s.bookings.find(b=>b.token===id(d.token)&&b.status==='attended')||fail('Enlace de valoración no válido o ya utilizado.')
   if(s.reviews.some(r=>r.bookingId===b.id))fail('Ya se ha enviado una opinión.')

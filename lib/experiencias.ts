@@ -1,9 +1,11 @@
 export type Experience={id:string,title:string,theme:string,subtitle:string,description:string,menu:string[],image:string,duration:number,recipeUrl:string,active:boolean}
 export type Session={id:string,experienceId:string,date:string,time:string,capacity:number,price:number,familyExtra?:number,status:'draft'|'open'|'finished'|'cancelled',costPerPerson:number,fixedCost:number}
-export type Booking={id:string,sessionId:string,name:string,phone:string,email:string,people:number,price:number,total?:number,familyUnits?:number,extraChildren?:number,status:'pending'|'confirmed'|'waitlist'|'attended'|'absent'|'cancelled',created:string,expires:string,marketing:boolean,offer:string,token:string,referral:string}
+export type Booking={id:string,sessionId:string,name:string,phone:string,email:string,people:number,price:number,total?:number,familyUnits?:number,extraChildren?:number,status:'pending'|'confirmed'|'waitlist'|'attended'|'absent'|'cancelled',created:string,expires:string,marketing:boolean,whatsappAt?:string,payToken?:string,offer:string,token:string,referral:string}
 export type Review={id:string,bookingId:string,experienceId:string,name:string,rating:number,scores:number[],comment:string,suggestion:string,interest:string,public:boolean,created:string}
 export type Gallery={id:string,image:string,caption:string}
-export type State={experiences:Experience[],sessions:Session[],bookings:Booking[],reviews:Review[],gallery:Gallery[]}
+export type Mail={bookingId:string,created:string,subject:string,body:string,payToken?:string}
+export type Campaign={created:string,text:string,count:number}
+export type State={mail?:Mail[],campaigns?:Campaign[],experiences:Experience[],sessions:Session[],bookings:Booking[],reviews:Review[],gallery:Gallery[]}
 export const photo=(name:string)=>'/images/experiencias/'+name+'.jpg'
 export const initial:State={
  experiences:[
@@ -53,3 +55,19 @@ export function waitingGroups(s:State,source:Session,target:Session,now=Date.now
  }
  return groups
 }
+export function phoneKey(phone:string){
+ const digits=phone.replace(/\D/g,'').replace(/^00/,'')
+ return digits.length===9&&!phone.startsWith('+')?'34'+digits:digits
+}
+export function audience(s:State,segment:string,course:string){
+ const contacts=new Map<string,Booking>()
+ for(const b of s.bookings){
+  if(!b.marketing||!b.whatsappAt||b.status==='cancelled')continue
+  if(course&&s.sessions.find(c=>c.id===b.sessionId)?.experienceId!==course)continue
+  if(segment==='attended'&&b.status!=='attended')continue
+  if(segment==='registered'&&b.status==='waitlist')continue
+  contacts.set(phoneKey(b.phone),b)
+ }
+ return Array.from(contacts.values())
+}
+export const broadcastText=(message:string)=>'AriMar Experiencias · Novedades\n\n'+message.trim()+'\n\nSi prefieres dejar de recibir novedades, responde BAJA. Tus reservas se mantienen.'
