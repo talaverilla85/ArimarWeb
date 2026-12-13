@@ -9,15 +9,10 @@ export type State={mail?:Mail[],campaigns?:Campaign[],experiences:Experience[],s
 export const photo=(name:string)=>'/images/experiencias/'+name+'.jpg'
 export const initial:State={
  experiences:[
- {id:'mexico',title:'México, a fuego lento',theme:'Sabores del mundo',subtitle:'Maíz, lima, chile y mucho sabor.',description:'Una escapada gastronómica sin salir de Arinaga. Preparamos cinco elaboraciones naturalmente sin gluten, compartimos la mesa y descubrimos el equilibrio entre picante, acidez y frescura.',menu:['Tortillas de maíz hechas a mano','Tacos de cochinita pibil','Guacamole con totopos','Salsa tatemada de tomate y chile','Arroz con leche y canela'],image:photo('mexico'),duration:180,recipeUrl:'',active:true},
- {id:'dulces',title:'Dulces navideños en familia',theme:'Pequeños chefs',subtitle:'Pequeñas manos, grandes recuerdos.',description:'Una tarde para amasar, decorar y compartir. Prepararemos dulces sin gluten y disfrutaremos de chocolate caliente. Propuesta de muestra, no convocatoria real.',menu:['Galletas de mantequilla decoradas','Mazapán artesanal','Polvorones de gofio de millo'],image:photo('navidad'),duration:180,recipeUrl:'',active:true},
- {id:'tapas',title:'Cinco bocados, mil historias',theme:'Tapas gourmet',subtitle:'Cocinar, emplatar y sorprender.',description:'Descubre técnicas sencillas para preparar una mesa de tapas con personalidad. Una propuesta para disfrutar juntos y llevar nuevas ideas a casa.',menu:['Papas arrugadas con mojo','Ensalada fresca de aguacate','Crema de calabaza y millo','Brochetas de pollo','Mousse de limón'],image:'/images/cocina-emplatado.webp',duration:150,recipeUrl:'',active:true}
+ {id:'dulces',title:'Dulces navideños en familia',theme:'Pequeños chefs',subtitle:'Pequeñas manos, grandes recuerdos.',description:'Una tarde para amasar, decorar y compartir. Prepararemos dulces sin gluten y disfrutaremos de chocolate caliente.',menu:['Galletas de mantequilla decoradas','Mazapán artesanal','Polvorones de gofio de millo'],image:photo('navidad'),duration:180,recipeUrl:'',active:true},
  ],
  sessions:[
- {id:'mx-1',experienceId:'mexico',date:'2027-01-16',time:'18:00',capacity:12,price:4500,status:'open',costPerPerson:1000,fixedCost:5000},
- {id:'mx-2',experienceId:'mexico',date:'2027-01-17',time:'18:00',capacity:12,price:4500,status:'draft',costPerPerson:1000,fixedCost:5000},
- {id:'du-1',experienceId:'dulces',date:'2026-12-17',time:'18:00',capacity:12,price:6000,familyExtra:2500,status:'open',costPerPerson:800,fixedCost:3000},
- {id:'ta-1',experienceId:'tapas',date:'2027-02-06',time:'18:00',capacity:12,price:4500,status:'open',costPerPerson:1000,fixedCost:5000}],
+ {id:'du-1',experienceId:'dulces',date:'2026-12-17',time:'18:00',capacity:12,price:6000,familyExtra:2500,status:'open',costPerPerson:800,fixedCost:3000}],
  bookings:[],reviews:[],gallery:[{id:'g1',image:photo('hero'),caption:'Manos a la masa'},{id:'g2',image:photo('manos'),caption:'El detalle importa'},{id:'g3',image:photo('tacos'),caption:'Sabores para compartir'},{id:'g4',image:'/images/cocina-emplatado.webp',caption:'Nuestra cocina'}]
 }
 export const money=(c:number)=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(c/100)

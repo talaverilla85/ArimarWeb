@@ -53,6 +53,8 @@ test('publication copies only public details, is idempotent and isolates live re
  process.env.PATA_ADMIN_SESSION_SECRET='test'
  t.after(()=>{Date.now=old;if(secret===undefined)delete process.env.PATA_ADMIN_SESSION_SECRET;else process.env.PATA_ADMIN_SESSION_SECRET=secret})
  const {initial}=load('experiencias',require)
+ initial.experiences.push({...initial.experiences[0],id:'mexico',title:'Test'})
+ initial.sessions.push({...initial.sessions[0],id:'mx-1',experienceId:'mexico',date:'2027-01-16',familyExtra:undefined})
  initial.bookings.push({name:'Private Demo'})
  let rows=new Map()
  const db=()=>async(q,...a)=>{

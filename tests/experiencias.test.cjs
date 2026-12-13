@@ -4,7 +4,25 @@ const m=load('experiencias',require),{change}=load('experienciasLogic',n=>n==='.
 const realNow=Date.now
 Date.now=()=>Date.parse('2026-12-13T10:00:00Z')
 test.after(()=>{Date.now=realNow})
-const init=()=>structuredClone(m.initial)
+const init=()=>{
+ const state=structuredClone(m.initial)
+ const individual={...state.sessions[0],familyExtra:undefined,price:4500,experienceId:'mexico'}
+ state.experiences.push(...['mexico','tapas'].map(id=>({...state.experiences[0],id,title:id})))
+ state.sessions=[
+  {...individual,id:'mx-1',date:'2027-01-16'},
+  {...individual,id:'mx-2',date:'2027-01-17',status:'draft'},
+  ...state.sessions,
+  {...individual,id:'ta-1',date:'2027-02-06',experienceId:'tapas'}
+ ]
+ return state
+}
+test('starting or restoring the demo leaves only the December 17 family workshop',()=>{
+ for(const s of [m.initial,change(init(),{action:'reset',confirm:'RESTABLECER DEMO'})]){
+  assert.deepEqual(s.experiences.map(e=>e.id),['dulces'])
+  assert.deepEqual(s.sessions.map(c=>[c.id,c.date]),[['du-1','2026-12-17']])
+  assert.equal(s.bookings.length,0)
+ }
+})
 const book=(s,phone,people=1,sessionId='mx-1',now=Date.now())=>change(s,{action:'book',sessionId,people,name:'Prueba '+phone,phone,email:'demo@example.org',marketing:false,referral:'demo'},now)
 test('capacity includes actual participants, overflow waits without charging',()=>{let s=book(init(),'600000001',12);assert.equal(s.bookings[0].status,'pending');s=book(s,'600000002',1);assert.equal(s.bookings[1].status,'waitlist');assert.equal(m.available(s,s.sessions[0]),0);assert.throws(()=>book(s,'600000001',1),/Ya hay/)})
 test('unpaid hold expires, releases capacity; moves to waiting on next action',()=>{const now=Date.now();let s=book(init(),'600000001',12,'mx-1',now-86400001);s=book(s,'600000002',1,'mx-1',now);assert.equal(s.bookings[0].status,'waitlist');assert.equal(s.bookings[1].status,'pending')})

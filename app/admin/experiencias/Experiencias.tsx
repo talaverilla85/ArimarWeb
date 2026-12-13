@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState,type FormEvent,type ReactNode} from 'react'
 import Link from 'next/link'
 import {reminderVersions,scheduledReminders,audience,broadcastText,phoneKey,agenda,canBook,waitingGroups,upcoming,available,occupied,waiting,money,dateLabel,statuses,photo,samplePhone,family,tariff,quote,bookingTotal,type State,type Experience,type Session,type Booking} from '@/lib/experiencias'
-import {managementUrl,type RealSummary} from '@/lib/tallerNavidad'
+import {christmasKey,managementUrl,type RealSummary} from '@/lib/tallerNavidad'
 import styles from './experiencias.module.css'
 
 const endpoint='/api/navidad/admin/experiencias'
@@ -55,7 +55,7 @@ export default function Experiencias({preview=false}:{preview?:boolean}){
  if(!state)return <div className={styles.loading}><p>{error||'No se pudo cargar.'}</p><button className={styles.primary} onClick={load}>Reintentar</button></div>
  return <div className={styles.root}>
   {!preview&&<div style={{background:"#fff0cd",padding:"14px 18px",textAlign:"center"}}><a className={styles.primary} href="/admin/experiencias/reales">Gestionar inscripciones reales ↗</a></div>}
-  <div className={styles.privateBar}><span><b>LABORATORIO PRIVADO</b> · Datos de prueba · Sin pagos ni envíos reales</span><div><Link href="/admin">Inicio administración</Link><Link href={preview?'/admin/experiencias':previewPath}>{preview?'Gestionar':'Ver como cliente'}</Link></div></div>
+  <div className={styles.privateBar}><span><b>LABORATORIO PRIVADO</b> · Datos de prueba · Sin pagos ni envíos reales</span><div><Link href="/admin">Inicio administración</Link><Link href={preview?'/admin/experiencias':previewPath}>{preview?'Gestionar':'Simular vista de cliente'}</Link></div></div>
   {error&&<div role="alert" className={styles.error}>{error} <button onClick={load}>Actualizar datos</button></div>}
   {notice&&<div role="status" className={styles.notice}>{notice}<button onClick={()=>setNotice('')} aria-label="Cerrar aviso">×</button></div>}
   {preview?<Preview error={error} state={state} action={action} busy={busy} setNotice={setNotice}/>:<Admin revision={revision} state={state} action={action} busy={busy} reload={load} setNotice={setNotice}/>}
@@ -196,10 +196,13 @@ const mainSections=['Agenda','Inscripciones','Talleres']
 const otherSections=['Correos','WhatsApp','Opiniones','Galería','Rentabilidad']
 const currentSection=()=>[...mainSections,...otherSections].find(t=>typeof window!=='undefined'&&window.location.hash==='#'+t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''))||'Agenda'
 function Admin({state:s,action,busy,reload,setNotice,revision}:{revision:number,state:State,action:Action,busy:boolean,reload:()=>void,setNotice:(s:string)=>void}){
- const [published,setPublished]=useState<string[]>([]),[opening,setOpening]=useState(false),[review,setReview]=useState<Session|null>(null),[reason,setReason]=useState('')
+ const [published,setPublished]=useState<RealSummary[]>([]),[opening,setOpening]=useState(false),[review,setReview]=useState<Session|null>(null),[reason,setReason]=useState('')
  useEffect(()=>{
-  void fetch('/api/navidad/admin/talleres',{cache:'no-store'}).then(r=>r.json()).then(data=>{if(Array.isArray(data.list))setPublished(data.list.map((x:RealSummary)=>x.id))}).catch(()=>{})
- },[])
+  let active=true
+  void fetch('/api/navidad/admin/talleres',{cache:'no-store'}).then(r=>r.json()).then(data=>{if(active)setPublished(Array.isArray(data.list)?data.list:[])}).catch(()=>{if(active)setPublished([])})
+  return ()=>{active=false}
+ },[s])
+ const christmas=published.find(x=>x.id===christmasKey)
  async function openReal(c:Session){
   if(opening)return
   setOpening(true);setReason('')
@@ -247,14 +250,36 @@ function Admin({state:s,action,busy,reload,setNotice,revision}:{revision:number,
  {!live.length&&<p className={styles.callout}>No hay fechas abiertas. Puedes abrir un borrador o programar una nueva fecha.</p>}
  {[live,drafts,past].map((group,i)=>{
   if(!group.length)return null
-  const cards=<div className={styles.adminGrid}>{group.map(c=>{const e=expBy(c.experienceId),used=occupied(s,c.id);return <article key={c.id} className={styles.panel}><div className={styles.sessionTop}><Photo src={e.image} alt={e.title}/><div><p className={styles.kicker}>{dateLabel(c.date)} · <span style={{whiteSpace:"nowrap"}}>{c.time} h</span></p><h3>{e.title}</h3><span className={styles.tag}>{({draft:'Borrador',open:c.date<today?'Pasada · Sin finalizar':!e.active?'Taller oculto':!canBook(s,c)?'Agotado':c.date===today?'Hoy':'Abierta',finished:'Finalizada',cancelled:'Cancelada'})[c.status]}</span></div></div><div className={styles.progress}><i style={{width:Math.min(100,used/c.capacity*100)+'%'}}/></div><p><b>{used} de {c.capacity} plazas ocupadas</b> · {money(c.price)} {tariff(c)}</p>
+  const cards=<div className={styles.adminGrid}>{group.map(c=>{const e=expBy(c.experienceId),used=occupied(s,c.id)
+   if(c.id==='du-1')return <article key={c.id} className={styles.panel}>
+    <div className={styles.sessionTop}><Photo src={e.image} alt={e.title}/><div>
+     <p className={styles.kicker}>17 de diciembre · 18:00 h</p>
+     <h3>Dulces navideños en familia</h3>
+     <span className={styles.tag}>Inscripciones reales{christmas?.closed?' · Cerradas':''}</span>
+    </div></div>
+    {christmas&&<>
+     <div className={styles.progress}><i style={{width:100*christmas.confirmed/christmas.capacity+'%'}}/></div>
+     <p><b>{christmas.confirmed} de {christmas.capacity} plazas confirmadas</b></p>
+     <p>Solicitudes pendientes · {christmas.requests}　Grupos en espera · {christmas.waiting}</p>
+    </>}
+    <a className={styles.primary} href="/admin/taller-navidad">Inscripciones y asistencia ↗</a>
+    <div className={styles.actions}>
+     <a className={styles.share} href="/taller-navidad" target="_blank" rel="noreferrer">Ver formulario real ↗</a>
+     <button className={styles.share} onClick={()=>setEditSession({...c,id:'',date:'',status:'draft'})}>Repetir en otra fecha</button>
+    </div>
+    <details className={styles.extras}><summary>Opciones de prueba</summary>
+     <button className={styles.share} onClick={()=>go('Inscripciones',c.id)}>Ver inscripciones de prueba</button>
+     <button className={styles.secondary} onClick={()=>setEditSession({...c})}>Editar fecha de prueba</button>
+    </details>
+   </article>
+   return <article key={c.id} className={styles.panel}><div className={styles.sessionTop}><Photo src={e.image} alt={e.title}/><div><p className={styles.kicker}>{dateLabel(c.date)} · <span style={{whiteSpace:"nowrap"}}>{c.time} h</span></p><h3>{e.title}</h3><span className={styles.tag}>{({draft:'Borrador',open:c.date<today?'Pasada · Sin finalizar':!e.active?'Taller oculto':!canBook(s,c)?'Agotado':c.date===today?'Hoy':'Abierta',finished:'Finalizada',cancelled:'Cancelada'})[c.status]}</span></div></div><div className={styles.progress}><i style={{width:Math.min(100,used/c.capacity*100)+'%'}}/></div><p><b>{used} de {c.capacity} plazas ocupadas</b> · {money(c.price)} {tariff(c)}</p>
  <div className={styles.countRow}>
  {([['confirmed','Confirmadas',confirmed],['pending','Pendientes de pago',pending],['waitlist','En espera',wait]] as const).map(([v,label,list])=>{
   const count=list.filter(b=>b.sessionId===c.id).reduce((n,b)=>n+b.people,0)
   return <button key={v} disabled={!count} onClick={()=>go('Inscripciones',c.id,v==='confirmed'?'paid':v)}><b>{count}</b> {label}</button>
  })}
  </div>
- {c.id==='du-1'?<a className={styles.secondary} href="/admin/taller-navidad">Gestionar lista real del 17 dic ↗</a>:published.includes('curso-'+c.id)?<a className={styles.secondary} href={managementUrl('curso-'+c.id)}>Gestionar lista real ↗</a>:e.active&&i!==2&&upcoming(c)&&<button className={styles.secondary} onClick={()=>{setReason('');setReview(c)}}>Abrir inscripciones reales</button>}
+ {published.some(x=>x.id==='curso-'+c.id)?<a className={styles.secondary} href={managementUrl('curso-'+c.id)}>Gestionar lista real ↗</a>:e.active&&i!==2&&upcoming(c)&&<button className={styles.secondary} onClick={()=>{setReason('');setReview(c)}}>Abrir inscripciones reales</button>}
  <div className={styles.actions}>
  {c.status!=='draft'&&<button className={styles.primary} onClick={()=>go('Inscripciones',c.id)}>Pasar lista de prueba</button>}
  <button className={c.status==='draft'?styles.primary:styles.secondary} onClick={()=>setEditSession({...c})}>Editar fecha</button>
@@ -276,7 +301,7 @@ function Admin({state:s,action,busy,reload,setNotice,revision}:{revision:number,
  </div>}</article>})}</div>
   return i===0?<div key="live">{cards}</div>:<details key={i} className={styles.extras}><summary>{i===1?'Borradores':'Fechas anteriores y canceladas'} · {group.length}</summary>{cards}</details>
  })}
- <details className={styles.extras}><summary>Resumen de todas las fechas</summary>
+ <details className={styles.extras}><summary>Resumen de las fechas de prueba</summary>
  <div className={styles.kpis}>{[['Convocatorias abiertas',s.sessions.filter(c=>c.status==='open').length],['Plazas confirmadas',confirmed.reduce((n,b)=>n+b.people,0)],['Plazas pendientes',pending.reduce((n,b)=>n+b.people,0)],['Personas en espera',wait.reduce((n,b)=>n+b.people,0)],['Cobros simulados',money(confirmed.reduce((n,b)=>n+bookingTotal(b),0))]].map(([l,v])=><div key={l}><small>{l}</small><strong>{v}</strong></div>)}</div>
  </details></section>}
  {tab==='Talleres'&&<section><div className={styles.sectionHead}><h2>Mis talleres</h2><button className={styles.primary} onClick={()=>setEditExp({...blankExp})}>+ Crear taller</button></div><div className={styles.adminGrid}>{s.experiences.map(e=><article key={e.id} className={styles.panel}><div className={styles.sessionTop}><Photo src={e.image} alt={e.title}/><div><p className={styles.kicker}>{e.theme}</p><h3>{e.title}</h3><p>{e.active?'Visible en demo':'Oculta'} · {e.duration} min</p></div></div><p>{e.description}</p><p>{e.menu.length} elaboraciones · {e.recipeUrl?'Recetario vinculado':'Sin recetario'}</p><div className={styles.actions}><button className={styles.secondary} onClick={()=>setEditExp({...e,menu:[...e.menu]})}>Editar taller</button><button className={styles.primary} onClick={()=>{go('Agenda');setEditSession(blankSession(e.id))}}>Añadir fecha</button></div></article>)}</div></section>}
