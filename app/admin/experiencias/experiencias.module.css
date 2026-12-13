@@ -17,3 +17,51 @@
 @media(max-width:720px){.hero .heroPhoto{min-height:300px;display:grid;align-items:end}.heroPhoto .nextDate{position:relative;margin-top:100px;padding:52px 20px 20px;font-size:14px}.nextDate small{font-size:11px}}
 .panel .letter,.panel .bubble{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
 .panel .bubble{border-radius:16px 16px 3px 16px;padding:18px;background:#e4f4e3;color:#193e35}
+.admin{max-width:1180px;padding-top:22px}
+.admin .adminHero{align-items:center;margin-bottom:12px;gap:6px}
+.admin .adminHero h1{font-size:clamp(24px,4vw,36px);margin:0}
+.navMain,.navExtra,.countRow,.findRow{display:flex;align-items:center;gap:6px}
+.navMain{scroll-margin:120px 0 12px;border-bottom:1px solid #d5dfda;margin-bottom:18px}
+.navMain button,.navExtra button,.countRow button,.extras summary{min-height:44px;color:#24534e;font-size:14px;font-weight:650;cursor:pointer}
+.navMain button{padding:10px 16px;border-bottom:3px solid transparent}
+.navMain button[aria-pressed=true],.navMain button[aria-expanded=true]{border-color:#17666d;color:#144b46;background:#e5efeb}
+.navExtra{flex-wrap:wrap;margin:-10px 0 18px}
+.navExtra button{background:white;border:1px solid #cfdbd6;padding:6px 12px;border-radius:6px}
+.navExtra button[aria-pressed=true],.navExtra button:hover{background:#17666d;color:white}
+.countRow{align-items:stretch;background:#f1f6f3;border-radius:6px;gap:0}
+.countRow button{flex:1;line-height:1.2;font-size:12px;padding:8px 4px;min-width:0}
+.countRow button b{display:block;font-size:19px;margin-bottom:3px}
+.countRow button+button{border-left:1px solid #dce5df}
+.countRow button:enabled:hover{background:#dcece6;text-decoration:underline}
+.admin .countRow button:disabled{opacity:1;color:#66746d}
+.extras{border-top:1px solid #d6dfd9;padding:4px 0}
+.extras summary{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.extras summary::-webkit-details-marker{display:none}
+.extras summary:after{content:'+';font-size:20px;font-weight:400}
+.extras[open]>summary:after{content:'−'}
+.extras[open]{padding-bottom:10px}
+.extras>p,.extras>.actions{margin-bottom:10px}
+.findRow{margin:12px 0;flex-wrap:wrap}
+.findRow input{flex:1;min-width:190px;max-width:100%;border-radius:5px;border:1px solid #c9d1c5;background:white;padding:11px;font-size:16px}
+.admin .panel{align-content:start}
+.admin .panel .sectionHead{margin:0}
+.admin .sectionHead{gap:6px}
+.admin .sectionHead h2{font-size:clamp(22px,3vw,30px)}
+.admin .field select{min-width:0;width:100%}
+.admin .filterRow>*{min-width:0}
+@media(max-width:600px){
+ .admin{padding:14px 12px 40px}
+ .admin .adminHero{margin-bottom:6px}
+ .navMain{justify-content:space-between;gap:0;margin-bottom:12px}
+ .navMain button{flex:auto;font-size:clamp(12px,3.55vw,14px);padding:10px 3px}
+ .admin .actions .primary{flex:1 1 100%}
+ .admin .actions{justify-content:space-between}
+ .admin .panel{gap:10px}
+ .admin .filterRow{grid-template-columns:minmax(0,1fr)}
+ .admin .field input,.admin .field select{max-width:100%;min-width:0}
+}
+.admin .actions.roll .primary{flex:1 1 auto}
+.privateBar a{color:inherit}
+.admin .roll .secondary{flex:1 1 auto}
+.admin .panel .kicker{letter-spacing:.07em;font-size:12px}
+.admin .panel .actions:empty{display:none}
