@@ -72,7 +72,9 @@ export default function AdminInicio(){
   <p>Talleres, inscripciones y asistencia.</p>
   <span className="mt-2 font-bold">Acceder →</span>
  </Link>
+ <Link href="/admin/avisos" className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 font-bold text-slate-800 md:col-span-2">Avisos de la web <span>Programar →</span></Link>
  </div>
  <InstallAdmin/>
  </section>
 }
+

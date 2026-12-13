@@ -1,3 +1,4 @@
+import ProximoTaller from '@/components/home/ProximoTaller'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -18,6 +19,7 @@ export default function Home() {
     <>
       <HeroSection />
       <FeaturedDishesCarousel />
+      <ProximoTaller />
 
       <section className="bg-slate-50 py-16 md:py-24" aria-labelledby="comida-dia-a-dia-heading">
         <div className="mx-auto grid max-w-7xl items-center gap-9 px-4 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:px-8">
@@ -192,3 +194,4 @@ export default function Home() {
     </>
   )
 }
+

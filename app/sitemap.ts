@@ -13,6 +13,8 @@ const senzaGlutineLanguages = {
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${baseUrl}/`, changeFrequency: 'daily', priority: 1 },
+    { url: `${baseUrl}/encargos`, changeFrequency: 'weekly', priority: 0.85 },
+    { url: `${baseUrl}/experiencias`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${baseUrl}/carta`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${baseUrl}/sin-gluten-gran-canaria`, changeFrequency: 'weekly', priority: 0.95, alternates: { languages: senzaGlutineLanguages } },
     { url: `${baseUrl}/en/gluten-free-gran-canaria`, changeFrequency: 'weekly', priority: 0.9, alternates: { languages: senzaGlutineLanguages } },
@@ -35,3 +37,4 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/legal/entrega-recogida`, changeFrequency: 'yearly', priority: 0.3 },
   ]
 }
+

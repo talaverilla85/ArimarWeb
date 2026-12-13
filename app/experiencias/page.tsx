@@ -1,25 +1,11 @@
-import {db} from '@/lib/navidadDb'
-import {christmasKey,christmas,phase,askForDate,totals,workshopDate,euro,type Workshop,type Register} from '@/lib/tallerNavidad'
+import {agenda} from '@/lib/agendaPublica'
+import {askForDate,workshopDate,euro,type Workshop} from '@/lib/tallerNavidad'
 import styles from '../admin/experiencias/experiencias.module.css'
 
 export const dynamic='force-dynamic'
 const title='AriMar Experiencias · Talleres de cocina sin gluten en Playa de Arinaga'
 const description='Descubre las próximas fechas de nuestros talleres de cocina en Gran Canaria y solicita tu plaza.'
 export const metadata={title,description,alternates:{canonical:'https://arimarfoodlab.es/experiencias'},openGraph:{title,description,url:'https://arimarfoodlab.es/experiencias',images:['https://arimarfoodlab.es/images/experiencias/hero.jpg']}}
-async function agenda(){
- const rows=await db()`SELECT event_key,data FROM experiencias_reales WHERE event_key=${christmasKey} OR event_key LIKE 'curso-%'`
- const now=Date.now()
- return rows.flatMap(row=>{
-  const id=String(row.event_key),legacy=id===christmasKey
-  const data=row.data as Register&{workshop?:Workshop}
-  const w=legacy?christmas:data.workshop
-  if(!w||data.paused)return []
-  const {free}=totals(data)
-  return [{id,w,phase:phase(w,now),free,full:free<(w.familyExtra===undefined?1:2),
-   href:legacy?'/taller-navidad':'/experiencias/'+encodeURIComponent(id),
-   image:w.image.startsWith('/images/')?w.image:'/api/talleres/foto?id='+encodeURIComponent(id)}]
- }).sort((a,b)=>(a.w.date+a.w.time).localeCompare(b.w.date+b.w.time))
-}
 type Item=Awaited<ReturnType<typeof agenda>>[number]
 function availability(item:Item){
  if(item.phase==='finished')return 'Finalizado'
@@ -89,3 +75,4 @@ export default async function Page(){
   <footer className={styles.finalCta}><div><p className={styles.kicker}>ARIMAR · PLAYA DE ARINAGA</p><h2>Nos vemos en la cocina.</h2><p>Avenida Polizón 67, Gran Canaria</p></div><a href="https://wa.me/34614881678" className={styles.heroCta}>Pregúntanos por WhatsApp ↗</a></footer>
  </div></div>
 }
+

@@ -1,142 +1,73 @@
 'use client'
-
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { useState } from 'react'
+import {usePathname} from 'next/navigation'
+import {useEffect,useRef,useState} from 'react'
 import Logo from './Logo'
-import { siteConfig } from '@/lib/siteConfig'
+import {siteConfig} from '@/lib/siteConfig'
+import type {Banner} from '@/lib/avisosWeb'
 
-export default function Header() {
-  const pathname = usePathname()
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+const main=[['/carta','Carta'],['/encargos','Encargos'],['/experiencias','Experiencias']]
+const about=[['/nuestra-cocina','Nuestra cocina'],['/valores','Valores'],['/sin-gluten-gran-canaria','100 % sin gluten'],['/preguntas-frecuentes','Preguntas frecuentes']]
+const mobile=[main[0],['/encargos','Encargos y celebraciones'],['/experiencias','AriMar Experiencias'],about[2],about[0],about[1],['/contacto','Ubicación y contacto'],about[3]]
 
-  return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-slate-200 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 md:h-20">
-          <Logo />
-          
-          <nav className="hidden md:flex items-center space-x-6">
-            <Link
-              href="/carta"
-              className={`text-sm font-medium transition-colors ${
-                pathname === '/carta'
-                  ? 'text-slate-800'
-                  : 'text-slate-600 hover:text-slate-800'
-              }`}
-            >
-              Carta
-            </Link>
-            <Link
-              href="/nuestra-cocina"
-              className={`text-sm font-medium transition-colors ${
-                pathname === '/nuestra-cocina'
-                  ? 'text-slate-800'
-                  : 'text-slate-600 hover:text-slate-800'
-              }`}
-            >
-              Nuestra Cocina
-            </Link>
-            <Link
-              href="/valores"
-              className={`text-sm font-medium transition-colors ${
-                pathname === '/valores'
-                  ? 'text-slate-800'
-                  : 'text-slate-600 hover:text-slate-800'
-              }`}
-            >
-              Valores
-            </Link>
-            <Link
-              href="/contacto"
-              className={`text-sm font-medium transition-colors ${
-                pathname === '/contacto'
-                  ? 'text-slate-800'
-                  : 'text-slate-600 hover:text-slate-800'
-              }`}
-            >
-              Ubicación
-            </Link>
-          </nav>
-
-          <div className="flex items-center gap-4">
-            <Link
-              href={siteConfig.pedirPath}
-              className="px-4 py-2 md:px-6 md:py-2.5 bg-primary-500 text-white text-sm font-semibold rounded-lg hover:bg-primary-600 transition-colors shadow-sm"
-            >
-              Pedir
-            </Link>
-            
-            {/* Mobile menu button */}
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 text-slate-600 hover:text-slate-800"
-              aria-label="Toggle menu"
-            >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                {mobileMenuOpen ? (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                ) : (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                )}
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile menu */}
-        {mobileMenuOpen && (
-          <nav className="md:hidden py-4 border-t border-slate-200">
-            <div className="flex flex-col space-y-4">
-              <Link
-                href="/carta"
-                onClick={() => setMobileMenuOpen(false)}
-                className={`text-base font-medium transition-colors ${
-                  pathname === '/carta'
-                    ? 'text-slate-800'
-                    : 'text-slate-600 hover:text-slate-800'
-                }`}
-              >
-                Carta
-              </Link>
-              <Link
-                href="/nuestra-cocina"
-                onClick={() => setMobileMenuOpen(false)}
-                className={`text-base font-medium transition-colors ${
-                  pathname === '/nuestra-cocina'
-                    ? 'text-slate-800'
-                    : 'text-slate-600 hover:text-slate-800'
-                }`}
-              >
-                Nuestra Cocina
-              </Link>
-              <Link
-                href="/valores"
-                onClick={() => setMobileMenuOpen(false)}
-                className={`text-base font-medium transition-colors ${
-                  pathname === '/valores'
-                    ? 'text-slate-800'
-                    : 'text-slate-600 hover:text-slate-800'
-                }`}
-              >
-                Valores
-              </Link>
-              <Link
-                href="/contacto"
-                onClick={() => setMobileMenuOpen(false)}
-                className={`text-base font-medium transition-colors ${
-                  pathname === '/contacto'
-                    ? 'text-slate-800'
-                    : 'text-slate-600 hover:text-slate-800'
-                }`}
-              >
-                Ubicación
-              </Link>
-            </div>
-          </nav>
-        )}
+export default function Header(){
+ const path=usePathname()
+ const [menu,setMenu]=useState(''),[banner,setBanner]=useState<Banner|null>(null)
+ const header=useRef<HTMLElement>(null),toggle=useRef<HTMLButtonElement>(null),more=useRef<HTMLButtonElement>(null)
+ const publicPage=!path.startsWith('/admin')&&!path.startsWith('/mostrador')
+ useEffect(()=>{setMenu('')},[path])
+ useEffect(()=>{
+  if(!publicPage)return
+  let active=true
+  async function refresh(){
+   if(document.hidden)return
+   try{
+    const r=await fetch('/api/aviso',{cache:'no-store'})
+    const value=r.ok?await r.json():null
+    if(active)setBanner(value)
+   }catch{if(active)setBanner(null)}
+  }
+  void refresh()
+  const timer=setInterval(refresh,60000)
+  document.addEventListener('visibilitychange',refresh)
+  return ()=>{active=false;clearInterval(timer);document.removeEventListener('visibilitychange',refresh)}
+ },[publicPage])
+ useEffect(()=>{
+  if(!menu)return
+  function outside(e:Event){if(!header.current?.contains(e.target as Node))setMenu('')}
+  function key(e:KeyboardEvent){if(e.key==='Escape'){setMenu('');(menu==='mobile'?toggle:more).current?.focus()}}
+  document.addEventListener('pointerdown',outside);document.addEventListener('focusin',outside);document.addEventListener('keydown',key)
+  return ()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('focusin',outside);document.removeEventListener('keydown',key)}
+ },[menu])
+ const style='flex items-center min-h-11 font-medium text-slate-700 hover:text-primary-700 focus-visible:outline-offset-2'
+ function item([href,label]:string[]){
+  return <Link key={href} href={href} aria-current={path===href?'page':undefined} className={style+(path===href?' underline underline-offset-4':'')} onClick={()=>setMenu('')}>{label}</Link>
+ }
+ return <>
+  {publicPage&&banner&&path!==banner.href&&<Link href={banner.href} onClick={()=>setMenu('')} className="block bg-[#164c46] px-4 py-2 text-center text-sm font-semibold text-[#fff4d8] hover:bg-[#103b36] break-words">{banner.label} <span aria-hidden="true">→</span></Link>}
+  <div className="sticky top-0 z-50 h-0">
+   <header ref={header} onClick={e=>{if((e.target as Element).closest("a"))setMenu("")}} className="border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-sm">
+    <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+     <div className="flex h-16 items-center justify-between md:h-20">
+      <Logo/>
+      <nav aria-label="Principal" className="hidden items-center gap-6 text-sm lg:flex">
+       {main.map(item)}
+       <div className="relative">
+        <button ref={more} className={style} aria-expanded={menu==='about'} aria-controls="arimar-about" onClick={()=>setMenu(menu==='about'?'':'about')}>Conócenos <span className="ml-1" aria-hidden="true">⌄</span></button>
+        <div id="arimar-about" hidden={menu!=='about'} className="absolute left-0 top-full w-56 rounded-2xl border border-slate-200 bg-white px-5 py-2 shadow-xl">{about.map(item)}</div>
+       </div>
+       {item(['/contacto','Ubicación'])}
+      </nav>
+      <div className="flex items-center gap-1 sm:gap-4">
+       <Link href={siteConfig.pedirPath} onClick={()=>setMenu('')} className="rounded-lg bg-primary-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary-600 md:px-6 md:py-2.5">Pedir</Link>
+       <button ref={toggle} onClick={()=>setMenu(menu==='mobile'?'':'mobile')} className="p-2 text-slate-600 lg:hidden" aria-label={menu==='mobile'?'Cerrar menú':'Abrir menú'} aria-expanded={menu==='mobile'} aria-controls="arimar-mobile">
+        <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={menu==='mobile'?'M6 18L18 6M6 6l12 12':'M4 6h16M4 12h16M4 18h16'}/></svg>
+       </button>
       </div>
-    </header>
-  )
+     </div>
+     <nav aria-label="Menú móvil" id="arimar-mobile" hidden={menu!=='mobile'} className="max-h-[70dvh] overflow-y-auto border-t border-slate-200 bg-white px-2 py-2 lg:hidden">{mobile.map(item)}</nav>
+    </div>
+   </header>
+  </div>
+ </>
 }
-
