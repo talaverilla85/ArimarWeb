@@ -53,6 +53,7 @@ export default function Experiencias({preview=false}:{preview?:boolean}){
  if(denied)return <div className={styles.loading}><h1>Vista privada</h1><p>Accede con la contraseña habitual de administración.</p><Link className={styles.primary} href="/admin">Iniciar sesión</Link></div>
  if(!state)return <div className={styles.loading}><p>{error||'No se pudo cargar.'}</p><button className={styles.primary} onClick={load}>Reintentar</button></div>
  return <div className={styles.root}>
+  {!preview&&<div style={{background:"#fff0cd",padding:"14px 18px",textAlign:"center"}}><a className={styles.primary} href="/admin/taller-navidad">17 dic · Gestionar inscripciones reales ↗</a></div>}
   <div className={styles.privateBar}><span><b>LABORATORIO PRIVADO</b> · Datos de prueba · Sin pagos ni envíos reales</span><div><Link href="/admin">Inicio administración</Link><Link href={preview?'/admin/experiencias':previewPath}>{preview?'Gestionar':'Ver como cliente'}</Link></div></div>
   {error&&<div role="alert" className={styles.error}>{error} <button onClick={load}>Actualizar datos</button></div>}
   {notice&&<div role="status" className={styles.notice}>{notice}<button onClick={()=>setNotice('')} aria-label="Cerrar aviso">×</button></div>}

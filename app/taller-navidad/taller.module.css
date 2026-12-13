@@ -1,0 +1,25 @@
+.wrap{background:#f6f1e7;color:#213e37;padding:110px 12px 65px;min-height:100vh}
+.box{max-width:660px;margin:auto;background:#fffdfa;border-radius:20px;overflow:hidden;box-shadow:0 12px 40px #40251512}
+.cover,.compact{padding:26px;color:white;background:#23554d}
+.cover{background:linear-gradient(0deg,#172e29f5,#172e2988 68%,#172e2922),url(/images/experiencias/navidad.jpg) center/cover,#23554d;padding-top:104px}
+.box small{font-weight:750;letter-spacing:2px;color:#ffe4b2;font-size:12px}
+.box h1,.box h2{font:normal clamp(31px,6vw,48px)/1.06 Georgia,serif;letter-spacing:-.03em;margin:10px 0 16px}
+.box h2{font-size:26px;margin:6px 0}
+.body,.form,.card{display:grid;gap:14px;min-width:0;overflow-wrap:anywhere}
+.body{padding:clamp(16px,4vw,32px);scroll-margin-top:110px;gap:20px}
+.price,.card,.warning{padding:15px;background:#f6efe0;border-radius:12px}
+.card{margin-top:10px;background:#eff5f0;gap:7px}
+.warning{color:#8e3325}
+.form label{display:grid;gap:5px;font-weight:650;font-size:14px;min-width:0}
+.form input,.form select,.box button{min-height:46px;padding:10px 12px;border:1px solid #becdc3;border-radius:8px;color:#213e37;background:white;font-size:16px;min-width:0;width:100%}
+.form .check{display:flex;align-items:flex-start;font-weight:400;gap:9px}
+.check input{min-height:20px;width:20px;flex-shrink:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box button{border:1px solid #126360;background:#126360;color:white;font-weight:700;cursor:pointer}
+.box button:disabled{opacity:.55}
+.box .light{background:white;color:#126360;border-color:#94b1a6}
+.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tools button{width:auto;font-size:14px}
+.box a,.box summary{color:#126360;text-decoration:underline;text-underline-offset:3px;font-weight:650;cursor:pointer}
+.box summary{padding:10px 0}
+@media(max-width:500px){.wrap{padding-top:80px}.cover{padding:80px 18px 22px}.compact{padding:18px}}
