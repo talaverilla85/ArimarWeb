@@ -1,6 +1,9 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('fs'),path=require('path'),ts=require('typescript')
 function load(name,requireFn){const source=fs.readFileSync(path.join(__dirname,'../lib/'+name+'.ts'),'utf8');const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;const ex={};new Function('exports','require',js)(ex,requireFn);return ex}
 const m=load('experiencias',require),{change}=load('experienciasLogic',n=>n==='./experiencias'?m:require(n))
+const realNow=Date.now
+Date.now=()=>Date.parse('2026-12-13T10:00:00Z')
+test.after(()=>{Date.now=realNow})
 const init=()=>structuredClone(m.initial)
 const book=(s,phone,people=1,sessionId='mx-1',now=Date.now())=>change(s,{action:'book',sessionId,people,name:'Prueba '+phone,phone,email:'',marketing:false,referral:'demo'},now)
 test('capacity includes actual participants, overflow waits without charging',()=>{let s=book(init(),'600000001',12);assert.equal(s.bookings[0].status,'pending');s=book(s,'600000002',1);assert.equal(s.bookings[1].status,'waitlist');assert.equal(m.available(s,s.sessions[0]),0);assert.throws(()=>book(s,'600000001',1),/Ya hay/)})
@@ -12,3 +15,36 @@ test('waiting list can accept new date and obtain pending hold',()=>{let s=book(
 test('private review remains private unless authorized',()=>{let s=book(init(),'600000001');const id=s.bookings[0].id;s=change(s,{action:'booking',id,status:'confirmed',paid:true});s=change(s,{action:'booking',id,status:'attended'});s=change(s,{...s.sessions[0],action:'session',status:'finished'});s=change(s,{action:'review',token:s.bookings[0].token,scores:[5,5,5,5,5],comment:'Test',suggestion:'Private',interest:'',consent:false});assert.equal(s.reviews[0].public,false)})
 
 test('family tariff counts attendees, not family units; extra child is 25 euros',()=>{let s=init();const c=s.sessions.find(x=>x.id==='du-1');s=change(s,{action:'book',sessionId:c.id,name:'Familia demo',phone:'600000004',email:'',people:3,familyUnits:1,extraChildren:1});const b=s.bookings[0];assert.equal(b.people,3);assert.equal(m.bookingTotal(b),8500);assert.equal(m.available(s,c),9);assert.equal(b.familyUnits,1)})
+
+test('cover skips past, draft, hidden and full dates including the last single family seat',()=>{
+ let s=init()
+ assert.equal(m.agenda(s).featured.id,'du-1')
+ s=change(s,{action:'book',sessionId:'du-1',name:'Demo',phone:'600000004',email:'',familyUnits:5,extraChildren:1})
+ assert.equal(m.agenda(s).featured.id,'mx-1')
+ s=book(s,'600000001',12)
+ assert.equal(m.agenda(s).featured.id,'ta-1')
+ s.experiences.find(e=>e.id==='tapas').active=false
+ assert.equal(m.agenda(s).featured,undefined)
+ assert.equal(m.agenda(s).sessions.length,2)
+ assert.equal(m.agenda(s,Date.parse('2027-01-16T18:00Z')).sessions.length,0)
+ assert.throws(()=>book(s,'600000003',1,'mx-1',Date.parse('2027-01-16T18:00Z')),/abierta/)
+ assert.equal(m.upcoming({...s.sessions[0],date:'2027-07-01'},Date.parse('2027-07-01T17:00Z')),false)
+})
+test('offer batch stays within capacity, does not split groups or confirm before acceptance',()=>{
+ let s=book(init(),'600000001',12)
+ for(const [phone,n] of [['600000002',2],['600000003',3],['600000004',1]])s=book(s,phone,n)
+ s=change(s,{...s.sessions[1],action:'session',status:'open',capacity:4})
+ const invite={action:'inviteWaiting',source:'mx-1',target:'mx-2'}
+ s=change(s,invite)
+ assert.deepEqual(s.bookings.map(b=>b.offer),['','mx-2','',''])
+ assert.equal(m.occupied(s,'mx-2'),0)
+ assert.throws(()=>change(s,invite),/grupos/)
+ s=change(s,{action:'accept',id:s.bookings[1].id,accept:true})
+ assert.equal(m.occupied(s,'mx-2'),2)
+ assert.equal(m.waiting(s,'mx-1'),4)
+})
+test('wait-only form never creates a paid hold if a seat becomes free',()=>{
+ const s=change(init(),{action:'book',sessionId:'mx-1',name:'Test',phone:'600000001',email:'',people:1,waitOnly:true})
+ assert.equal(s.bookings[0].status,'waitlist')
+ assert.equal(m.occupied(s,'mx-1'),0)
+})

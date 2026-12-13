@@ -21,7 +21,7 @@ export const initial:State={
 export const money=(c:number)=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(c/100)
 export const dateLabel=(date:string)=>new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'long',weekday:'short',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'))
 export const occupied=(s:State,id:string,now=Date.now())=>s.bookings.filter(b=>b.sessionId===id&&(['confirmed','attended','absent'].includes(b.status)||(b.status==='pending'&&Date.parse(b.expires)>now))).reduce((n,b)=>n+b.people,0)
-export const waiting=(s:State,id:string)=>s.bookings.filter(b=>b.sessionId===id&&b.status==='waitlist').reduce((n,b)=>n+b.people,0)
+export const waiting=(s:State,id:string,now=Date.now())=>s.bookings.filter(b=>b.sessionId===id&&(b.status==='waitlist'||(b.status==='pending'&&Date.parse(b.expires)<=now))).reduce((n,b)=>n+b.people,0)
 export const statuses:Record<Booking['status'],string>={pending:'Pendiente de pago',confirmed:'Confirmada',waitlist:'Lista de espera',attended:'Asistió',absent:'No asistió',cancelled:'Cancelada'}
 export const available=(s:State,c:Session)=>Math.max(0,c.capacity-occupied(s,c.id))
 export const family=(c:Session)=>typeof c.familyExtra==='number'
@@ -30,3 +30,26 @@ export const quote=(c:Session,units:number,children=0)=>units*c.price+(family(c)
 export const bookingTotal=(b:Booking)=>b.total??b.people*b.price
 export const samplePhone='600000000'
 export function wa(phone:string,message:string){let p=phone.replace(/\D/g,'');if(p.length===9)p='34'+p;return 'https://wa.me/'+p+'?text='+encodeURIComponent(message)}
+
+const localClock=new Intl.DateTimeFormat('sv-SE',{timeZone:'Atlantic/Canary',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+export const upcoming=(c:Session,now=Date.now())=>c.date+' '+c.time>localClock.format(now)
+export function agenda(s:State,now=Date.now()){
+ const sessions=s.sessions.filter(c=>c.status==='open'&&upcoming(c,now)&&s.experiences.some(e=>e.id===c.experienceId&&e.active))
+  .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
+ return {sessions,featured:sessions.find(c=>canBook(s,c,now))}
+}
+export const canBook=(s:State,c:Session,now=Date.now())=>c.capacity-occupied(s,c.id,now)>=(family(c)?2:1)
+export function waitingGroups(s:State,source:Session,target:Session,now=Date.now()){
+ if(source.id===target.id||target.status!=='open'||!upcoming(target,now)||source.experienceId!==target.experienceId||
+    !s.experiences.some(e=>e.id===target.experienceId&&e.active))return []
+ let left=target.capacity-occupied(s,target.id,now)-s.bookings.reduce((n,b)=>n+(b.offer===target.id?b.people:0),0)
+ const groups:Booking[]=[]
+ for(const b of s.bookings){
+  if(b.sessionId!==source.id||(b.status!=='waitlist'&&!(b.status==='pending'&&Date.parse(b.expires)<=now))||b.offer||family(target)!==(b.familyUnits!==undefined))continue
+  if(s.bookings.some(x=>x.sessionId===target.id&&x.status!=='cancelled'&&x.phone.replace(/\D/g,'')===b.phone.replace(/\D/g,'')))continue
+  if(b.people>left)break
+  groups.push(b)
+  left-=b.people
+ }
+ return groups
+}

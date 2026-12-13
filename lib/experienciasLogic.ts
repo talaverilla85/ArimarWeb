@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto'
-import {occupied,initial,family,quote,bookingTotal,type State,type Experience,type Session,type Booking,type Review} from './experiencias'
+import {upcoming,waitingGroups,occupied,initial,family,quote,bookingTotal,type State,type Experience,type Session,type Booking,type Review} from './experiencias'
 const fail=(msg:string):never=>{throw new Error(msg)}
 const txt=(v:unknown,n:number,min=0)=>{if(typeof v!=='string'||v.trim().length<min||v.trim().length>n)fail('Revisa los textos del formulario.');return (v as string).trim()}
 const num=(v:unknown,min:number,max:number)=>{if(typeof v!=='number'||!Number.isInteger(v)||v<min||v>max)fail('Revisa las cantidades y el precio.');return v as number}
@@ -35,14 +35,14 @@ export function change(old:State,d:Record<string,unknown>,now=Date.now()):State{
   const c:Session={id:prev?.id||fresh(),experienceId:e.id,date:date(d.date),time:time(d.time),capacity,price,familyExtra,status,costPerPerson:num(d.costPerPerson,0,100000),fixedCost:num(d.fixedCost,0,1000000)}
   if(prev)Object.assign(prev,c);else s.sessions.push(c);break}
  case 'book':{
-  const c=findSession(d.sessionId);if(c.status!=='open'||!exp(c.experienceId).active)fail('Esta convocatoria no está abierta.')
+  const c=findSession(d.sessionId);if(!upcoming(c,now)||c.status!=='open'||!exp(c.experienceId).active)fail('Esta convocatoria no está abierta.')
   const familyUnits=family(c)?num(d.familyUnits,1,6):undefined,extraChildren=family(c)?num(d.extraChildren,0,10):undefined
   const people=family(c)?num(2*familyUnits!+extraChildren!,2,Math.min(c.capacity,12)):num(d.people,1,Math.min(c.capacity,12)),phone=txt(d.phone,25,7)
   if(!/^\+?[0-9 ()-]{7,25}$/.test(phone)||phone.replace(/\D/g,'').length<7)fail('Teléfono incorrecto.')
   const email=txt(d.email,150);if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))fail('Correo incorrecto.')
   const name=txt(d.name,100,2)
   if(s.bookings.some(b=>b.sessionId===c.id&&b.phone.replace(/\D/g,'')===phone.replace(/\D/g,'')&&b.status!=='cancelled'))fail('Ya hay una inscripción para ese teléfono y fecha.')
-  const status:Booking['status']=Math.max(0,c.capacity-occupied(s,c.id,now))>=people?'pending':'waitlist'
+  const status:Booking['status']=d.waitOnly!==true&&Math.max(0,c.capacity-occupied(s,c.id,now))>=people?'pending':'waitlist'
   s.bookings.push({id:fresh(),sessionId:c.id,name,phone,email,people,price:c.price,total:quote(c,familyUnits??people,extraChildren??0),familyUnits,extraChildren,status,created:new Date(now).toISOString(),expires:status==='pending'?new Date(now+86400000).toISOString():'',marketing:bool(d.marketing),offer:'',token:'',referral:txt(d.referral||'',80)});break}
  case 'booking':{
   const b=findBooking(d.id),c=findSession(b.sessionId),status=txt(d.status,20) as Booking['status']
@@ -53,15 +53,20 @@ export function change(old:State,d:Record<string,unknown>,now=Date.now()):State{
   else if(status==='cancelled'&&['pending','waitlist','confirmed'].includes(b.status)){b.status=status;b.expires='';b.offer=''}
   else fail('Transición no permitida.')
   break}
+ case 'inviteWaiting':{
+  const target=findSession(d.target),groups=waitingGroups(s,findSession(d.source),target,now)
+  if(!groups.length)fail('No hay grupos disponibles para esta fecha.')
+  for(const b of groups)b.offer=target.id
+  break}
  case 'offer':{
   const b=findBooking(d.id),c=findSession(d.target),orig=findSession(b.sessionId)
-  if(!['waitlist','pending','confirmed'].includes(b.status)||c.id===orig.id||c.experienceId!==orig.experienceId||c.status!=='open'||Math.max(0,c.capacity-occupied(s,c.id,now))<b.people)fail('Selecciona otra convocatoria abierta con plazas suficientes.')
+  if(!['waitlist','pending','confirmed'].includes(b.status)||!upcoming(c,now)||!exp(c.experienceId).active||c.id===orig.id||c.experienceId!==orig.experienceId||c.status!=='open'||Math.max(0,c.capacity-occupied(s,c.id,now))<b.people)fail('Selecciona otra convocatoria abierta con plazas suficientes.')
   if(family(c)!==(b.familyUnits!==undefined))fail('La nueva fecha debe tener el mismo formato de tarifa.');if(b.status==='confirmed'&&quote(c,b.familyUnits??b.people,b.extraChildren??0)!==bookingTotal(b))fail('Para trasladar una inscripción pagada, el importe debe coincidir.')
   b.offer=c.id;break}
  case 'accept':{
   const b=findBooking(d.id);if(!b.offer||!['waitlist','pending','confirmed'].includes(b.status))fail('No existe una propuesta activa.')
   if(d.accept!==true){b.offer='';break}
-  const c=findSession(b.offer);if(c.status!=='open'||Math.max(0,c.capacity-occupied(s,c.id,now))<b.people)fail('Ya no quedan plazas en la nueva convocatoria.')
+  const c=findSession(b.offer);if(!upcoming(c,now)||!exp(c.experienceId).active||c.status!=='open'||Math.max(0,c.capacity-occupied(s,c.id,now))<b.people)fail('Ya no quedan plazas en la nueva convocatoria.')
   if(family(c)!==(b.familyUnits!==undefined))fail('La nueva fecha debe tener el mismo formato de tarifa.');if(b.status==='confirmed'&&quote(c,b.familyUnits??b.people,b.extraChildren??0)!==bookingTotal(b))fail('Ha cambiado el precio; revisa la propuesta.')
   if(s.bookings.some(other=>other.id!==b.id&&other.sessionId===c.id&&other.status!=='cancelled'&&other.phone.replace(/\D/g,'')===b.phone.replace(/\D/g,'')))fail('Ya hay una inscripción para ese teléfono en la nueva fecha.');
   b.sessionId=c.id;b.offer='';if(b.status!=='confirmed'){b.status='pending';b.price=c.price;b.total=quote(c,b.familyUnits??b.people,b.extraChildren??0);b.expires=new Date(now+86400000).toISOString()}break}
@@ -82,3 +87,4 @@ export function change(old:State,d:Record<string,unknown>,now=Date.now()):State{
  }
  return s
 }
+
