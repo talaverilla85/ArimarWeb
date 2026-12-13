@@ -1,7 +1,7 @@
 'use client'
 import {useEffect,useRef,useState,type FormEvent,type ReactNode} from 'react'
 import Link from 'next/link'
-import {audience,broadcastText,phoneKey,agenda,canBook,waitingGroups,upcoming,available,occupied,waiting,money,dateLabel,statuses,photo,samplePhone,family,tariff,quote,bookingTotal,type State,type Experience,type Session,type Booking} from '@/lib/experiencias'
+import {scheduledReminders,audience,broadcastText,phoneKey,agenda,canBook,waitingGroups,upcoming,available,occupied,waiting,money,dateLabel,statuses,photo,samplePhone,family,tariff,quote,bookingTotal,type State,type Experience,type Session,type Booking} from '@/lib/experiencias'
 import styles from './experiencias.module.css'
 
 const endpoint='/api/navidad/admin/experiencias'
@@ -118,9 +118,17 @@ function ReviewForm({token,action,busy}:{token:string,action:Action,busy:boolean
  return <form className={styles.form} onSubmit={e=>{e.preventDefault();void action({action:'review',token,scores,comment,suggestion,interest,consent})}}>{['Valoración general','Explicaciones','Elaboraciones','Ambiente','Calidad-precio'].map((q,i)=><div key={q}><b>{q}</b><div className={styles.rating}>{[1,2,3,4,5].map(n=><button type="button" aria-label={q+' '+n+' estrellas'} aria-pressed={scores[i]===n} key={n} onClick={()=>setScores(v=>v.map((x,j)=>i===j?n:x))} className={scores[i]>=n?styles.rated:''}>★</button>)}</div></div>)}<Field label="Tu opinión"><textarea value={comment} onChange={e=>setComment(e.target.value)} maxLength={1000}/></Field><Field label="Sugerencias privadas"><textarea value={suggestion} onChange={e=>setSuggestion(e.target.value)} maxLength={1000}/></Field><Field label="¿Qué experiencia te gustaría hacer?"><input value={interest} onChange={e=>setInterest(e.target.value)} maxLength={300}/></Field><label className={styles.check}><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/> Autorizo mostrar mi nombre de pila, puntuación general y comentario en esta demo.</label><button className={styles.primary} disabled={busy||scores.some(x=>x===0)}>Enviar valoración de prueba</button></form>
 }
 function Mailbox({s}:{s:State}){
+ const scheduled=scheduledReminders(s)
  const mail=[...(s.mail||[])].reverse()
  return <section><h2>Correos de inscripción</h2>
   <p className={styles.muted}>Bandeja de prueba · Estos correos se crean automáticamente y solo se muestran aquí. El enlace de pago simula el cobro.</p>
+  <h3>Recordatorios programados · {scheduled.length}</h3>
+  <p className={styles.muted}>La mañana anterior al taller, solo para reservas confirmadas. Abre una reserva para ver el correo de prueba.</p>
+  {scheduled.map(({day,mail:m})=><details key={m.reminderKey} className={styles.panel}>
+   <summary>{dateLabel(day)} · {s.bookings.find(b=>b.id===m.bookingId)?.email} · {m.subject}</summary>
+   <p className={styles.letter}>{m.body}</p>
+  </details>)}
+  <h3>Correos generados</h3>
   {!mail.length&&<p className={styles.callout}>Haz una inscripción de prueba para ver el primer correo.</p>}
   <div className={styles.adminGrid}>{mail.map((m,i)=>{
    const b=s.bookings.find(x=>x.id===m.bookingId)
@@ -212,4 +220,3 @@ function Admin({state:s,action,busy,reload,setNotice}:{state:State,action:Action
  {message&&<div className={styles.overlay}><section className={styles.modal+' '+styles.modalBody}><button className={styles.close} onClick={()=>setMessage('')}>×</button><h2>Mensaje WhatsApp de prueba</h2><p>El mensaje no se envía. Puedes copiarlo para revisar su contenido.</p><textarea className={styles.message} rows={7} value={message} onChange={e=>setMessage(e.target.value)}/><button className={styles.primary} onClick={async()=>{try{await copy(message);setNotice('Mensaje copiado. No se ha enviado.');setMessage('')}catch{setNotice('Selecciona el texto y cópialo manualmente.')}}}>Copiar mensaje</button></section></div>}
  </main>
 }
-

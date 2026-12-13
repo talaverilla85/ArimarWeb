@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto'
-import {phoneKey,audience,broadcastText,money,dateLabel,upcoming,waitingGroups,occupied,initial,family,quote,bookingTotal,type State,type Experience,type Session,type Booking,type Review} from './experiencias'
+import {prepareReminders,phoneKey,audience,broadcastText,money,dateLabel,upcoming,waitingGroups,occupied,initial,family,quote,bookingTotal,type State,type Experience,type Session,type Booking,type Review} from './experiencias'
 const fail=(msg:string):never=>{throw new Error(msg)}
 const txt=(v:unknown,n:number,min=0)=>{if(typeof v!=='string'||v.trim().length<min||v.trim().length>n)fail('Revisa los textos del formulario.');return (v as string).trim()}
 const num=(v:unknown,min:number,max:number)=>{if(typeof v!=='number'||!Number.isInteger(v)||v<min||v>max)fail('Revisa las cantidades y el precio.');return v as number}
@@ -125,6 +125,6 @@ export function change(old:State,d:Record<string,unknown>,now=Date.now()):State{
  case 'reset':if(d.confirm!=='RESTABLECER DEMO')fail('Confirma el restablecimiento.');return structuredClone(initial)
  default:fail('Acción no válida.')
  }
+ prepareReminders(s,now)
  return s
 }
-

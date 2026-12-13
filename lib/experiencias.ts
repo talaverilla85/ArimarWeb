@@ -3,7 +3,7 @@ export type Session={id:string,experienceId:string,date:string,time:string,capac
 export type Booking={id:string,sessionId:string,name:string,phone:string,email:string,people:number,price:number,total?:number,familyUnits?:number,extraChildren?:number,status:'pending'|'confirmed'|'waitlist'|'attended'|'absent'|'cancelled',created:string,expires:string,marketing:boolean,whatsappAt?:string,payToken?:string,offer:string,token:string,referral:string}
 export type Review={id:string,bookingId:string,experienceId:string,name:string,rating:number,scores:number[],comment:string,suggestion:string,interest:string,public:boolean,created:string}
 export type Gallery={id:string,image:string,caption:string}
-export type Mail={bookingId:string,created:string,subject:string,body:string,payToken?:string}
+export type Mail={reminderKey?:string,bookingId:string,created:string,subject:string,body:string,payToken?:string}
 export type Campaign={created:string,text:string,count:number}
 export type State={mail?:Mail[],campaigns?:Campaign[],experiences:Experience[],sessions:Session[],bookings:Booking[],reviews:Review[],gallery:Gallery[]}
 export const photo=(name:string)=>'/images/experiencias/'+name+'.jpg'
@@ -71,3 +71,37 @@ export function audience(s:State,segment:string,course:string){
  return Array.from(contacts.values())
 }
 export const broadcastText=(message:string)=>'AriMar Experiencias · Novedades\n\n'+message.trim()+'\n\nSi prefieres dejar de recibir novedades, responde BAJA. Tus reservas se mantienen.'
+
+export function scheduledReminders(s:State,now=Date.now()){
+ const sent=new Set(s.mail?.map(m=>m.reminderKey))
+ const items:{day:string,mail:Mail}[]=[]
+ const today=localClock.format(now).slice(0,10)
+ for(const b of s.bookings){
+  if(b.status!=='confirmed'||!b.email)continue
+  const c=s.sessions.find(x=>x.id===b.sessionId)
+  if(!c||c.status!=='open')continue
+  const day=new Date(Date.parse(c.date+'T00:00:00Z')-86400000).toISOString().slice(0,10)
+  const reminderKey=[b.id,c.id,c.date,c.time].join('|')
+  if(day<today||sent.has(reminderKey))continue
+  const e=s.experiences.find(x=>x.id===c.experienceId)
+  if(!e)continue
+  const body=[
+   '¡Hola, '+b.name.trim().split(/\s+/)[0]+'!',
+   '¿Tú también tienes ese cosquilleo en la barriga? En AriMar ya estamos con esos nervios buenos de la víspera. ¡Qué ganas de ponernos el delantal contigo!',
+   'Mañana nos vemos en «'+e.title+'», el '+dateLabel(c.date)+' a las '+c.time+' h (hora canaria).',
+   '📍 AriMar · Avenida Polizón 67, Playa de Arinaga\n'+(b.people===1?'1 plaza confirmada':b.people+' plazas confirmadas'),
+   'Ven con ganas de probar, preguntar y reírte. De los ingredientes nos encargamos nosotros.',
+   '¡Hasta mañana!\nEl equipo de AriMar'
+  ].join('\n\n')
+  items.push({day,mail:{bookingId:b.id,reminderKey,subject:'¡Mañana cocinamos juntos! 🧑‍🍳 · '+e.title,body,created:new Date(now).toISOString()}})
+ }
+ return items.sort((a,b)=>a.day.localeCompare(b.day))
+}
+
+export function prepareReminders(s:State,now=Date.now()){
+ const today=localClock.format(now).slice(0,10)
+ if(now<Date.parse(today+'T09:00:00Z'))return 0
+ const due=scheduledReminders(s,now).filter(item=>item.day===today)
+ for(const item of due)(s.mail??=[]).push(item.mail)
+ return due.length
+}

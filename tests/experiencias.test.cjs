@@ -98,3 +98,40 @@ test('WhatsApp needs specific consent, deduplicates and removes subscription acr
  assert.equal(s.bookings[1].status,'pending')
  assert.throws(()=>change(s,campaign))
 })
+function paidBooking(){
+ const s=change(init(),signup())
+ return change(s,{action:'simulatePayment',token:s.mail[0].payToken})
+}
+test('morning before in Canary Islands, only one reminder per confirmed reservation',()=>{
+ const s=paidBooking(),now=Date.parse('2027-01-15T09:00Z')
+ assert.equal(m.scheduledReminders(s)[0].day,'2027-01-15')
+ assert.equal(m.prepareReminders(s,now-1),0)
+ assert.equal(m.prepareReminders(s,now),1)
+ assert.equal(m.prepareReminders(s,now+60000),0)
+ const mail=s.mail.at(-1)
+ assert.match(mail.subject,/Mañana cocinamos/)
+ assert.match(mail.body,/18:00/)
+ assert.match(mail.body,/Polizón 67/)
+ assert.equal(m.scheduledReminders(s,now).length,0)
+})
+test('no reminder for unpaid, waitlisted, cancelled or past events',()=>{
+ const now=Date.parse('2027-01-15T10:00Z')
+ for(const waitOnly of [true,false])assert.equal(m.prepareReminders(change(init(),signup({waitOnly})),now),0)
+ const s=paidBooking()
+ assert.equal(m.prepareReminders(change(s,{action:'booking',id:s.bookings[0].id,status:'cancelled'}),now),0)
+ assert.equal(m.prepareReminders(s,now+86400000),0)
+})
+test('rescheduling uses the new date and Canary summer midnight',()=>{
+ const s=paidBooking()
+ s.sessions[0].date='2027-07-12'
+ assert.equal(m.prepareReminders(s,Date.parse('2027-01-15T09:00Z')),0)
+ assert.equal(m.prepareReminders(s,Date.parse('2027-07-11T23:10Z')),0)
+ assert.equal(m.prepareReminders(s,Date.parse('2027-07-11T09:00Z')),1)
+})
+test('payment after morning run generates the reminder on confirmation',()=>{
+ const now=Date.parse('2027-01-15T16:30Z')
+ const s=change(init(),signup(),now)
+ const paid=change(s,{action:'simulatePayment',token:s.mail[0].payToken},now)
+ assert.equal(paid.mail.length,3)
+ assert.ok(paid.mail[2].reminderKey)
+})
