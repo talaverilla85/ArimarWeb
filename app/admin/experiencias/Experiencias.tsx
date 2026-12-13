@@ -1,7 +1,7 @@
 'use client'
 import {useEffect,useRef,useState,type FormEvent,type ReactNode} from 'react'
 import Link from 'next/link'
-import {scheduledReminders,audience,broadcastText,phoneKey,agenda,canBook,waitingGroups,upcoming,available,occupied,waiting,money,dateLabel,statuses,photo,samplePhone,family,tariff,quote,bookingTotal,type State,type Experience,type Session,type Booking} from '@/lib/experiencias'
+import {reminderVersions,scheduledReminders,audience,broadcastText,phoneKey,agenda,canBook,waitingGroups,upcoming,available,occupied,waiting,money,dateLabel,statuses,photo,samplePhone,family,tariff,quote,bookingTotal,type State,type Experience,type Session,type Booking} from '@/lib/experiencias'
 import styles from './experiencias.module.css'
 
 const endpoint='/api/navidad/admin/experiencias'
@@ -122,6 +122,16 @@ function Mailbox({s}:{s:State}){
  const mail=[...(s.mail||[])].reverse()
  return <section><h2>Correos de inscripción</h2>
   <p className={styles.muted}>Bandeja de prueba · Estos correos se crean automáticamente y solo se muestran aquí. El enlace de pago simula el cobro.</p>
+  <details className={styles.panel}>
+   <summary>Ver las {reminderVersions.length} versiones del recordatorio</summary>
+   <p>Los textos rotan por correo electrónico. Si coinciden nombre y correo con una asistencia anterior, usamos la bienvenida de vuelta. La fecha, la hora, las plazas y la dirección se añaden a cada mensaje.</p>
+   {reminderVersions.map(v=><details key={v.id} className={styles.offer}>
+    <summary>{v.subject}</summary>
+    <p><b>Bienvenida</b><br/>{v.intro}</p>
+    <p><b>Si ya vino</b><br/>{v.back}</p>
+    <p><b>Despedida</b><br/>{v.close}</p>
+   </details>)}
+  </details>
   <h3>Recordatorios programados · {scheduled.length}</h3>
   <p className={styles.muted}>La mañana anterior al taller, solo para reservas confirmadas. Abre una reserva para ver el correo de prueba.</p>
   {scheduled.map(({day,mail:m})=><details key={m.reminderKey} className={styles.panel}>

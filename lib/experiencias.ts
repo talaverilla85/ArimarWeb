@@ -3,7 +3,7 @@ export type Session={id:string,experienceId:string,date:string,time:string,capac
 export type Booking={id:string,sessionId:string,name:string,phone:string,email:string,people:number,price:number,total?:number,familyUnits?:number,extraChildren?:number,status:'pending'|'confirmed'|'waitlist'|'attended'|'absent'|'cancelled',created:string,expires:string,marketing:boolean,whatsappAt?:string,payToken?:string,offer:string,token:string,referral:string}
 export type Review={id:string,bookingId:string,experienceId:string,name:string,rating:number,scores:number[],comment:string,suggestion:string,interest:string,public:boolean,created:string}
 export type Gallery={id:string,image:string,caption:string}
-export type Mail={reminderKey?:string,bookingId:string,created:string,subject:string,body:string,payToken?:string}
+export type Mail={reminderVersion?:string,reminderKey?:string,bookingId:string,created:string,subject:string,body:string,payToken?:string}
 export type Campaign={created:string,text:string,count:number}
 export type State={mail?:Mail[],campaigns?:Campaign[],experiences:Experience[],sessions:Session[],bookings:Booking[],reviews:Review[],gallery:Gallery[]}
 export const photo=(name:string)=>'/images/experiencias/'+name+'.jpg'
@@ -72,28 +72,85 @@ export function audience(s:State,segment:string,course:string){
 }
 export const broadcastText=(message:string)=>'AriMar Experiencias · Novedades\n\n'+message.trim()+'\n\nSi prefieres dejar de recibir novedades, responde BAJA. Tus reservas se mantienen.'
 
+export const reminderVersions=[
+ {id:'delantal',subject:'¡Mañana cocinamos juntos! 🧑‍🍳',
+  intro:'¿Tú también tienes ese cosquilleo en la barriga? En AriMar ya estamos con esos nervios buenos de la víspera. ¡Qué ganas de ponernos el delantal contigo!',
+  back:'¡Qué alegría volver a verte por aquí! Y sí, seguimos con esos nervios buenos de la víspera. ¿A ti también te pasa?',
+  close:'Ven con ganas de probar, preguntar y reírte. De los ingredientes nos encargamos nosotros.'},
+ {id:'cuchara',subject:'Mañana, cuchara en mano 🥄',
+  intro:'Tenemos una duda importante para mañana. ¿Eres de probar la salsa una vez o de volver con la cuchara «por si le falta algo»?',
+  back:'¡Repites cocina con nosotros! Esta vez fíjate en cuántas veces decimos «una cucharadita más, por si le falta algo».',
+  close:'Si te apetece probar algo a mitad de receta, pide una cucharita. En esta cocina se aprende mucho así.'},
+ {id:'olor',subject:'¿A qué olerá mañana la cocina?',
+  intro:'Hay un momento que nos encanta. Alguien levanta una tapa y, de repente, todo el mundo se acerca a mirar. ¡Ya tenemos ganas de que sea mañana!',
+  back:'Qué gusto volver a compartir cocina contigo. ¿Recuerdas algún aroma del último taller? Mañana vamos a sumar otro a la colección.',
+  close:'A ver qué aroma te llevas en la memoria. ¡Nos vemos en Arinaga!'},
+ {id:'pregunta',subject:'Una pregunta para antes de vernos mañana',
+  intro:'Si pudieras preguntarle una sola cosa a alguien que cocina todos los días, ¿qué le preguntarías?',
+  back:'¿Te quedó alguna duda del otro taller? A veces las mejores preguntas aparecen al probar la receta en casa. Mañana nos la cuentas.',
+  close:'Trae esa pregunta contigo. Seguro que alguien más también quiere saber la respuesta.'},
+ {id:'mesa',subject:'Mañana tienes sitio en nuestra mesa',
+  intro:'Ya nos imaginamos el momento de sentarnos juntos y escuchar ese primer «mmm» después de tanto cocinar. ¡Falta muy poquito!',
+  back:'Volver a encontrar una cara conocida alrededor de la mesa nos hace especial ilusión. ¡Gracias por volver a elegirnos!',
+  close:'Ven con apetito. El último paso de la receta es sentarnos a disfrutarla.'},
+ {id:'truco',subject:'Mañana nos metemos en harina',
+  intro:'¿Sabes qué nos hace ilusión? Que un día estés cocinando en casa y pienses «¡anda, esto lo aprendí en AriMar!».',
+  back:'Nos ha hecho ilusión ver tu nombre otra vez en la lista. Si has probado algún truco del taller anterior en casa, ¡cuéntanos cómo te fue!',
+  close:'Mañana compartiremos esos pequeños trucos que a veces se quedan fuera del recetario.'},
+ {id:'risas',subject:'Solo queda una noche para cocinar juntos',
+  intro:'Reconocemos que el día antes de un taller miramos la lista de ingredientes unas cuantas veces. ¿Nervios? Un poquito. ¿Ganas? ¡Muchísimas!',
+  back:'Ya sabes que entre una elaboración y otra siempre hay tiempo para unas risas. ¡Qué bien que mañana volvamos a compartir delantal!',
+  close:'Si algo sale torcido, lo arreglamos entre todos. ¡Hasta mañana!'},
+ {id:'bocado',subject:'El primer bocado de mañana',
+  intro:'Hay quien hace una foto nada más terminar el plato y quien ya se ha comido la mitad cuando se acuerda. ¿De qué equipo eres?',
+  back:'¡Otra cita en la cocina! Esta vez tenemos un reto para ti. ¿Conseguirás hacer una foto antes de darle el primer bocado?',
+  close:'Con foto o sin ella, lo mejor va a ser probarlo juntos.'}
+]
+const inbox=(b:Booking)=>b.email.trim().toLowerCase()
+const sameName=(a:Booking,b:Booking)=>a.name.trim().toLowerCase()===b.name.trim().toLowerCase()
+
 export function scheduledReminders(s:State,now=Date.now()){
  const sent=new Set(s.mail?.map(m=>m.reminderKey))
  const items:{day:string,mail:Mail}[]=[]
  const today=localClock.format(now).slice(0,10)
- for(const b of s.bookings){
-  if(b.status!=='confirmed'||!b.email)continue
-  const c=s.sessions.find(x=>x.id===b.sessionId)
+ const sessions=new Map(s.sessions.map(c=>[c.id,c]))
+ const byId=new Map(s.bookings.map(b=>[b.id,b]))
+ const history=new Map<string,string[]>()
+ for(const m of s.mail||[]){
+  if(!m.reminderKey)continue
+  const prior=byId.get(m.bookingId)
+  if(!prior?.email)continue
+  const key=inbox(prior)
+  if(!history.has(key))history.set(key,[])
+  // Reminders generated before rotation used the original delantal copy.
+  history.get(key)!.push(m.reminderVersion??'delantal')
+ }
+ const slot=(b:Booking)=>{const c=sessions.get(b.sessionId);return c?c.date+c.time:''}
+ const upcomingBookings=s.bookings.filter(b=>b.status==='confirmed'&&b.email)
+  .sort((a,b)=>slot(a).localeCompare(slot(b)))
+ for(const b of upcomingBookings){
+  const c=sessions.get(b.sessionId)
   if(!c||c.status!=='open')continue
   const day=new Date(Date.parse(c.date+'T00:00:00Z')-86400000).toISOString().slice(0,10)
   const reminderKey=[b.id,c.id,c.date,c.time].join('|')
   if(day<today||sent.has(reminderKey))continue
   const e=s.experiences.find(x=>x.id===c.experienceId)
   if(!e)continue
+  const key=inbox(b)
+  const used=history.get(key)||[]
+  const version=reminderVersions.reduce((best,v)=>used.lastIndexOf(v.id)<used.lastIndexOf(best.id)?v:best)
+  used.push(version.id)
+  history.set(key,used)
+  const returning=s.bookings.some(p=>p.status==='attended'&&p.email&&inbox(p)===key&&sameName(p,b)&&slot(p)&&slot(p)<slot(b))
   const body=[
    '¡Hola, '+b.name.trim().split(/\s+/)[0]+'!',
-   '¿Tú también tienes ese cosquilleo en la barriga? En AriMar ya estamos con esos nervios buenos de la víspera. ¡Qué ganas de ponernos el delantal contigo!',
+   returning?version.back:version.intro,
    'Mañana nos vemos en «'+e.title+'», el '+dateLabel(c.date)+' a las '+c.time+' h (hora canaria).',
    '📍 AriMar · Avenida Polizón 67, Playa de Arinaga\n'+(b.people===1?'1 plaza confirmada':b.people+' plazas confirmadas'),
-   'Ven con ganas de probar, preguntar y reírte. De los ingredientes nos encargamos nosotros.',
-   '¡Hasta mañana!\nEl equipo de AriMar'
+   version.close,
+   'El equipo de AriMar'
   ].join('\n\n')
-  items.push({day,mail:{bookingId:b.id,reminderKey,subject:'¡Mañana cocinamos juntos! 🧑‍🍳 · '+e.title,body,created:new Date(now).toISOString()}})
+  items.push({day,mail:{bookingId:b.id,reminderKey,reminderVersion:version.id,subject:version.subject+' · '+e.title,body,created:new Date(now).toISOString()}})
  }
  return items.sort((a,b)=>a.day.localeCompare(b.day))
 }

@@ -135,3 +135,33 @@ test('payment after morning run generates the reminder on confirmation',()=>{
  assert.equal(paid.mail.length,3)
  assert.ok(paid.mail[2].reminderKey)
 })
+test('eight distinct reminders before recycling, including out-of-order bookings',()=>{
+ const s=paidBooking(),b=s.bookings[0],c=s.sessions[0]
+ for(let i=1;i<=8;i++){
+  const id='extra'+i
+  s.sessions.push({...c,id,date:'2027-01-'+(16+i)})
+  s.bookings.unshift({...b,id,sessionId:id,email:b.email.toUpperCase()})
+ }
+ const scheduled=m.scheduledReminders(s)
+ assert.equal(new Set(scheduled.slice(0,8).map(x=>x.mail.subject)).size,8)
+ assert.equal(scheduled[0].mail.reminderVersion,scheduled[8].mail.reminderVersion)
+ for(const x of scheduled){
+  assert.equal(m.prepareReminders(s,Date.parse(x.day+'T10:00Z')),1)
+  assert.equal(s.mail.at(-1).body,x.mail.body)
+ }
+})
+test('legacy mail counts as first version and returning greeting requires matching attendance',()=>{
+ const s=paidBooking(),b=s.bookings[0]
+ const previous={...b,id:'earlier',sessionId:'du-1',status:'absent'}
+ s.bookings.push(previous)
+ s.mail.push({bookingId:previous.id,reminderKey:'legacy'})
+ const preview=()=>m.scheduledReminders(s)[0].mail
+ assert.equal(preview().reminderVersion,'cuchara')
+ assert.ok(preview().body.includes(m.reminderVersions[1].intro))
+ previous.status='attended'
+ assert.ok(preview().body.includes(m.reminderVersions[1].back))
+ previous.name='Otra persona'
+ assert.ok(preview().body.includes(m.reminderVersions[1].intro))
+ previous.email='different@example.org'
+ assert.equal(preview().reminderVersion,'delantal')
+})
