@@ -3,8 +3,8 @@ import Link from 'next/link'
 import { getGoogleReviews } from '@/lib/googleReviews'
 import { siteConfig } from '@/lib/siteConfig'
 
-export default async function GoogleReviewsSection() {
-  const data = await getGoogleReviews()
+export default async function GoogleReviewsSection({reviews}:{reviews?:ReturnType<typeof getGoogleReviews>}={}) {
+  const data = await (reviews ?? getGoogleReviews())
   if (!data || data.userRatingCount === 0) return null
 
   const ratingLabel = data.rating.toLocaleString('es-ES', {
@@ -133,3 +133,4 @@ function StarRow({ rating, size }: { rating: number; size: 'sm' | 'lg' }) {
     </div>
   )
 }
+

@@ -3,6 +3,8 @@ import Link from 'next/link'
 import {Suspense} from 'react'
 import {siteConfig as site,getWhatsAppUrl} from '@/lib/siteConfig'
 import GoogleReviewsSection from '@/components/GoogleReviewsSection'
+import {getGoogleReviews} from '@/lib/googleReviews'
+import Rating from './Rating'
 import Workshop from './Workshop'
 import EventQuote from './EventQuote'
 import Today from './Today'
@@ -11,6 +13,7 @@ import s from './hoy.module.css'
 export const dynamic='force-dynamic'
 const title='Comida para llevar, talleres y eventos en Playa de Arinaga | AriMar'
 const description='Comer bien sin tener que cocinar. Descubre nuestra cocina 100 % sin gluten en Playa de Arinaga. Pide para recoger, apúntate a un taller o elige un menú para tu evento.'
+const share='https://wa.me/?text='+encodeURIComponent('¿Qué te parece AriMar? En Playa de Arinaga preparan comida para llevar, organizan talleres y hacen menús para celebraciones. Todo sin gluten. https://arimarfoodlab.es/hoy')
 const flyer='/images/flyer-arimar.webp'
 export const metadata={title,description,alternates:{canonical:'/hoy'},openGraph:{title,description,url:'https://arimarfoodlab.es/hoy',images:['https://arimarfoodlab.es'+flyer]}}
 const dishes=[
@@ -25,6 +28,7 @@ function Order({children}:{children:string}){
  return <a className={s.order} href={site.pickupUrl}>{children}<span aria-hidden="true">→</span></a>
 }
 export default function HoyPage(){
+ const reviews=getGoogleReviews().catch(()=>null)
  return <div className={s.page+' landing-hoy'}>
   <header className={s.hero}>
    <Link href="/" className={s.logo} aria-label="AriMar FoodLab · Inicio">
@@ -39,6 +43,7 @@ export default function HoyPage(){
    </figure>
    <div className={s.get}>
     <Order>Ver la carta y hacer mi pedido</Order>
+    <div className={s.score}><Suspense fallback={null}><Rating reviews={reviews}/></Suspense></div>
     <nav className={s.shortcuts} aria-label="Más propuestas de AriMar">
      <a href="#talleres">Ver talleres ↓</a><a href="#eventos">Organizar un evento ↓</a>
     </nav>
@@ -46,6 +51,16 @@ export default function HoyPage(){
     <a className={s.address} href={site.mapsUrl}>Avda. Polizón, 67 · Playa de Arinaga</a>
     <p>Todos los días de 11:30 a 16:00</p>
     <small><Today/></small>
+    <div className={s.keep}>
+     <a href="/hoy/contacto" download="AriMar-FoodLab.vcf">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2M19 6v6m-3-3h6"/></svg>
+      Guardar contacto
+     </a>
+     <a href={share} target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><path d="m8 11 8-5M8 13l8 5"/></svg>
+      Compartir por WhatsApp
+     </a>
+    </div>
    </div>
   </header>
   <section className={s.menu}>
@@ -73,7 +88,14 @@ export default function HoyPage(){
   </section>
   <section id="eventos" className={s.events}>
    <div className={s.party}>
-    <Image src="/images/arimar-20261023-costillas-asadas.webp" alt="Bandeja de costillas asadas para compartir" width={800} height={540} sizes="(max-width:760px) 100vw, 45vw"/>
+    <figure className={s.corte}>
+     <video controls playsInline preload="none" width="960" height="540" poster="/images/pata-asada-corte-portada.webp" aria-label="Cómo cortamos la pata asada de AriMar">
+      <source src="/images/pata-asada-corte-arimar.mp4" type="video/mp4"/>
+      <a href="/images/pata-asada-corte-arimar.mp4">Ver el vídeo del corte</a>
+     </video>
+     <figcaption>Así cortamos nuestra pata asada canaria.</figcaption>
+     <Link href="/pata-asada-gran-canaria">Ver la pata y reservar fecha →</Link>
+    </figure>
     <div>
      <p className={s.label}>Celebraciones y encargos</p>
      <h2>¿Qué vas a <em>celebrar?</em></h2>
@@ -84,17 +106,26 @@ export default function HoyPage(){
    </div>
   </section>
   <section className={s.trust}>
-   <h2>Una cocina <em>para todos.</em></h2>
-   <p>En AriMar toda nuestra cocina es 100 % sin gluten. Queremos que todos puedan disfrutar de la misma comida, compartir y repetir.</p>
-   <Link href="/sin-gluten-gran-canaria">Conoce nuestra cocina →</Link>
+   <div className={s.kitchen}>
+    <Image src="/images/cocina-servicio.webp" alt="Preparando las raciones para llevar en la cocina" width={800} height={950} sizes="(max-width:760px) 90vw, 40vw"/>
+    <div>
+     <p className={s.label}>En nuestra cocina · Playa de Arinaga</p>
+     <h2>Una cocina <em>para todos.</em></h2>
+     <p>Cuando en una familia hay alguien celíaco, nos gusta que todos puedan pedir de la misma carta.</p>
+     <p>Desde las croquetas hasta el postre, toda la cocina de AriMar es 100 % sin gluten. Si necesitas consultar otros alérgenos, pregúntanos antes de pedir.</p>
+     <Link href="/nuestra-cocina">Así cocinamos en AriMar →</Link>
+     <Link href="/sin-gluten-gran-canaria">Nuestra cocina sin gluten →</Link>
+    </div>
+   </div>
   </section>
-  <Suspense fallback={null}><GoogleReviewsSection/></Suspense>
+  <Suspense fallback={null}><GoogleReviewsSection reviews={reviews}/></Suspense>
   <section className={s.visit}>
    <h2>Ven a conocernos</h2>
    <address>Avda. Polizón, 67 · Playa de Arinaga<br/>Todos los días de 11:30 a 16:00</address>
    <div><a href={'tel:+'+site.whatsappPhoneE164}>Llamar al 614 88 16 78</a><a href={getWhatsAppUrl()}>WhatsApp</a></div>
    <div><a href={site.instagramUrl}>Instagram</a><a href={site.facebookUrl}>Facebook</a></div>
    <div><a href={site.mapsUrl}>Cómo llegar →</a><Order>Hacer mi pedido</Order></div>
+   <div><a href="/hoy/contacto" download="AriMar-FoodLab.vcf">Guardar AriMar en mis contactos</a></div>
    <p>Tú disfruta, nosotros cocinamos.</p>
   </section>
   <nav className={s.dock} aria-label="Accesos rápidos">
