@@ -5,28 +5,26 @@ export const isWeight=(p:Product)=>p.category==='guarniciones'&&p.unit.trim().to
 export const quantityText=(p:Product,quantity:number)=>isWeight(p)?quantity.toLocaleString('es-ES')+' kg':quantity.toLocaleString('es-ES')+' ×'
 export const rangeText=(r:Range)=>r.min===r.max?String(r.min):r.min+'–'+r.max
 const roundRange=(r:Range):Range=>({min:Math.floor(r.min+1e-8),max:Math.floor(r.max+1e-8)})
-// Only starters count by weight: each completed 500 g adds a diner.
-export function extraWeightGrams(p:Pick<Product,'category'|'unit'>):number {
- if(p.category!=='entrantes')return 0
- const match=p.unit.trim().toLowerCase().match(/^([0-9]+(?:[.,][0-9]+)?)\s*(g|kg)\b/)
- if(!match)return 0
- return Number(match[1].replace(',','.'))*(match[2]==='kg'?1000:1)
-}
+// Ración festiva para principales de 200 g por ración de catálogo.
+const festiveGrams=220
 export function estimateMenu(lines:MenuLine[]){
  const main:Range={min:0,max:0}
- let extraGrams=0,salads=0,hasPata=false
+ let adjustedGrams=0,hasPata=false
  for(const {product:p,quantity:q} of lines){
-  if(q<=0||['pates','guarniciones','salsas'].includes(p.category))continue
+  if(q<=0||(p.category!=='principales'&&p.category!=='asados'))continue
   if(p.booking_kind==='pata')hasPata=true
-  if(p.category==='ensaladas'){salads+=q;continue}
-  if(p.category==='principales'||p.category==='asados'){
-   if(p.portions_min!==null&&p.portions_max!==null){main.min+=p.portions_min*q;main.max+=p.portions_max*q}
-   continue
+  if(p.portions_min===null||p.portions_max===null)continue
+  const grams=Number(p.unit.trim().match(/^(\d+)\s*g(?:\s+aprox\.?)?$/i)?.[1])
+  if(p.category==='principales'&&/\bsolomillo\b/i.test(p.name)&&p.portions_min===p.portions_max&&grams===200*p.portions_max){
+   adjustedGrams+=grams*q
+  }else{
+   main.min+=p.portions_min*q
+   main.max+=p.portions_max*q
   }
-  extraGrams+=extraWeightGrams(p)*q
  }
- const mainRange=roundRange(main)
- const extras=Math.floor(extraGrams/500+1e-8)
- const base={min:mainRange.min+extras+salads,max:mainRange.max+extras+salads}
- return {main:mainRange,extraGrams,extras,salads,hasPata,base}
+ const servings=Math.round(adjustedGrams/festiveGrams)
+ const base=roundRange({min:main.min+servings,max:main.max+servings})
+ const note=adjustedGrams>0?'Calculamos unos '+festiveGrams+' g de solomillo por persona.':''
+ return {base,hasPata,note}
 }
+
