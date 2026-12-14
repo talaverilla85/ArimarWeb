@@ -6,6 +6,7 @@ export const categories = [
  {id:'principales',name:'Carnes y pescado',desc:'El centro de tu mesa'},
  {id:'asados',name:'Asados completos',desc:'Para compartir'},
  {id:'guarniciones',name:'Guarniciones',desc:'Acompaña a tu manera'},
+ {id:'postres',name:'Postres',desc:'Un toque dulce para terminar'},
 ] as const
 export type Category=typeof categories[number]['id']
 export type Product={id:string;category:Category;name:string;description:string;unit:string;servings:string;allergens:string;price_cents:number|null;image:string;video:string;active:boolean;visible:boolean;portions_min:number|null;portions_max:number|null;booking_kind:'cart'|'pata';archived:boolean;sort_order:number;available?:number}
@@ -20,3 +21,4 @@ export const money=(cents:number)=>new Intl.NumberFormat('es-ES',{style:'currenc
 export const dateLabel=(date:string)=>new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'))
 export const statusLabel:Record<string,string>={PENDING:'Pendiente de confirmar',CONFIRMED:'Confirmado',READY:'Preparado',COLLECTED:'Recogido',CANCELLED:'Cancelado',EXPIRED:'Caducado'}
 export const paymentLabel:Record<string,string>={PENDING:'Pendiente de cobro',CASH:'Efectivo',CARD:'Tarjeta',TRANSFER:'Transferencia',MONEI:'MONEI'}
+

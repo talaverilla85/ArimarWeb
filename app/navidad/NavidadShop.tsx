@@ -53,7 +53,7 @@ export default function NavidadShop({initialCatalog=null,initialPreview=false}:{
   for(const c of categories){const group=selected.filter(x=>x.product.category===c.id);if(!group.length)continue;lines.push(c.name.toUpperCase());for(const {product:p,quantity:q} of group){lines.push('• '+(isWeight(p)?formatKg(q)+' de '+p.name:q+' × '+p.name+' ('+p.unit+')')+' — '+money(Math.round(q*(p.price_cents||0))))}lines.push('')}
   lines.push('TOTAL: '+money(total)+' (IGIC incluido)')
   if(actualCount)lines.push('Comensales indicados: '+actualCount)
-  if(estimate.base.max>0)lines.push('Comensales recomendados: '+rangeText(estimate.base))
+  if(estimate.base.max>0)lines.push('Comensales orientativos: '+rangeText(estimate.base))
   if(costRange)lines.push((actualCount?'Coste por persona: ':'Coste orientativo por persona: ')+costRange)
   if(estimate.note)lines.push(estimate.note)
   if(!forSharing&&notes.trim())lines.push('Observaciones: '+notes.trim())
@@ -118,9 +118,9 @@ export default function NavidadShop({initialCatalog=null,initialPreview=false}:{
       {selected.length===0?<p className="my-5 text-sm text-slate-500">Añade los platos que te apetezcan. Aquí verás tu resumen y el importe final.</p>:<ul className="my-3 divide-y">{selected.map(({product:p,quantity:q})=><li key={p.id} className="py-2.5 flex items-center gap-2"><div className="flex-1 min-w-0"><p className="font-semibold text-sm break-words">{quantityText(p,q)} {p.name}</p><p className="text-xs text-slate-500">{p.unit} · {money(p.price_cents||0)}{isWeight(p)?'/kg':''}</p><button className="inline-flex min-h-11 items-center text-xs underline text-slate-600" onClick={()=>setCart(old=>({...old,[p.id]:0}))}>Eliminar</button></div><strong className="whitespace-nowrap">{money(Math.round(q*(p.price_cents||0)))}</strong></li>)}</ul>}
       <div className={styles.total+' flex justify-between gap-2 text-lg font-black'}><span>Total (IGIC incl.)</span><span className="text-primary-700 whitespace-nowrap">{money(total)}</span></div>
       {selected.length>0&&<div className={styles.estimate+' mt-3 rounded-2xl p-3.5 space-y-3'}>
-       <div><p className="text-xs uppercase tracking-wide text-primary-700 font-bold">Comensales recomendados</p>
+       <div><p className="text-xs uppercase tracking-wide text-primary-700 font-bold">Comensales orientativos</p>
         <p className="text-2xl font-black text-primary-800 mt-1">{estimate.base.max>0?rangeText(estimate.base)+' '+(estimate.base.max===1?'persona':'personas'):'Sin estimación'}</p>
-        <p className="text-xs text-slate-600">{estimate.base.max>0?'Según los platos principales y asados. '+estimate.note:'Añade un principal o un asado para estimar las raciones.'} Los entrantes, patés, ensaladas, guarniciones y salsas no suman comensales.</p>
+        <p className="text-xs text-slate-600">{estimate.base.max>0?'Según los platos principales y asados. '+estimate.note:'Añade un principal o un asado para estimar las raciones.'} Los entrantes, patés, ensaladas, guarniciones, salsas y postres solo suman al precio.</p>
        </div>
        {estimate.hasPata&&<p className="text-xs text-slate-500">Raciones de pata entera orientativas; confirmar rendimiento real con AriMar.</p>}
        <label className="block text-sm font-bold text-primary-800">¿Cuántas personas sois? <span className="font-normal">(opcional)</span><input type="number" min={1} max={1000} step={1} inputMode="numeric" placeholder={estimate.base.max>0?rangeText(estimate.base):'Comensales'} value={diners} onChange={e=>setDiners(e.target.value)} className="mt-1 w-full min-h-11 rounded-xl border border-primary-200 p-2.5 bg-white"/></label>

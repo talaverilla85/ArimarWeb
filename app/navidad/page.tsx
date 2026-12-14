@@ -5,7 +5,7 @@ import NavidadShop from './NavidadShop'
 
 export const dynamic='force-dynamic'
 const title='Menús de Navidad 2026 sin gluten en Gran Canaria | AriMar'
-const description='Comida de Navidad 2026 para llevar 100% sin gluten en Gran Canaria. Elige entrantes, carnes, pescados, asados y guarniciones; encarga con 7 días de antelación por WhatsApp y recoge en Playa de Arinaga.'
+const description='Comida de Navidad 2026 para llevar 100% sin gluten en Gran Canaria. Elige entrantes, carnes, pescados, asados, guarniciones y postres. Encarga con 7 días de antelación por WhatsApp y recoge en Playa de Arinaga.'
 const url='https://arimarfoodlab.es/navidad'
 const photo='/images/arimar-20261023-costillas-asadas.webp'
 type Props={searchParams:Promise<{vista?:string|string[]}>}
@@ -23,3 +23,4 @@ export default async function Page({searchParams}:Props){
  if(!preview){try{initialCatalog=await catalog()}catch{}}
  return <NavidadShop initialCatalog={initialCatalog} initialPreview={preview}/>
 }
+

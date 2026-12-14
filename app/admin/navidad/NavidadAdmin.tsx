@@ -93,9 +93,9 @@ export default function NavidadAdmin(){
   <div className="grid sm:grid-cols-2 gap-3"><Field label="Categoría"><select className={input} value={product.category} onChange={e=>setProduct({...product,category:e.target.value as Product['category']})}>{categories.map(c=><option value={c.id} key={c.id}>{c.name}</option>)}</select></Field><Field label="Precio final (€ · IGIC incl.)"><input type="number" min="0.01" step="0.01" className={input} value={product.price_cents===null?'':product.price_cents/100} onChange={e=>setProduct({...product,price_cents:e.target.value===''?null:Math.round(Number(e.target.value)*100)})}/></Field></div>
   <div className="grid sm:grid-cols-2 gap-3"><Field label="Formato / peso"><input className={input} placeholder="Ej. Envase 200 g" value={product.unit} onChange={e=>setProduct({...product,unit:e.target.value})}/></Field><Field label="Comensales orientativos"><input className={input} placeholder="Ej. 2 personas" value={product.servings} onChange={e=>setProduct({...product,servings:e.target.value})}/></Field></div>
   {(product.category==='principales'||product.category==='asados')&&<div className="grid sm:grid-cols-2 gap-3"><Field label="Raciones orientativas mínimas por formato"><input type="number" step={1} min={1} max={1000} className={input} value={product.portions_min??''} onChange={e=>setProduct({...product,portions_min:e.target.value===''?null:Number(e.target.value)})}/></Field><Field label="Raciones orientativas máximas por formato"><input type="number" step={1} min={1} max={1000} className={input} value={product.portions_max??''} onChange={e=>setProduct({...product,portions_max:e.target.value===''?null:Number(e.target.value)})}/></Field><p className="text-xs text-slate-500 sm:col-span-2">Estas raciones determinan los comensales de principales y asados.</p></div>}
-  {product.category==='entrantes'&&<p className="text-xs text-slate-500">El configurador suma 1 comensal por cada 500 g completos de entrantes. Indica el peso en la unidad (por ejemplo 250 g).</p>}{['pates','guarniciones','salsas'].includes(product.category)&&<p className="text-xs text-slate-500">Esta categoría suma al importe, pero no al número de comensales.</p>}
-  {product.category==='ensaladas'&&<p className="text-xs text-slate-500">Cada ensalada suma 1 comensal orientativo.</p>}
-  {product.category==='salsas'&&<p className="text-xs text-slate-500">Las salsas solo aportan coste, no comensales.</p>}
+  {!['principales','asados'].includes(product.category)&&<p className="text-xs text-slate-500">Esta categoría solo suma al importe del menú.</p>}
+
+
   <Field label="Descripción"><textarea rows={2} className={input} value={product.description} onChange={e=>setProduct({...product,description:e.target.value})}/></Field>
   <Field label="Alérgenos e información validada"><textarea className={input} rows={2} placeholder="Completa la información real antes de activar." value={product.allergens} onChange={e=>setProduct({...product,allergens:e.target.value})}/></Field>
   <Field label="URL de la foto (opcional)"><input className={input} placeholder="https://... o /images/..." value={product.image} onChange={e=>setProduct({...product,image:e.target.value})}/></Field>
@@ -122,3 +122,4 @@ export default function NavidadAdmin(){
  </form></Modal>}
  </div>
 }
+

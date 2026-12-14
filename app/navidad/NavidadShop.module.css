@@ -205,3 +205,6 @@
 
 .checkoutJump { justify-content: space-between; gap: 6px; }
 @container navidad-products (min-width: 550px) { .productGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.page [data-category="postres"] { --festive-deep: #693147; --festive-mid: #9c536d; --festive-pale: #fdf0f3; --festive-line: #e6bdcb; }
+
