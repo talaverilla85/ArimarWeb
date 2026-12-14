@@ -3,11 +3,14 @@ import Link from 'next/link'
 import {Suspense} from 'react'
 import {siteConfig as site,getWhatsAppUrl} from '@/lib/siteConfig'
 import GoogleReviewsSection from '@/components/GoogleReviewsSection'
+import Workshop from './Workshop'
+import EventQuote from './EventQuote'
 import Today from './Today'
 import s from './hoy.module.css'
 
-const title='Comida casera para llevar en Playa de Arinaga | AriMar'
-const description='Comer bien sin tener que cocinar. Consulta la carta de hoy y pide para recoger en Avda. Polizón, 67. Cocina 100 % sin gluten para todos.'
+export const dynamic='force-dynamic'
+const title='Comida para llevar, talleres y eventos en Playa de Arinaga | AriMar'
+const description='Comer bien sin tener que cocinar. Descubre nuestra cocina 100 % sin gluten en Playa de Arinaga. Pide para recoger, apúntate a un taller o elige un menú para tu evento.'
 const flyer='/images/flyer-arimar.webp'
 export const metadata={title,description,alternates:{canonical:'/hoy'},openGraph:{title,description,url:'https://arimarfoodlab.es/hoy',images:['https://arimarfoodlab.es'+flyer]}}
 const dishes=[
@@ -29,13 +32,16 @@ export default function HoyPage(){
    </Link>
    <div className={s.headline}>
     <h1>Comer bien sin<br/>tener que cocinar.</h1>
-    <p>Comida casera para llevar en Playa de Arinaga.</p>
+    <p>Comida para llevar, talleres de cocina y menús para tus celebraciones.</p>
    </div>
    <figure className={s.feast}>
     <Image src={flyer} width={1241} height={1749} sizes="(max-width: 760px) 100vw, 65vw" priority alt="Poke, pollo asado con papas y arroz negro de AriMar"/>
    </figure>
    <div className={s.get}>
     <Order>Ver la carta y hacer mi pedido</Order>
+    <nav className={s.shortcuts} aria-label="Más propuestas de AriMar">
+     <a href="#talleres">Ver talleres ↓</a><a href="#eventos">Organizar un evento ↓</a>
+    </nav>
     <div className={s.mark}>100 % sin gluten · Para todos</div>
     <a className={s.address} href={site.mapsUrl}>Avda. Polizón, 67 · Playa de Arinaga</a>
     <p>Todos los días de 11:30 a 16:00</p>
@@ -44,36 +50,37 @@ export default function HoyPage(){
   </header>
   <section className={s.menu}>
    <h2>¿Qué comemos <em>hoy?</em></h2>
-   <p>Estos son algunos de nuestros platos habituales. En la carta de hoy puedes comprobar los precios y qué queda para recoger.</p>
+   <p>Somos una casa de comidas y freiduría 100 % sin gluten en Playa de Arinaga. Puedes elegir en nuestra vitrina o pedir antes de venir. Estos son algunos de los platos que preparamos.</p>
    <div className={s.grid}>
     {dishes.map(([name,file,detail])=><a href={site.pickupUrl} key={file}>
      <div><Image src={'/images/'+file+'.webp'} alt={file.includes('pizarra')?'Pizarra de sabores de croquetas de AriMar':''} fill sizes="(max-width:760px) 46vw, 360px"/></div>
      <h3>{name}</h3><span>{detail}</span>
     </a>)}
    </div>
-   <Order>Descubrir toda la carta</Order>
+   <Order>Ver qué hay hoy y pedir</Order>
   </section>
-  <section className={s.plans}>
-   <h2>Mucho más que una <em>casa de comidas</em></h2>
+  <section id="talleres" className={s.plans}>
    <div className={s.duo}>
-    <div className={s.daily}>
-     <Image src="/images/arimar-20261023-vitrina-arimar.webp" alt="La vitrina de AriMar" width={1280} height={1024} sizes="(max-width:760px) 100vw, 48vw"/>
-     <h3>Comida para llevar</h3>
-     <p>Cocinamos cada día para que tú tengas más tiempo para disfrutar.</p>
-     <a href={site.pickupUrl}>Elegir mi comida →</a>
-    </div>
-    <div className={s.classes}>
-     <Image src="/images/experiencias/hero.jpg" alt="Taller de cocina en grupo" width={800} height={540} sizes="(max-width:760px) 100vw, 48vw"/>
-     <h3>Experiencias AriMar</h3>
-     <p>Talleres de cocina, experiencias gastronómicas y momentos para compartir.</p>
-     <Link href="/experiencias">Descubrir experiencias →</Link>
+    <Image src="/images/experiencias/hero.jpg" alt="Manos mezclando ingredientes en un taller de cocina" width={800} height={540} sizes="(max-width:760px) 100vw, 48vw"/>
+    <div>
+     <p className={s.label}>Experiencias AriMar</p>
+     <h2>Ven a cocinar <em>con nosotros.</em></h2>
+     <p>Ven en familia, con amigos o por tu cuenta. En nuestros talleres te pones el delantal, preparas recetas sin gluten y compartes mesa con el grupo.</p>
+     <Suspense fallback={null}><Workshop/></Suspense>
+     <Link href="/experiencias">Descubrir todos los talleres →</Link>
     </div>
    </div>
+  </section>
+  <section id="eventos" className={s.events}>
    <div className={s.party}>
     <Image src="/images/arimar-20261023-costillas-asadas.webp" alt="Bandeja de costillas asadas para compartir" width={800} height={540} sizes="(max-width:760px) 100vw, 45vw"/>
-    <div><h3>Celebraciones y encargos</h3><p>¿Tienes una reunión familiar, un cumpleaños o una celebración? Nosotros nos encargamos de la comida.</p>
-    <a href={getWhatsAppUrl('Hola, AriMar. Me gustaría pedir presupuesto para una celebración. Fecha y número de personas: ')}>Solicitar presupuesto →</a>
-    <Link href="/encargos">Ver encargos</Link></div>
+    <div>
+     <p className={s.label}>Celebraciones y encargos</p>
+     <h2>¿Qué vas a <em>celebrar?</em></h2>
+     <p>Elige la ocasión. Te proponemos un menú para tu grupo, con cantidades y precio para recoger en AriMar.</p>
+     <EventQuote/>
+     <Link href="/encargos">Ver más opciones de encargo →</Link>
+    </div>
    </div>
   </section>
   <section className={s.trust}>
@@ -90,6 +97,8 @@ export default function HoyPage(){
    <div><a href={site.mapsUrl}>Cómo llegar →</a><Order>Hacer mi pedido</Order></div>
    <p>Tú disfruta, nosotros cocinamos.</p>
   </section>
-  <div className={s.dock}><Order>Hacer mi pedido</Order></div>
+  <nav className={s.dock} aria-label="Accesos rápidos">
+   <Order>Pedir comida</Order><a href="#talleres">Talleres</a><a href="#eventos">Eventos</a>
+  </nav>
  </div>
 }
