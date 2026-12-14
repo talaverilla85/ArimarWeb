@@ -20,7 +20,7 @@ export default async function Page(){
  const items=all.filter(x=>x.phase==='upcoming')
  const archive=all.filter(x=>x.phase!=='upcoming').reverse()
  const first=items.find(item=>!item.full)??items[0]??archive[0]
- return <div className={styles.root}><div className={styles.preview}>
+ return <div className={styles.root+" costa-talleres"}><div className={styles.preview}>
   <section className={styles.hero}>
    <div className={styles.heroCopy}>
     <div className={styles.wordmark}><b>AriMar</b><span>EXPERIENCIAS</span></div>

@@ -37,8 +37,9 @@ export const siteConfig = {
   /** Place ID de Google Maps (público; obtenido del enlace de reseñas del negocio) */
   googlePlaceId: 'ChIJ94XCWqShQAwR5f4mODl4ig8',
 
-  /** Ruta interna: redirige a la tienda online (Qamarero) vía /hoy */
+  /** Página de presentación y enlace de recogida en Qamarero */
   pedirPath: '/hoy',
+  pickupUrl: 'https://r.qamarero.com/arimar?mode=PICKUP',
 
   instagramUrl: 'https://www.instagram.com/arimarfoodlab/',
   facebookUrl: 'https://www.facebook.com/AriMarFoodLab/',
@@ -53,3 +54,4 @@ export function getWhatsAppUrl(message?: string): string {
   const params = new URLSearchParams({ text })
   return `https://wa.me/${siteConfig.whatsappPhoneE164}?${params.toString()}`
 }
+

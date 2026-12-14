@@ -148,10 +148,10 @@ const pasos = [
 
 export default function PataAsadaPage() {
   return (
-    <div className="overflow-hidden bg-[#F8FAFC] text-[#1E293B] pt-20">
+    <div className="costa overflow-hidden bg-[#F8FAFC] text-[#1E293B] pt-20">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datosEstructurados).replace(/</g, '\\u003c') }} />
 
-      <section className="relative overflow-hidden bg-[#1E293B] text-white" aria-labelledby="pata-h1">
+      <section className="relative overflow-hidden bg-[#123e39] text-white" aria-labelledby="pata-h1">
         <div className="absolute -right-20 -top-44 h-96 w-96 rounded-full border-[70px] border-[#207F85]/20" aria-hidden="true" />
         <div className="relative mx-auto grid max-w-7xl lg:grid-cols-[1.08fr_0.92fr]">
           <div className="flex flex-col justify-center px-6 py-16 md:px-12 md:py-24 lg:py-28">
@@ -203,7 +203,7 @@ export default function PataAsadaPage() {
         </div>
       </div>
 
-      <section className="border-b border-[#D9E8E8] bg-[#F8FAFC] px-4 py-14 sm:px-6 md:py-20" aria-labelledby="pata-corte-video-h2">
+      <section className="border-b border-[#D9E8E8] bg-[#f2e1c4] px-4 py-14 sm:px-6 md:py-20" aria-labelledby="pata-corte-video-h2">
         <div className="mx-auto grid max-w-7xl items-center gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-12 lg:gap-20">
           <div className="order-2 md:order-1">
             <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#207F85]">Mira cómo queda al cortarla</p>
@@ -312,7 +312,7 @@ export default function PataAsadaPage() {
         </div>
       </section>
 
-      <section className="bg-[#E9F3F3] px-6 py-20 md:py-24" aria-labelledby="pasos-h2">
+      <section className="bg-[#f2e1c4] px-6 py-20 md:py-24" aria-labelledby="pasos-h2">
         <div className="mx-auto max-w-7xl">
           <div className="max-w-3xl">
             <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#207F85]">Cómo hacer tu encargo</p>
@@ -373,3 +373,4 @@ export default function PataAsadaPage() {
     </div>
   )
 }
+

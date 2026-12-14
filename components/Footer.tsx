@@ -8,13 +8,13 @@ const phoneDisplay = siteConfig.whatsappPhoneDisplay
 
 export default function Footer() {
   return (
-    <footer className="bg-slate-50 border-t border-slate-200">
+    <footer className="costa-footer">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
           <div>
             <Logo className="mb-4" />
             <p className="text-primary-500 font-semibold text-sm mb-3 italic">
-              "Tu disfruta, nosotros cocinamos."
+              Tú disfruta, nosotros cocinamos.
             </p>
             <p className="text-slate-600 text-sm leading-relaxed mb-4">
               Casa de comidas y freiduría en Playa de Arinaga, Gran Canaria. Comida casera para llevar,
@@ -37,6 +37,12 @@ export default function Footer() {
               Información
             </p>
             <ul className="space-y-2">
+              <li><Link href="/hoy">Comida para recoger</Link></li>
+              <li><Link href="/encargos">Encargos y celebraciones</Link></li>
+              <li><Link href="/experiencias">Talleres de cocina</Link></li>
+              <li><Link href="/sin-gluten-gran-canaria">100 % sin gluten</Link></li>
+              <li><Link href="/en/gluten-free-gran-canaria" lang="en">Gluten-free in Gran Canaria</Link></li>
+              <li><Link href="/it/senza-glutine-gran-canaria" lang="it">Senza glutine a Gran Canaria</Link></li>
               <li>
                 <Link href="/carta" className="text-sm text-slate-600 underline underline-offset-2 hover:text-primary-500 hover:decoration-2 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:outline-none rounded transition-colors">Carta</Link>
               </li>
@@ -94,3 +100,4 @@ export default function Footer() {
     </footer>
   )
 }
+

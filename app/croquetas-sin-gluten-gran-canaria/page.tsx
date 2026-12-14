@@ -54,7 +54,7 @@ const sabores = [
 
 export default function CroquetasSinGlutenGranCanariaPage() {
   return (
-    <div className="overflow-hidden bg-white pb-20">
+    <div className="costa overflow-hidden bg-white pb-20">
       <header className="bg-gradient-to-br from-amber-50 via-white to-primary-50 pt-28 pb-16 md:pt-32 md:pb-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav aria-label="Ruta de navegación" className="mb-12 text-sm text-slate-600">
@@ -282,3 +282,4 @@ export default function CroquetasSinGlutenGranCanariaPage() {
     </div>
   )
 }
+

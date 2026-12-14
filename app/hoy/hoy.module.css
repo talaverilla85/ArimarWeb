@@ -1,0 +1,53 @@
+.page {--ink:#123f3b;--green:#116866;--serif:Georgia,'Times New Roman',serif;color:var(--ink);background:#faf3e4;padding-top:5rem}
+.page img {object-fit:cover}
+.page :is(h1,h2) {font:normal clamp(2.4rem,4vw,4.4rem)/1.02 var(--serif);letter-spacing:-.043em;text-wrap:balance}
+.page em {color:var(--green)}
+.page p {max-width:54ch;font-size:1.08rem;line-height:1.55}
+.page .eyebrow {font:bold .75rem/1.5 system-ui;letter-spacing:.13em;text-transform:uppercase;color:var(--green);margin-bottom:1.1rem}
+.hero {display:grid;grid-template-columns:48% 52%;max-width:1600px;margin:auto}
+.hero figure {position:relative;grid-area:1/2;border-bottom-left-radius:45% 28%;overflow:hidden}
+.hero figcaption {position:absolute;bottom:0;right:0;width:100%;text-align:right;padding:4rem 6% 1.6rem;background:linear-gradient(transparent,#112b28c9);color:white;font:italic 1.3rem var(--serif)}
+.copy {padding:clamp(3rem,5vw,6rem) 8% clamp(3rem,5vw,6rem) 12%}
+.copy h1 {font-size:clamp(3.2rem,5.25vw,5.8rem);margin-bottom:1.3rem}
+.copy em {display:block}
+.page a {text-decoration:underline;text-underline-offset:4px;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+.page a:hover {text-decoration-thickness:2px}
+.page .order {display:flex;justify-content:space-between;gap:12px;width:100%;max-width:25rem;background:var(--green);color:white;font-weight:700;padding:1rem 1.3rem;border-radius:.65rem;margin-top:1.5rem;text-decoration:none}
+.page .order:hover {background:var(--ink)}
+.order span {font:1.45rem/1 Georgia}
+.copy small {display:block;margin-top:.5rem;color:#475f59}
+.copy address {margin-top:1.5rem;border-top:1px solid #16423e44;font-style:normal;display:flex;flex-direction:column;align-items:flex-start}
+.menu {background:#124a46;color:#fffaec;padding:clamp(2.5rem,5vw,6rem) max(6%,calc((100vw - 1200px)/2))}
+.menu .eyebrow,.menu em {color:#ffd799}
+.menu h2,.visit h2 {margin-bottom:1rem}
+.photos {display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;margin:2rem 0 1rem}
+.photos div {position:relative;aspect-ratio:1.16;overflow:hidden;border-radius:4px}
+.photos figcaption {font:italic clamp(1.25rem,2.1vw,2rem) var(--serif);margin-top:.65rem}
+.menu .order {background:#ffdf9a;color:var(--ink);display:inline-flex;margin:1rem 2rem 1rem 0}
+.menu .order:hover {background:#fff1cf}
+.visit {max-width:1200px;padding:4rem 6%;margin:auto;display:grid;grid-template-columns:1.2fr 1fr;gap:3rem}
+.visit h2 {font-size:2.2rem}
+.visit a {display:flex;width:fit-content}
+@media(max-width:800px){
+ .hero,.visit {display:block}
+ .hero figure {height:clamp(185px,54vw,340px);border-radius:0 0 55% 0 / 0 0 12% 0}
+ .hero figcaption {font-size:1rem;padding:2rem 6% 1.1rem;text-align:left}
+ .copy {padding:1.4rem 6% 2rem}
+ .copy h1 {font-size:clamp(2.35rem,10vw,4rem);margin-bottom:.8rem}
+ .copy em {display:inline}
+ .page p {font-size:1rem}
+ .page .eyebrow {font-size:.65rem;letter-spacing:.1em;margin-bottom:.65rem}
+ .page .order {margin:1rem 0 0;max-width:none;padding:.95rem 1rem}
+ .copy address {margin-top:1rem;font-size:.95rem}
+ .visit {padding-block:2.6rem}
+ .visit div+div {margin-top:2rem}
+ .menu .order+a {margin-top:.6rem}
+}
+@media(max-width:767px){.page{padding-top:4rem}}
+@media(max-width:600px){
+ .photos {grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+ .photos figure:first-child {grid-column:1/-1}
+ .photos figure:first-child div {aspect-ratio:1.8}
+ .photos figcaption {font-size:1.12rem}
+}
+@media(max-width:360px){.page .order{font-size:.9rem}}

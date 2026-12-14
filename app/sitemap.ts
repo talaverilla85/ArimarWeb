@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/`, changeFrequency: 'daily', priority: 1 },
     { url: `${baseUrl}/encargos`, changeFrequency: 'weekly', priority: 0.85 },
     { url: `${baseUrl}/experiencias`, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${baseUrl}/hoy`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${baseUrl}/carta`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${baseUrl}/sin-gluten-gran-canaria`, changeFrequency: 'weekly', priority: 0.95, alternates: { languages: senzaGlutineLanguages } },
     { url: `${baseUrl}/en/gluten-free-gran-canaria`, changeFrequency: 'weekly', priority: 0.9, alternates: { languages: senzaGlutineLanguages } },

@@ -80,7 +80,7 @@ export default function NavidadShop({initialCatalog=null,initialPreview=false}:{
    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_#397879,_transparent_60%)] opacity-70"/>
    <div className="relative z-10 mx-auto max-w-6xl grid md:grid-cols-[1.4fr_1fr] gap-6 items-center">
     <div className="min-w-0 text-center"><p className="text-xs sm:text-sm font-bold uppercase tracking-[.22em] text-[#edc487]">AriMar · Navidad a tu gusto</p>
-     <h1 className="mx-auto mt-3 text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.08] text-balance">Menús de Navidad 2026 <span className="text-[#f4d6a5]">sin gluten</span> <span className="block text-2xl sm:text-3xl mt-2">en Gran Canaria</span></h1>
+     <h1 className="costa-navidad mx-auto mt-3 text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.08] text-balance">Menús de Navidad 2026 <span className="text-[#f4d6a5]">sin gluten</span> <span className="block text-2xl sm:text-3xl mt-2">en Gran Canaria</span></h1>
      <p className="mx-auto mt-3 max-w-xl text-base sm:text-lg leading-relaxed text-white/90">Disfruta de nuestra comida navideña para llevar en Nochebuena, Navidad, Nochevieja, Año Nuevo y Reyes. Elige tus platos, calcula el precio y consulta disponibilidad por WhatsApp. Recogida en Playa de Arinaga.</p>
      <div className="mt-4 flex flex-wrap justify-center gap-2 text-xs sm:text-sm"><span className="rounded-full bg-white/10 border border-white/30 px-3 py-1.5">100% sin gluten</span><span className="rounded-full bg-white/10 border border-white/30 px-3 py-1.5">Playa de Arinaga</span><span className="rounded-full bg-white/10 border border-white/30 px-3 py-1.5">Sin menú obligatorio</span></div>
     </div>
@@ -140,3 +140,4 @@ export default function NavidadShop({initialCatalog=null,initialPreview=false}:{
   {seasonOpen&&catalog.enabled&&selected.length>0&&!summaryVisible&&<div className={styles.mobileBar+' fixed bottom-0 inset-x-0 z-40 backdrop-blur shadow-xl'}><div className="mx-auto max-w-lg flex items-center justify-between gap-3"><button className="text-left min-w-0 min-h-11" onClick={summary}><p className="text-xs text-slate-500">{selected.length} elaboraciones</p><strong className="text-xl whitespace-nowrap">{money(total)}</strong></button>{whatsapp?<button className="rounded-2xl bg-[#16803d] px-4 py-3.5 min-h-11 font-black text-white shrink-0" onClick={summary}>Revisar y enviar →</button>:<button className={primary+' min-h-11 shrink-0'} onClick={summary}>Ver menú →</button>}</div></div>}
  </div>
 }
+

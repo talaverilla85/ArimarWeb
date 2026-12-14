@@ -113,7 +113,7 @@ function Icon({ name }: { name: string }) {
 
 export default function ValoresPage() {
   return (
-    <div className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
+    <div className="costa pt-32 pb-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
         {/* Hero */}
         <header className="relative overflow-hidden rounded-3xl border border-primary-100 bg-gradient-to-br from-primary-50 via-white to-emerald-50 px-6 py-10 md:px-10 mb-16 text-center shadow-sm">
@@ -126,7 +126,7 @@ export default function ValoresPage() {
           <p className="text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">
             Método, cercanía, respeto por el producto y una carta 100 % sin gluten pensada para todos.
           </p>
-          <div className="relative aspect-video rounded-2xl overflow-hidden mt-10 bg-slate-100 shadow-md">
+          <div className="relative aspect-video rounded-t-[40%] overflow-hidden mt-10 bg-slate-100 shadow-md">
             <Image
               src="/images/valores-hero.webp"
               alt="Cocina y equipo de AriMar FoodLab en Playa de Arinaga"
@@ -147,7 +147,7 @@ export default function ValoresPage() {
             {valueCards.map((card) => (
               <div
                 key={card.title}
-                className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 flex flex-col hover:shadow-md transition-shadow"
+                className="border-t border-[#bb935a] py-6 flex flex-col"
               >
                 <div className="w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center mb-4">
                   <Icon name={card.icon} />
@@ -224,3 +224,4 @@ export default function ValoresPage() {
     </div>
   )
 }
+

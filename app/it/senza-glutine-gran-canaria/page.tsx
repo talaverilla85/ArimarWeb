@@ -113,7 +113,7 @@ export default function SenzaGlutineGranCanariaPage() {
   }
 
   return (
-    <div lang="it" className="overflow-hidden bg-white pb-16 text-slate-900">
+    <div lang="it" className="costa overflow-hidden bg-white pb-16 text-slate-900">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
@@ -140,7 +140,7 @@ export default function SenzaGlutineGranCanariaPage() {
               oggi, ordina online e passa a ritirare il tuo pranzo a Playa de Arinaga.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-5">
-              <Link href={siteConfig.pedirPath} className={pulsantePrincipale}>
+              <Link href={siteConfig.pickupUrl} className={pulsantePrincipale}>
                 Scopri i piatti di oggi e ordina <span aria-hidden="true">→</span>
               </Link>
               <a
@@ -162,7 +162,7 @@ export default function SenzaGlutineGranCanariaPage() {
             </div>
           </div>
           <figure className="mx-auto w-full max-w-2xl lg:max-w-none">
-            <div className="relative aspect-[3/2] overflow-hidden rounded-[1.5rem] bg-slate-100 shadow-2xl lg:aspect-[5/4]">
+            <div className="relative aspect-[3/2] overflow-hidden rounded-t-[48%] bg-[#eddec4] lg:aspect-[5/4]">
               <Image
                 src="/images/arimar-vitrina-comida-para-llevar.webp"
                 alt="Vetrina reale di AriMar con numerosi piatti pronti fatti in casa senza glutine"
@@ -214,7 +214,7 @@ export default function SenzaGlutineGranCanariaPage() {
         </div>
       </section>
 
-      <section className="bg-[#f8f4ee] py-20 md:py-24" aria-labelledby="cucina-da-asporto">
+      <section className="bg-[#f2e2c7] py-20 md:py-24" aria-labelledby="cucina-da-asporto">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8">
           <figure className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-slate-200 shadow-lg">
             <Image
@@ -341,7 +341,7 @@ export default function SenzaGlutineGranCanariaPage() {
         </div>
       </section>
 
-      <section className="bg-[#f5f9f7] py-16 md:py-20" aria-labelledby="domande-celiachia">
+      <section className="bg-[#f3e7d0] py-16 md:py-20" aria-labelledby="domande-celiachia">
         <div className="mx-auto grid max-w-6xl gap-9 px-4 sm:px-6 md:grid-cols-[0.82fr_1.18fr] md:gap-16 lg:px-8">
           <div>
             <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-primary-800">
@@ -368,7 +368,7 @@ export default function SenzaGlutineGranCanariaPage() {
             ))}
             <div className="pt-5">
               <Link
-                href={siteConfig.pedirPath}
+                href={siteConfig.pickupUrl}
                 className="inline-flex min-h-11 items-center gap-2 font-bold text-primary-800 underline decoration-primary-300 underline-offset-4 hover:text-primary-950"
               >
                 Guarda la disponibilità e ordina <span aria-hidden="true">→</span>
@@ -392,7 +392,7 @@ export default function SenzaGlutineGranCanariaPage() {
             </p>
           </div>
           <div className="flex flex-col items-start gap-2">
-            <Link href={siteConfig.pedirPath} className={pulsantePrincipale}>
+            <Link href={siteConfig.pickupUrl} className={pulsantePrincipale}>
               Scopri i piatti di oggi <span aria-hidden="true">→</span>
             </Link>
             <span className="text-xs text-slate-500">Ordini online in spagnolo</span>
@@ -412,3 +412,4 @@ export default function SenzaGlutineGranCanariaPage() {
     </div>
   )
 }
+

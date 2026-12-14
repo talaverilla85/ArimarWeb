@@ -8,7 +8,7 @@ const description='Encarga pata asada o consulta un presupuesto para una comida 
 export const metadata={title,description,alternates:{canonical:'https://arimarfoodlab.es/encargos'},openGraph:{title,description,url:'https://arimarfoodlab.es/encargos'}}
 export default function Encargos(){
  const seasonal=isNavidadCampaignOpen()&&earliestNavidadPickup()<=NAVIDAD_LAST_DAY
- return <div className="bg-[#faf7f0] px-4 pb-20 pt-28 text-[#173e39] md:pt-36">
+ return <div className="costa bg-[#faf7f0] px-4 pb-20 pt-28 text-[#173e39] md:pt-36">
   <div className="mx-auto max-w-6xl">
    <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#865e32]">Playa de Arinaga · 100 % sin gluten</p>
    <h1 className="mb-5 mt-4 font-serif text-5xl tracking-tight md:text-7xl">Encargos y celebraciones</h1>
@@ -18,7 +18,7 @@ export default function Encargos(){
     {[
      {title:'Pata asada canaria',image:'/images/arimar-20261023-pata-horno.webp',text:'¿Ya tienes fecha para la reunión? Consulta el tamaño de la pata, el precio y la disponibilidad para recogerla en AriMar.',cta:'Consultar pata asada',href:'/pata-asada-gran-canaria'},
      {title:'Comidas para grupos y catering',image:'/images/arimar-20261023-costillas-asadas.webp',text:'Desde unas bandejas de croquetas y tortilla para un cumpleaños hasta una comida de empresa. Preparamos un presupuesto según el número de personas y los platos que elijas.',cta:'Pedir presupuesto por WhatsApp',href:getWhatsAppUrl('Hola, AriMar. Me gustaría pedir presupuesto para una celebración.\nFecha y hora de recogida: \nNúmero de personas: \nPlatos que nos apetecen: ')}
-    ].map(card=><article key={card.title} className="flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm">
+    ].map(card=><article key={card.title} className="flex flex-col overflow-hidden rounded-t-[3rem] bg-[#f2e1c4]">
       <Image src={card.image} width={760} height={480} className="h-60 w-full object-cover" alt=""/>
       <div className="flex flex-1 flex-col items-start gap-4 p-6 md:p-8">
        <h2 className="font-serif text-3xl">{card.title}</h2>

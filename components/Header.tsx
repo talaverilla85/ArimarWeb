@@ -14,7 +14,7 @@ export default function Header(){
  const path=usePathname()
  const [menu,setMenu]=useState(''),[banner,setBanner]=useState<Banner|null>(null)
  const header=useRef<HTMLElement>(null),toggle=useRef<HTMLButtonElement>(null),more=useRef<HTMLButtonElement>(null)
- const publicPage=!path.startsWith('/admin')&&!path.startsWith('/mostrador')
+ const publicPage=path!==siteConfig.pedirPath&&!path.startsWith('/admin')&&!path.startsWith('/mostrador')
  useEffect(()=>{setMenu('')},[path])
  useEffect(()=>{
   if(!publicPage)return
@@ -59,7 +59,7 @@ export default function Header(){
        {item(['/contacto','Ubicación'])}
       </nav>
       <div className="flex items-center gap-1 sm:gap-4">
-       <Link href={siteConfig.pedirPath} onClick={()=>setMenu('')} className="rounded-lg bg-primary-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary-600 md:px-6 md:py-2.5">Pedir</Link>
+       <Link href={path===siteConfig.pedirPath?siteConfig.pickupUrl:siteConfig.pedirPath} onClick={()=>setMenu('')} className="rounded-lg bg-primary-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary-600 md:px-6 md:py-2.5">Pedir</Link>
        <button ref={toggle} onClick={()=>setMenu(menu==='mobile'?'':'mobile')} className="p-2 text-slate-600 lg:hidden" aria-label={menu==='mobile'?'Cerrar menú':'Abrir menú'} aria-expanded={menu==='mobile'} aria-controls="arimar-mobile">
         <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={menu==='mobile'?'M6 18L18 6M6 6l12 12':'M4 6h16M4 12h16M4 18h16'}/></svg>
        </button>

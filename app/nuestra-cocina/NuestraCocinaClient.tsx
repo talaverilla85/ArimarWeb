@@ -5,7 +5,7 @@ import { motion } from 'framer-motion'
 
 export default function NuestraCocinaClient() {
   return (
-    <div className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
+    <div className="costa pt-32 pb-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         <header className="relative overflow-hidden rounded-3xl border border-primary-100 bg-gradient-to-br from-primary-50 via-white to-slate-50 px-6 py-10 md:px-10 md:py-12 mb-16 shadow-sm">
           <div className="grid gap-8 lg:grid-cols-[1fr_420px] lg:items-center">
@@ -249,3 +249,4 @@ export default function NuestraCocinaClient() {
     </div>
   )
 }
+

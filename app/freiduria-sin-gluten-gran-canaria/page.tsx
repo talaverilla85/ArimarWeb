@@ -62,7 +62,7 @@ const primaryButton =
 
 export default function FreiduriaSinGlutenGranCanariaPage() {
   return (
-    <div className="overflow-hidden bg-white pb-20 text-slate-900">
+    <div className="costa overflow-hidden bg-white pb-20 text-slate-900">
       <header className="relative bg-gradient-to-br from-primary-50 via-white to-amber-50 pt-28 pb-16 md:pt-32 md:pb-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav aria-label="Ruta de navegación" className="mb-8 text-xs font-medium text-slate-500 md:mb-12">
@@ -263,3 +263,4 @@ export default function FreiduriaSinGlutenGranCanariaPage() {
     </div>
   )
 }
+

@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 
 export default function ContactoPage() {
   return (
-    <div className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
+    <div className="costa pt-32 pb-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
         {/* Hero */}
         <header className="relative overflow-hidden rounded-3xl border border-primary-100 bg-gradient-to-br from-primary-50 via-white to-sky-50 px-6 py-10 md:px-10 mb-14 text-center shadow-sm">
@@ -33,6 +33,7 @@ export default function ContactoPage() {
           <h1 className="text-4xl md:text-5xl font-bold text-slate-800 mb-4 tracking-tight">
             Ubicación y horario
           </h1>
+          <a href={siteConfig.mapsUrl} className="inline-flex rounded-lg bg-[#126a69] px-6 py-3 mb-4 text-white font-semibold">Cómo llegar a AriMar →</a>
           <p className="text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">
             Estamos en Playa de Arinaga, Gran Canaria. Ven a ver una vitrina de comida casera para todos,
             elaborada sin gluten desde el origen.
@@ -235,3 +236,4 @@ export default function ContactoPage() {
     </div>
   )
 }
+

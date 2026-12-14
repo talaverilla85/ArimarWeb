@@ -14,11 +14,11 @@ function DishTiles({ dishes }: { dishes: typeof featuredDishes }) {
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {dishes.map((dish) => (
-        <article key={dish.id} className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm">
+        <article key={dish.id} className="overflow-hidden border-b border-[#b99462]/50">
           <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
             <Image src={dish.image} alt={dish.alt} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover" />
           </div>
-          <div className="p-5">
+          <div className="py-5">
             <p className="mb-2 text-xs font-bold uppercase tracking-widest text-primary-700">{dish.category}</p>
             <h3 className="text-xl font-bold text-slate-900">{dish.name}</h3>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">{dish.description}</p>
@@ -32,7 +32,7 @@ function DishTiles({ dishes }: { dishes: typeof featuredDishes }) {
 export default function CartaClient() {
   return (
     <>
-      <div className="pt-28 pb-20 md:pt-32">
+      <div className="costa pt-28 pb-20 md:pt-32">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <header className="mb-14 grid items-center gap-8 overflow-hidden rounded-[2rem] bg-gradient-to-br from-primary-50 via-white to-amber-50 p-6 sm:p-10 lg:grid-cols-[1.05fr_0.95fr]">
             <div>
@@ -55,7 +55,7 @@ export default function CartaClient() {
                 </Link>
               </div>
             </div>
-            <div className="relative aspect-[5/4] overflow-hidden rounded-[1.75rem] bg-white shadow-md">
+            <div className="relative aspect-[5/4] overflow-hidden rounded-tr-[40%] rounded-bl-[40%] bg-white">
               <Image src="/images/arimar-20261023-ensalada-fresca-aguacate.webp"
                 alt="Ensalada mixta con aguacate, atun, huevo y verduras en cuenco kraft de AriMar"
                 fill priority sizes="(max-width: 1024px) 100vw, 43vw" className="object-cover" />
@@ -86,7 +86,7 @@ export default function CartaClient() {
             </div>
           </section>
 
-          <section className="mb-16 overflow-hidden rounded-[2rem] bg-amber-50 px-6 py-10 sm:px-10" aria-labelledby="freiduria-carta-title">
+          <section className="mb-16 overflow-hidden rounded-[2rem] bg-[#f3dfba] px-6 py-10 sm:px-10" aria-labelledby="freiduria-carta-title">
             <div className="grid items-start gap-10 lg:grid-cols-[1fr_1fr]">
               <div>
                 <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-primary-700">El placer de la freiduría</p>
@@ -138,7 +138,7 @@ export default function CartaClient() {
             </p>
           </section>
 
-          <section className="mb-16 grid items-center gap-8 overflow-hidden rounded-[2rem] bg-slate-900 text-white lg:grid-cols-2" aria-labelledby="asados-carta-title">
+          <section className="mb-16 grid items-center gap-8 overflow-hidden rounded-[2rem] bg-[#144b48] text-white lg:grid-cols-2" aria-labelledby="asados-carta-title">
             <div className="relative aspect-[4/3] min-h-[290px] w-full lg:aspect-auto lg:h-full">
               <Image src="/images/arimar-20261023-pata-horno.webp"
                 alt="Pata asada canaria de AriMar en el horno durante su preparacion"
@@ -192,3 +192,4 @@ export default function CartaClient() {
     </>
   )
 }
+

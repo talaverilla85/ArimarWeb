@@ -89,7 +89,7 @@ const buttonClass =
 
 export default function SinGlutenGranCanariaPage() {
   return (
-    <div className="overflow-hidden bg-white pb-16 text-slate-900">
+    <div className="costa overflow-hidden bg-white pb-16 text-slate-900">
       <section className="relative bg-gradient-to-br from-[#f2f9f7] via-white to-[#fbf7ef] pt-24 pb-20 md:pt-32 md:pb-28">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.92fr_1.08fr] lg:items-center lg:gap-16 lg:px-8">
           <div>
@@ -130,7 +130,7 @@ export default function SinGlutenGranCanariaPage() {
             </div>
           </div>
           <figure className="mx-auto w-full max-w-2xl lg:max-w-none">
-            <div className="relative aspect-[3/2] overflow-hidden rounded-[1.5rem] bg-slate-100 shadow-2xl lg:aspect-[5/4]">
+            <div className="relative aspect-[3/2] overflow-hidden rounded-t-[48%] bg-[#eddec4] lg:aspect-[5/4]">
               <Image
                 src="/images/arimar-vitrina-comida-para-llevar.webp"
                 alt="Vitrina real de AriMar llena de platos caseros preparados para llevar, con etiquetas de ingredientes"
@@ -179,7 +179,7 @@ export default function SinGlutenGranCanariaPage() {
         </div>
       </section>
 
-      <section className="bg-[#f8f4ee] py-20 md:py-24" aria-labelledby="para-toda-gran-canaria">
+      <section className="bg-[#f2e2c7] py-20 md:py-24" aria-labelledby="para-toda-gran-canaria">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8">
           <figure className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-slate-200 shadow-lg">
             <Image
@@ -302,7 +302,7 @@ export default function SinGlutenGranCanariaPage() {
         </div>
       </section>
 
-      <section className="bg-[#f5f9f7] py-16 md:py-20" aria-labelledby="dudas-celiacos">
+      <section className="bg-[#f3e7d0] py-16 md:py-20" aria-labelledby="dudas-celiacos">
         <div className="mx-auto grid max-w-6xl gap-9 px-4 sm:px-6 md:grid-cols-[0.82fr_1.18fr] md:gap-16 lg:px-8">
           <div>
             <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-primary-800">
@@ -366,3 +366,4 @@ export default function SinGlutenGranCanariaPage() {
     </div>
   )
 }
+

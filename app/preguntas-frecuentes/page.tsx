@@ -25,7 +25,7 @@ export default function PreguntasFrecuentesPage() {
   return (
     <>
       <JsonLdScript data={faqJsonLd} />
-      <div className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
+      <div className="costa pt-32 pb-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto">
           <header className="mb-12 text-center md:text-left">
             <h1 className="text-4xl md:text-5xl font-bold text-slate-800 mb-4 tracking-tight">
@@ -44,14 +44,14 @@ export default function PreguntasFrecuentesPage() {
             </p>
           </header>
 
-          <ul className="space-y-6 list-none pl-0">
+          <ul className="list-none pl-0">
             {siteFaqItems.map((item) => (
               <li
                 key={item.question}
-                className="rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm"
+                className="border-t border-[#bba886] py-5"
               >
-                <h3 className="text-base font-semibold text-slate-900 mb-2">{item.question}</h3>
-                <p className="text-slate-600 text-sm md:text-base leading-relaxed">{item.answer}</p>
+                <details><summary className="cursor-pointer font-semibold">{item.question}</summary>
+                <p className="text-slate-600 text-sm md:text-base leading-relaxed mt-3">{item.answer}</p></details>
               </li>
             ))}
           </ul>
@@ -70,3 +70,4 @@ export default function PreguntasFrecuentesPage() {
     </>
   )
 }
+
