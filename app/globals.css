@@ -91,3 +91,8 @@ body {
 .costa-footer a:hover,.costa-footer p.uppercase,.costa-footer p.italic {color:#ffdc95}
 .costa-footer .border-t {border-color:#ffffff3d}
 .costa-footer a:focus-visible {outline:2px solid #ffdc95;outline-offset:3px}
+
+@media(max-width:900px){
+ body:has(.landing-hoy) footer.costa-footer {padding-bottom:calc(65px + env(safe-area-inset-bottom))}
+ body:has(.landing-hoy) [aria-label="Preferencias de cookies"] {bottom:calc(60px + env(safe-area-inset-bottom));max-height:34dvh}
+}

@@ -115,7 +115,7 @@ export default function ComidaParaLlevarSinGlutenGranCanariaPage() {
                   La oferta cambia con la producción y algunas raciones pueden agotarse.
                 </p>
                 <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-                  <Link href={siteConfig.pedirPath} className={orderButton}>
+                  <Link href={siteConfig.pickupUrl} className={orderButton}>
                     Ver los platos de hoy y pedir <span aria-hidden="true">→</span>
                   </Link>
                   <Link
@@ -309,7 +309,7 @@ export default function ComidaParaLlevarSinGlutenGranCanariaPage() {
                 en Playa de Arinaga.
               </p>
             </div>
-            <Link href={siteConfig.pedirPath} className={orderButton}>
+            <Link href={siteConfig.pickupUrl} className={orderButton}>
               Ver disponibilidad y pedir <span aria-hidden="true">→</span>
             </Link>
           </div>

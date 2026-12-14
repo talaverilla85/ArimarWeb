@@ -14,7 +14,7 @@ export default function Header(){
  const path=usePathname()
  const [menu,setMenu]=useState(''),[banner,setBanner]=useState<Banner|null>(null)
  const header=useRef<HTMLElement>(null),toggle=useRef<HTMLButtonElement>(null),more=useRef<HTMLButtonElement>(null)
- const publicPage=path!==siteConfig.pedirPath&&!path.startsWith('/admin')&&!path.startsWith('/mostrador')
+ const publicPage=path!==siteConfig.landingPath&&!path.startsWith('/admin')&&!path.startsWith('/mostrador')
  useEffect(()=>{setMenu('')},[path])
  useEffect(()=>{
   if(!publicPage)return
@@ -39,12 +39,13 @@ export default function Header(){
   document.addEventListener('pointerdown',outside);document.addEventListener('focusin',outside);document.addEventListener('keydown',key)
   return ()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('focusin',outside);document.removeEventListener('keydown',key)}
  },[menu])
+ if(path===siteConfig.landingPath)return null
  const style='flex items-center min-h-11 font-medium text-slate-700 hover:text-primary-700 focus-visible:outline-offset-2'
  function item([href,label]:string[]){
   return <Link key={href} href={href} aria-current={path===href?'page':undefined} className={style+(path===href?' underline underline-offset-4':'')} onClick={()=>setMenu('')}>{label}</Link>
  }
  return <>
-  {publicPage&&banner&&path!==banner.href&&<Link href={banner.href} onClick={()=>setMenu('')} className="block bg-[#164c46] px-4 py-2 text-center text-sm font-semibold text-[#fff4d8] hover:bg-[#103b36] break-words">{banner.label} <span aria-hidden="true">→</span></Link>}
+  {publicPage&&banner&&path!==banner.href&&<Link href={banner.href===siteConfig.landingPath?siteConfig.pickupUrl:banner.href} onClick={()=>setMenu('')} className="block bg-[#164c46] px-4 py-2 text-center text-sm font-semibold text-[#fff4d8] hover:bg-[#103b36] break-words">{banner.label} <span aria-hidden="true">→</span></Link>}
   <div className="sticky top-0 z-50 h-0">
    <header ref={header} onClick={e=>{if((e.target as Element).closest("a"))setMenu("")}} className="border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-sm">
     <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
@@ -59,7 +60,7 @@ export default function Header(){
        {item(['/contacto','Ubicación'])}
       </nav>
       <div className="flex items-center gap-1 sm:gap-4">
-       <Link href={path===siteConfig.pedirPath?siteConfig.pickupUrl:siteConfig.pedirPath} onClick={()=>setMenu('')} className="rounded-lg bg-primary-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary-600 md:px-6 md:py-2.5">Pedir</Link>
+       <Link href={siteConfig.pickupUrl} onClick={()=>setMenu('')} className="rounded-lg bg-primary-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary-600 md:px-6 md:py-2.5">Pedir</Link>
        <button ref={toggle} onClick={()=>setMenu(menu==='mobile'?'':'mobile')} className="p-2 text-slate-600 lg:hidden" aria-label={menu==='mobile'?'Cerrar menú':'Abrir menú'} aria-expanded={menu==='mobile'} aria-controls="arimar-mobile">
         <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={menu==='mobile'?'M6 18L18 6M6 6l12 12':'M4 6h16M4 12h16M4 18h16'}/></svg>
        </button>

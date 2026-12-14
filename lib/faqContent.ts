@@ -59,7 +59,7 @@ export const siteFaqItems: FaqItem[] = [
   {
     question: '¿Puedo pedir online?',
     answer:
-      'Sí. Usa el botón Pedir de la web o entra en arimarfoodlab.es/hoy: te llevará a nuestra tienda online para elegir platos y hora de recogida en el local. Para consultas también puedes escribirnos por WhatsApp.',
+      'Sí. Usa el botón Pedir de la web o entra en arimarfoodlab.es/hoy: pulsa en la carta para elegir platos y hora de recogida en el local. Para consultas también puedes escribirnos por WhatsApp.',
   },
   {
     question: '¿Dónde comer en Playa de Arinaga si quiero comida casera para llevar?',
@@ -88,3 +88,4 @@ export function buildFaqPageJsonLd(items: readonly FaqItem[]) {
     })),
   }
 }
+

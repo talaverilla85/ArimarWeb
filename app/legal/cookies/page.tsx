@@ -14,9 +14,10 @@ export default function CookiesPage() {
         <h1 className="text-4xl md:text-5xl font-bold text-slate-800 mb-8">
           Política de Cookies
         </h1>
+        <p className="my-5 leading-relaxed">En /hoy, solo si aceptas el análisis, contamos aperturas y navegadores distintos. Guardamos en tu navegador un identificador aleatorio y su fecha (arimar_hoy y arimar_hoy_date) durante 90 días. El contador propio agrupa las visitas por día y por identificador seudonimizado. Solo se consultan los últimos 90 días y los datos anteriores se eliminan al registrar nuevas visitas. Puedes retirar el permiso en «Configurar cookies». El contador no registra pedidos ni pagos.</p>
         
         <div className="prose prose-lg max-w-none">
-          <p className="mb-6 text-sm text-slate-500">Actualizada el 22 de octubre de 2026.</p>
+          <p className="mb-6 text-sm text-slate-500">Actualizada el 14 de diciembre de 2026.</p>
           <section className="mb-8">
             <h2 className="text-2xl font-bold text-slate-800 mb-4">1. ¿Qué son las Cookies?</h2>
             <p className="text-slate-600 leading-relaxed">
@@ -124,4 +125,5 @@ export default function CookiesPage() {
     </div>
   )
 }
+
 

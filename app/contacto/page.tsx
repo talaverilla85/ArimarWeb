@@ -202,7 +202,7 @@ export default function ContactoPage() {
                 Ver carta
               </Link>
               <Link
-                href="/hoy"
+                href={siteConfig.pickupUrl}
                 className="text-primary-600 text-sm font-semibold hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 rounded"
               >
                 Pedir

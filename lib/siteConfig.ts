@@ -1,3 +1,4 @@
+const pickupUrl = 'https://r.qamarero.com/arimar?mode=PICKUP'
 /**
  * Configuración única del sitio. Usar para WhatsApp, dominio y mensajes por defecto.
  */
@@ -38,8 +39,9 @@ export const siteConfig = {
   googlePlaceId: 'ChIJ94XCWqShQAwR5f4mODl4ig8',
 
   /** Página de presentación y enlace de recogida en Qamarero */
-  pedirPath: '/hoy',
-  pickupUrl: 'https://r.qamarero.com/arimar?mode=PICKUP',
+  landingPath: '/hoy',
+  pickupUrl,
+  pedirPath: pickupUrl,
 
   instagramUrl: 'https://www.instagram.com/arimarfoodlab/',
   facebookUrl: 'https://www.facebook.com/AriMarFoodLab/',

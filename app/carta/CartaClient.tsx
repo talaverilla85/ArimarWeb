@@ -47,7 +47,7 @@ export default function CartaClient() {
                 no un listado de existencias en tiempo real.
               </p>
               <div className="flex flex-wrap gap-3">
-                <Link href={siteConfig.pedirPath} className="inline-flex rounded-xl bg-primary-500 px-7 py-3 font-bold text-white hover:bg-primary-600">
+                <Link href={siteConfig.pickupUrl} className="inline-flex rounded-xl bg-primary-500 px-7 py-3 font-bold text-white hover:bg-primary-600">
                   Ver qué hay hoy y pedir <span aria-hidden="true" className="ml-2">→</span>
                 </Link>
                 <Link href="/contacto" className="inline-flex rounded-xl border border-primary-200 bg-white px-7 py-3 font-bold text-primary-700 hover:bg-primary-50">
@@ -166,7 +166,7 @@ export default function CartaClient() {
               Nuestra vitrina cambia. Consulta qué platos y raciones puedes pedir ahora y elige tu hora de recogida.
               Si necesitas información sobre ingredientes o alérgenos de algún plato, habla con nuestro equipo antes de pedir.
             </p>
-            <Link href={siteConfig.pedirPath} className="inline-flex rounded-xl bg-primary-500 px-7 py-3 font-bold text-white hover:bg-primary-600">
+            <Link href={siteConfig.pickupUrl} className="inline-flex rounded-xl bg-primary-500 px-7 py-3 font-bold text-white hover:bg-primary-600">
               Ver disponibilidad y pedir <span aria-hidden="true" className="ml-2">→</span>
             </Link>
           </section>

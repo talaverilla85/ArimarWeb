@@ -16,6 +16,7 @@ export default function PrivacidadPage() {
         <h1 className="text-4xl md:text-5xl font-bold text-slate-800 mb-8">
           Política de Privacidad
         </h1>
+        <p className="my-5 leading-relaxed">En /hoy, solo si aceptas el análisis, contamos aperturas y navegadores distintos. Guardamos en tu navegador un identificador aleatorio y su fecha (arimar_hoy y arimar_hoy_date) durante 90 días. El contador propio agrupa las visitas por día y por identificador seudonimizado. Solo se consultan los últimos 90 días y los datos anteriores se eliminan al registrar nuevas visitas. Puedes retirar el permiso en «Configurar cookies». El contador no registra pedidos ni pagos.</p>
         
         <div className="prose prose-lg max-w-none">
           <section className="mb-8">
@@ -150,4 +151,5 @@ export default function PrivacidadPage() {
     </div>
   )
 }
+
 

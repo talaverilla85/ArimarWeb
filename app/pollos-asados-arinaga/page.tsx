@@ -94,7 +94,7 @@ export default function PollosAsadosArinagaPage() {
                 </div>
 
                 <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-                  <Link href={siteConfig.pedirPath} className={orderButton}>
+                  <Link href={siteConfig.pickupUrl} className={orderButton}>
                     Ver disponibilidad y pedir
                     <span aria-hidden="true">→</span>
                   </Link>
@@ -290,7 +290,7 @@ export default function PollosAsadosArinagaPage() {
                 Elaborado en una cocina 100 % sin gluten · Sujeto a disponibilidad diaria.
               </p>
             </div>
-            <Link href={siteConfig.pedirPath} className={orderButton}>
+            <Link href={siteConfig.pickupUrl} className={orderButton}>
               Consultar y pedir
               <span aria-hidden="true">→</span>
             </Link>

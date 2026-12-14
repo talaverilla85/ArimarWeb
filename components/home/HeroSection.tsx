@@ -23,7 +23,7 @@ export default async function HeroSection() {
           <h1 id="portada-titulo">Comida casera<br/>y freiduría<br/><em>100 % sin gluten</em><span className="sr-only"> en Arinaga</span></h1>
           <p>En AriMar, la ropa vieja, las croquetas y el pollo agridulce salen de la misma cocina. Elige lo que te apetezca y llévatelo a casa.</p>
           <div className={s.actions}>
-            <Link href={siteConfig.pedirPath} className={s.button}>Ver qué hay hoy y pedir →</Link>
+            <Link href={siteConfig.pickupUrl} className={s.button}>Ver qué hay hoy y pedir →</Link>
             <Link href="/carta" className={s.link}>Ver la carta</Link>
           </div>
         </div>

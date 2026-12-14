@@ -111,7 +111,7 @@ export default function SinGlutenGranCanariaPage() {
               puedes mirar qué tenemos hoy, hacer tu pedido y recogerlo en nuestro local.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-5">
-              <Link href={siteConfig.pedirPath} className={buttonClass}>
+              <Link href={siteConfig.pickupUrl} className={buttonClass}>
                 Ver qué hay hoy y pedir <span aria-hidden="true">→</span>
               </Link>
               <a
@@ -329,7 +329,7 @@ export default function SinGlutenGranCanariaPage() {
             ))}
             <div className="pt-5">
               <Link
-                href={siteConfig.pedirPath}
+                href={siteConfig.pickupUrl}
                 className="inline-flex min-h-11 items-center gap-2 font-bold text-primary-800 underline decoration-primary-300 underline-offset-4 hover:text-primary-950"
               >
                 Ver los platos disponibles y pedir <span aria-hidden="true">→</span>
@@ -352,7 +352,7 @@ export default function SinGlutenGranCanariaPage() {
               Comida preparada 100 % sin gluten. Pídela para recoger en Playa de Arinaga.
             </p>
           </div>
-          <Link href={siteConfig.pedirPath} className={buttonClass}>
+          <Link href={siteConfig.pickupUrl} className={buttonClass}>
             Ver disponibilidad y pedir <span aria-hidden="true">→</span>
           </Link>
         </div>

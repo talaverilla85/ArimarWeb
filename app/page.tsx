@@ -29,7 +29,7 @@ export default function Home() {
           <p>Hay días de arroz y otros de potaje. En nuestra casa de comidas en Playa de Arinaga encontrarás también pollo asado, tortillas, ensaladas y guisos que cambian según el día.</p>
           <p>Puedes elegir aquí mismo o consultar qué queda y hacer tu pedido antes de salir de casa.</p>
           <div className={s.actions}>
-            <Link className={s.button} href={siteConfig.pedirPath}>Consultar y pedir →</Link>
+            <Link className={s.button} href={siteConfig.pickupUrl}>Consultar y pedir →</Link>
             <Link className={s.link} href="/contacto">Cómo llegar</Link>
           </div>
         </div>

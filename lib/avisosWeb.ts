@@ -1,6 +1,6 @@
 export const destinations:Record<string,string>={
  '/experiencias':'AriMar Experiencias','/encargos':'Encargos','/navidad':'Carta de Navidad',
- '/pata-asada-gran-canaria':'Pata asada','/carta':'Carta','/hoy':'Pedir','/contacto':'Ubicación y contacto',
+ '/pata-asada-gran-canaria':'Pata asada','/carta':'Carta','/hoy':'Pedir en Qamarero','/contacto':'Ubicación y contacto',
  '/sin-gluten-gran-canaria':'100 % sin gluten','/nuestra-cocina':'Nuestra cocina','/valores':'Valores','/preguntas-frecuentes':'Preguntas frecuentes'
 }
 export type Notice={label:string,href:string,from:string,until:string}

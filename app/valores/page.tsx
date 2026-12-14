@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import {siteConfig} from '@/lib/siteConfig'
 import Image from 'next/image'
 import { faqCanonicalPath } from '@/lib/faqContent'
 
@@ -196,7 +197,7 @@ export default function ValoresPage() {
               Ver carta
             </Link>
             <Link
-              href="/hoy"
+              href={siteConfig.pickupUrl}
               className="w-full sm:w-auto inline-flex justify-center px-8 py-3.5 bg-primary-500 text-white font-semibold rounded-xl hover:bg-primary-600 transition-colors shadow-md"
             >
               Pedir

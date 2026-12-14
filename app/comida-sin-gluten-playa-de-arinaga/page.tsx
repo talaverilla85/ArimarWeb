@@ -94,7 +94,7 @@ export default function ComidaSinGlutenPlayaDeArinagaPage() {
                   las elaboraciones disponibles antes de acercarte.
                 </p>
                 <div className="mt-8 flex flex-wrap items-center gap-4">
-                  <Link href={siteConfig.pedirPath} className={buttonClass}>
+                  <Link href={siteConfig.pickupUrl} className={buttonClass}>
                     Ver qué hay hoy y pedir <span aria-hidden="true">→</span>
                   </Link>
                   <a href={siteConfig.mapsUrl} target="_blank" rel="noopener noreferrer"
@@ -262,7 +262,7 @@ export default function ComidaSinGlutenPlayaDeArinagaPage() {
                 en {siteConfig.address.street}.
               </p>
             </div>
-            <Link href={siteConfig.pedirPath} className={buttonClass}>
+            <Link href={siteConfig.pickupUrl} className={buttonClass}>
               Consultar disponibilidad y pedir <span aria-hidden="true">→</span>
             </Link>
           </div>

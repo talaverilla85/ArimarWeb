@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import {usePathname} from 'next/navigation'
 
 type ConsentState = 'unknown' | 'accepted' | 'rejected'
 
@@ -11,6 +12,7 @@ function installConversionTracking() {
   if ((window as any).arimarTrackingInstalled) return
 
   const handler = (event: MouseEvent) => {
+    if(location.pathname==='/hoy')return
     const target = event.target as HTMLElement | null
     const anchor = target?.closest('a') as HTMLAnchorElement | null
     if (!anchor) return
@@ -30,7 +32,6 @@ function installConversionTracking() {
     ) {
       eventName = 'click_maps'
     } else if (
-      href === '/hoy' ||
       href === '/pedir' ||
       absoluteHref.includes('r.qamarero.com/arimar')
     ) {
@@ -101,6 +102,7 @@ function clearAnalyticsCookies() {
 }
 
 export default function CookieConsent() {
+  const path=usePathname()
   const [consent, setConsent] = useState<ConsentState>('unknown')
   const [settingsOpen, setSettingsOpen] = useState(false)
 
@@ -112,7 +114,7 @@ export default function CookieConsent() {
 
       if (valid && stored === 'accepted') {
         setConsent('accepted')
-        loadGA4()
+        if(path!=='/hoy')loadGA4()
       } else if (valid && stored === 'rejected') {
         setConsent('rejected')
       }
@@ -123,7 +125,7 @@ export default function CookieConsent() {
     const openSettings = () => setSettingsOpen(true)
     window.addEventListener('arimar:open-cookie-settings', openSettings)
     return () => window.removeEventListener('arimar:open-cookie-settings', openSettings)
-  }, [])
+  }, [path])
 
   function saveChoice(value: 'accepted' | 'rejected') {
     try {
@@ -132,13 +134,17 @@ export default function CookieConsent() {
     } catch {
       // El navegador puede bloquear el almacenamiento local.
     }
+    if(value==='rejected'){
+      try{localStorage.removeItem('arimar_hoy');localStorage.removeItem('arimar_hoy_date')}catch{}
+    }
+    window.dispatchEvent(new Event('arimar:consent'))
     setConsent(value)
     setSettingsOpen(false)
   }
 
   function handleAccept() {
     saveChoice('accepted')
-    loadGA4()
+    if(path!=='/hoy')loadGA4()
   }
 
   function handleReject() {
@@ -152,23 +158,22 @@ export default function CookieConsent() {
   if (consent !== 'unknown' && !settingsOpen) return null
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 px-4 pb-4" role="region" aria-label="Preferencias de cookies">
+    <div className="fixed inset-x-0 bottom-0 z-[70] px-2 pb-2 max-h-[45dvh] overflow-auto"  role="region" aria-label="Preferencias de cookies">
       <div className="max-w-4xl mx-auto rounded-2xl bg-white/95 border border-slate-200 shadow-lg backdrop-blur-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3">
         <div className="text-sm text-slate-700">
-          <p className="font-medium text-slate-900 mb-1">¿Nos permites medir el uso de la web?</p>
+          
           <p>
-            Usamos Google Analytics 4 para conocer las visitas y mejorar AriMar. Solo se activa si aceptas.
-            Puedes rechazarlo sin afectar a tus pedidos y cambiar de opinión cuando quieras.
+            Solo con tu permiso usamos analítica propia en /hoy y Google Analytics en otras páginas. Puedes cambiarlo cuando quieras.
             {' '}<a href="/legal/cookies" className="font-semibold text-primary-700 underline underline-offset-2">Política de cookies</a>.
           </p>
         </div>
-        <div className="flex flex-shrink-0 gap-2 justify-end sm:flex-col">
+        <div className="flex flex-shrink-0 gap-2 justify-center sm:flex-col">
           <button type="button" onClick={handleReject}
-            className="min-w-28 px-4 py-2 rounded-lg border-2 border-primary-500 text-sm font-semibold text-primary-800 hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 transition-colors">
+            className="min-w-24 px-4 py-2 rounded-lg border-2 border-primary-500 text-sm font-semibold text-primary-800 hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 transition-colors">
             Rechazar
           </button>
           <button type="button" onClick={handleAccept}
-            className="min-w-28 px-4 py-2 rounded-lg border-2 border-primary-500 bg-primary-500 text-sm font-semibold text-white hover:bg-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 transition-colors">
+            className="min-w-24 px-4 py-2 rounded-lg border-2 border-primary-500 bg-primary-500 text-sm font-semibold text-white hover:bg-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 transition-colors">
             Aceptar
           </button>
         </div>
@@ -176,3 +181,4 @@ export default function CookieConsent() {
     </div>
   )
 }
+

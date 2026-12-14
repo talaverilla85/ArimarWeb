@@ -84,7 +84,7 @@ export default function CroquetasSinGlutenGranCanariaPage() {
                 qué sabores tenemos disponibles y organizar la recogida antes de venir.
               </p>
               <div className="flex flex-wrap gap-3">
-                <Link href={siteConfig.pedirPath}
+                <Link href={siteConfig.pickupUrl}
                   className="inline-flex min-h-12 items-center justify-center rounded-xl bg-primary-500 px-7 py-3 font-bold text-white transition-colors hover:bg-primary-600">
                   Ver qué hay hoy y pedir <span className="ml-2" aria-hidden="true">→</span>
                 </Link>
@@ -200,7 +200,7 @@ export default function CroquetasSinGlutenGranCanariaPage() {
               en Avenida Polizón 67, Playa de Arinaga.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Link href={siteConfig.pedirPath}
+              <Link href={siteConfig.pickupUrl}
                 className="inline-flex rounded-xl bg-primary-500 px-6 py-3 font-bold text-white hover:bg-primary-600">
                 Ver disponibilidad y pedir
               </Link>

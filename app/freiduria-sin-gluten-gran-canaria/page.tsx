@@ -89,7 +89,7 @@ export default function FreiduriaSinGlutenGranCanariaPage() {
                 y su disponibilidad depende de la producción del día.
               </p>
               <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-                <Link href={siteConfig.pedirPath} className={primaryButton}>
+                <Link href={siteConfig.pickupUrl} className={primaryButton}>
                   Ver disponibilidad y pedir <span aria-hidden="true">→</span>
                 </Link>
                 <a href="#raciones" className="inline-flex min-h-12 items-center font-semibold text-primary-700 underline decoration-primary-300 underline-offset-4 hover:text-primary-900">
@@ -208,7 +208,7 @@ export default function FreiduriaSinGlutenGranCanariaPage() {
               como leche, huevo o pescado, comprueba la información del producto antes de pedir.
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
-              <Link href={siteConfig.pedirPath} className={primaryButton}>
+              <Link href={siteConfig.pickupUrl} className={primaryButton}>
                 Ver qué hay hoy y pedir <span aria-hidden="true">→</span>
               </Link>
               <a href={siteConfig.mapsUrl} target="_blank" rel="noopener noreferrer"
