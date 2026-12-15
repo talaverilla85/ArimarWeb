@@ -248,7 +248,7 @@ export default function PataAsadaPage() {
             <p className="text-lg leading-relaxed text-slate-600">Un cumpleaños, un almuerzo con amigos, una reunión familiar o una celebración de empresa. La pata asada canaria es una de esas elaboraciones que convierten el momento de servir en parte de la fiesta.</p>
             <p className="mt-5 text-lg leading-relaxed text-slate-600">En AriMar la preparamos entera, con su piel bien dorada y controlando la cocción para cuidar el interior. Tú decides cuándo compartirla.</p>
             <p className="mt-5 text-lg leading-relaxed text-slate-600"><strong className="text-[#1E293B]">¿Buscas comprar pata asada canaria en Gran Canaria?</strong> Recibimos solicitudes desde cualquier punto de la isla, no solo de Arinaga. Elige la fecha deseada y cuántas patas enteras quieres, y te confirmaremos la disponibilidad y la hora de recogida por WhatsApp. El precio es 90 € por unidad. Una vez pagado el encargo, prepararemos las unidades acordadas para su recogida en Playa de Arinaga.</p>
-            <Link href="/contacto" className="mt-7 inline-flex font-bold text-[#207F85] underline underline-offset-4">¿Organizas algo más grande? Consúltanos opciones para eventos ↗</Link>
+            <Link href="/encargos" className="mt-7 inline-flex font-bold text-[#207F85] underline underline-offset-4">¿Organizas un cumpleaños o comunión? Ver comida para celebraciones y catering para recoger ↗</Link>
           </div>
         </div>
         <div className="mt-14 grid gap-4 md:grid-cols-3">
