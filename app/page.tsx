@@ -49,10 +49,10 @@ export default function Home() {
         <div>
           <p className={s.label}>Encargos y celebraciones</p>
           <h2 id="asados-home-heading">¿Cuántos vienen <em>a comer?</em></h2>
-          <p>Para esas comidas en las que hay que buscar más sillas, preparamos la pata asada canaria por encargo. Recógela entera en Playa de Arinaga.</p>
+          <p>Para esas comidas en las que hay que buscar más sillas, preparamos pata asada y comida por encargo para cumpleaños, comuniones y reuniones. Todo 100 % sin gluten para recoger en Playa de Arinaga.</p>
           <div className={s.actions}>
             <Link className={s.button} href="/pata-asada-gran-canaria">Ver la pata asada →</Link>
-            <Link className={s.link} href="/encargos">Otros encargos</Link>
+            <Link className={s.link} href="/encargos">Catering para llevar y encargos →</Link>
           </div>
         </div>
       </section>
