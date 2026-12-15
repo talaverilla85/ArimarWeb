@@ -1,4 +1,8 @@
 import type { Metadata } from 'next'
+import {Suspense} from 'react'
+import GoogleReviewsSection from '@/components/GoogleReviewsSection'
+import EventQuote from '../hoy/EventQuote'
+import s from './encargos.module.css'
 import Image from 'next/image'
 import Link from 'next/link'
 import { getWhatsAppUrl, siteConfig } from '@/lib/siteConfig'
@@ -13,7 +17,7 @@ export const dynamic = 'force-dynamic'
 
 const pagePath = '/encargos'
 const pageUrl = 'https://arimarfoodlab.es/encargos'
-const mainImage = '/images/arimar-vitrina-comida-para-llevar.webp'
+const mainImage = '/images/arimar-20261023-costillas-asadas.webp'
 
 export const metadata: Metadata = {
   title: 'Catering sin gluten en Gran Canaria para recoger | AriMar',
@@ -30,7 +34,7 @@ export const metadata: Metadata = {
     images: [
       {
         url: mainImage,
-        alt: 'Vitrina real de AriMar con platos caseros 100 % sin gluten para llevar',
+        alt: 'Costillas asadas de AriMar para compartir en una celebración',
       },
     ],
   },
@@ -176,12 +180,6 @@ const mensajePresupuesto = [
 
 const urlPresupuesto = getWhatsAppUrl(mensajePresupuesto)
 
-const boton =
-  'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary-500 px-7 py-3.5 text-center font-bold text-white shadow-sm transition-colors hover:bg-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2'
-
-const enlace =
-  'inline-flex min-h-11 items-center gap-2 font-bold text-primary-800 underline decoration-primary-300 underline-offset-4 hover:text-primary-950'
-
 export default function Encargos() {
   const campanaNavidad =
     isNavidadCampaignOpen() && earliestNavidadPickup() <= NAVIDAD_LAST_DAY
@@ -217,7 +215,7 @@ export default function Encargos() {
   }
 
   return (
-    <div className="overflow-hidden bg-white pb-16 text-slate-900">
+    <div className={s.page}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
@@ -227,309 +225,72 @@ export default function Encargos() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
-      <section className="relative bg-gradient-to-br from-[#f2f9f7] via-white to-[#fbf7ef] pb-20 pt-24 md:pb-28 md:pt-32">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[0.94fr_1.06fr] lg:gap-16 lg:px-8">
-          <div>
-            <p className="mb-6 text-xs font-extrabold uppercase tracking-[0.18em] text-primary-800">
-              AriMar · Playa de Arinaga · 100 % sin gluten
-            </p>
-            <h1 className="text-balance text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.7rem]">
-              Catering para llevar en Gran Canaria.
-              <span className="mt-3 block text-primary-700">
-                Nosotros cocinamos, tú celebras.
-              </span>
-            </h1>
-            <p className="mt-7 max-w-xl text-lg leading-relaxed text-slate-700 md:text-xl">
-              Cumpleaños, comuniones, bautizos, comidas familiares y reuniones de empresa.
-              Preparamos comida casera por encargo, en nuestra cocina 100 % sin gluten,
-              para que puedas compartirla con quien tú quieras.
-            </p>
-            <p className="mt-4 max-w-xl leading-relaxed text-slate-600">
-              Tú eliges la celebración. Nosotros te ayudamos con los platos y las
-              cantidades. <strong>Recoges tu pedido en AriMar, Playa de Arinaga.</strong>
-            </p>
-            <div className="mt-9 flex flex-wrap items-center gap-5">
-              <a
-                href={urlPresupuesto}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={boton}
-              >
-                Pedir presupuesto por WhatsApp <span aria-hidden="true">→</span>
-              </a>
-              <a
-                href="#que-preparamos"
-                className={enlace}
-              >
-                Ver ideas para tu celebración <span aria-hidden="true">↓</span>
-              </a>
-            </div>
-            <div className="mt-9 flex flex-wrap gap-x-6 gap-y-2 border-t border-primary-200 pt-6 text-sm font-semibold text-slate-600">
-              <span>100 % sin gluten</span>
-              <span>Presupuesto personalizado</span>
-              <span>Recogida en local</span>
-            </div>
+      <section className={s.hero}>
+        <div className={s.copy}>
+          <p className={s.label}>Encargos · Playa de Arinaga</p>
+          <h1>Nosotros cocinamos,<br/><em>tú celebras.</em></h1>
+          <p><strong>Catering para llevar en Gran Canaria.</strong> Preparamos comida casera 100 % sin gluten para cumpleaños, comuniones y reuniones. Tú la recoges en AriMar y disfrutas de tu gente.</p>
+          <div className={s.actions}>
+            <a className={s.button} href="#presupuesto">Pedir presupuesto →</a>
+            <a href="#que-preparamos">Ver platos ↓</a>
           </div>
-          <figure className="mx-auto w-full max-w-2xl lg:max-w-none">
-            <div className="relative aspect-[3/2] overflow-hidden rounded-[1.5rem] bg-slate-100 shadow-2xl lg:aspect-[5/4]">
-              <Image
-                src={mainImage}
-                alt="Vitrina real de AriMar con elaboraciones caseras y platos sin gluten para llevar"
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 55vw"
-                className="object-cover"
-              />
-            </div>
-            <figcaption className="mt-3 text-sm text-slate-500">
-              Comida real de nuestra cocina. El menú para eventos se acuerda según disponibilidad.
-            </figcaption>
-          </figure>
+          {campanaNavidad && <Link className={s.season} href="/navidad">¿Celebras la Navidad? Ver la carta de fiestas →</Link>}
+        </div>
+        <figure className={s.spread}>
+          <Image fill priority sizes="(max-width: 760px) 100vw, 52vw" src={mainImage} alt="Costillas asadas de AriMar para compartir"/>
+          <div><Image fill sizes="(max-width: 760px) 34vw, 18vw" src="/images/arimar-20261023-arroz-negro.webp" alt="Arroz negro de nuestra cocina"/></div>
+        </figure>
+      </section>
+      <section className={s.food} id="que-preparamos">
+        <p className={s.label}>Ideas para tu menú</p>
+        <h2>¿Qué ponemos en la mesa?</h2>
+        <div className={s.dishes}>
+          {referencias.map(ref=><article key={ref.numero}>
+            <div className={s.photo}><Image fill sizes="(max-width:760px) 93vw, 30vw" src={ref.image} alt={ref.alt}/></div>
+            <p className={s.label}>{ref.categoria}</p>
+            <h3>{ref.nombre}</h3><p>{ref.texto}</p>
+            <Link href={ref.href}>{ref.enlace} →</Link>
+          </article>)}
         </div>
       </section>
-
-      {campanaNavidad && (
-        <aside className="border-y border-[#703d4a] bg-[#572638] px-4 py-6 text-white sm:px-6">
-          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.17em] text-[#f9e1b4]">
-                Encargos de temporada
-              </p>
-              <p className="mt-1 text-lg font-bold">
-                ¿Preparas una comida de Navidad? Tenemos una carta especial.
-              </p>
-            </div>
-            <Link href="/navidad" className="inline-flex min-h-11 items-center font-bold text-[#ffe8ae] underline underline-offset-4">
-              Ver la carta navideña <span aria-hidden="true">↗</span>
-            </Link>
-          </div>
-        </aside>
-      )}
-
-      <section className="py-20 md:py-24" aria-labelledby="que-celebras">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-8 md:grid-cols-[0.85fr_1.15fr] md:gap-14">
-            <div>
-              <p className="mb-5 text-xs font-extrabold uppercase tracking-[0.2em] text-primary-800">
-                Comida para eventos en Gran Canaria
-              </p>
-              <h2 id="que-celebras" className="text-balance text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-                Hay celebraciones que se disfrutan más
-                <span className="mt-2 block text-primary-700">sin estar en la cocina.</span>
-              </h2>
-            </div>
-            <p className="border-t-2 border-primary-500 pt-6 text-lg leading-relaxed text-slate-700">
-              Desde una comida para diez amigos hasta un encargo para un grupo grande.
-              No tenemos un menú único: estudiamos qué necesitas, qué podemos
-              elaborar y cómo organizar la recogida para que todo llegue preparado.
-            </p>
-          </div>
-          <div className="mt-12 grid border-t border-slate-200 md:grid-cols-2 md:gap-x-14">
-            {tipoEventos.map((evento) => (
-              <article key={evento.numero} className="grid grid-cols-[48px_1fr] gap-3 border-b border-slate-200 py-7">
-                <span className="pt-1 text-sm font-extrabold tracking-widest text-primary-700">
-                  {evento.numero}
-                </span>
-                <div>
-                  <h3 className="text-xl font-bold tracking-tight text-slate-900">
-                    {evento.titulo}
-                  </h3>
-                  <p className="mt-3 leading-relaxed text-slate-600">
-                    {evento.texto}
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
+      <section className={s.quote} id="presupuesto">
+        <div>
+          <p className={s.label}>Presupuesto por WhatsApp</p>
+          <h2>¿Qué celebramos?</h2>
+          <p>Cuéntanos tu idea y te ayudamos a calcular las cantidades. Antes de enviar el mensaje podrás revisarlo en WhatsApp.</p>
+          <p>Recogida en Playa de Arinaga. Confirmaremos contigo el precio y la disponibilidad.</p>
         </div>
+        <EventQuote celebrations/>
       </section>
-
-      <section id="que-preparamos" className="bg-[#f8f4ee] py-20 md:py-24" aria-labelledby="referencias-heading">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <p className="mb-5 text-xs font-extrabold uppercase tracking-[0.2em] text-primary-800">
-              Ideas de nuestra cocina
-            </p>
-            <h2 id="referencias-heading" className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
-              Picoteo, asados y comida casera
-              <span className="mt-2 block text-primary-700">para compartir de verdad.</span>
-            </h2>
-            <p className="mt-5 text-lg leading-relaxed text-slate-600">
-              Estas son algunas de las elaboraciones que hacemos en AriMar.
-              Para cada evento te confirmamos qué platos podemos preparar,
-              las cantidades y la presentación antes de cerrar el presupuesto.
-            </p>
-          </div>
-          <div className="mt-12 grid gap-8 lg:grid-cols-3">
-            {referencias.map((ref) => (
-              <article key={ref.numero} className="flex flex-col">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-[1.35rem] bg-slate-200">
-                  <Image
-                    src={ref.image}
-                    alt={ref.alt}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 33vw"
-                    className="object-cover"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col pt-6">
-                  <p className="text-xs font-extrabold uppercase tracking-[0.17em] text-primary-800">
-                    {ref.categoria}
-                  </p>
-                  <h3 className="mt-2 text-2xl font-bold leading-tight tracking-tight">
-                    {ref.nombre}
-                  </h3>
-                  <p className="mt-4 flex-1 leading-relaxed text-slate-600">
-                    {ref.texto}
-                  </p>
-                  <Link href={ref.href} className={enlace + ' mt-5'}>
-                    {ref.enlace} <span aria-hidden="true">→</span>
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
-          <p className="mt-11 border-l-[3px] border-primary-500 pl-5 text-sm leading-relaxed text-slate-600">
-            La selección de la vitrina diaria no equivale a un menú cerrado para eventos.
-            Los platos, las cantidades, los envases y la disponibilidad para el encargo
-            se acuerdan contigo antes de confirmarlo.
-          </p>
-        </div>
+      <section className={s.events}>
+        <div><p className={s.label}>Comida por encargo en Gran Canaria</p><h2>Para cada ocasión,<br/><em>su menú.</em></h2></div>
+        <div>{tipoEventos.map(e=><article key={e.numero}><h3>{e.titulo}</h3><p>{e.texto}</p></article>)}</div>
       </section>
-
-      <section className="py-20 md:py-24" aria-labelledby="como-funciona">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-14">
-            <div>
-              <p className="mb-4 text-xs font-extrabold uppercase tracking-[0.2em] text-primary-800">
-                Sencillo, de principio a fin
-              </p>
-              <h2 id="como-funciona" className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
-                Tú pones la fecha.
-                <span className="mt-2 block text-primary-700">Nosotros ponemos la comida.</span>
-              </h2>
-              <p className="mt-5 leading-relaxed text-slate-600">
-                Catering para recoger, sin contratar montaje, camareros ni mobiliario.
-                Preparamos el pedido según nuestra capacidad de producción y la fecha acordada.
-              </p>
-            </div>
-            <ol className="divide-y divide-slate-200 border-y border-slate-200">
-              {pasos.map((paso) => (
-                <li key={paso.numero} className="grid grid-cols-[58px_1fr] gap-4 py-6">
-                  <span className="text-3xl font-extrabold tracking-tight text-primary-700">
-                    {paso.numero}
-                  </span>
-                  <div>
-                    <h3 className="text-xl font-bold">{paso.titulo}</h3>
-                    <p className="mt-2 leading-relaxed text-slate-600">{paso.texto}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div className="mt-9 flex flex-wrap gap-5">
-            <a href={urlPresupuesto} target="_blank" rel="noopener noreferrer" className={boton}>
-              Cuéntanos tu evento <span aria-hidden="true">→</span>
-            </a>
-            <span className="self-center text-sm text-slate-600">
-              Presupuesto y fecha sujetos a confirmación.
-            </span>
-          </div>
-        </div>
+      <section className={s.roast}>
+        <video controls playsInline preload="none" poster="/images/pata-asada-corte-portada.webp" src="/images/pata-asada-corte-arimar.mp4" aria-label="Así cortamos la pata asada en AriMar"/>
+        <div><p className={s.label}>Del horno de AriMar</p><h2>Pata asada <em>canaria</em></h2>
+          <p>Una pata entera, unas papas y alioli. Solo falta decidir quién corta la primera loncha.</p>
+          <Link href={referencias[1].href}>Ver la pata asada y reservar →</Link></div>
       </section>
-
-      <section className="relative overflow-hidden bg-[#153d38] py-16 text-white md:py-20" aria-labelledby="sin-gluten-eventos">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 md:grid-cols-[1.05fr_0.95fr] md:gap-16 lg:px-8">
-          <div>
-            <p className="mb-5 text-xs font-extrabold uppercase tracking-[0.2em] text-[#bce6d9]">
-              Catering 100 % sin gluten
-            </p>
-            <h2 id="sin-gluten-eventos" className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
-              Una sola cocina para todos los invitados.
-            </h2>
-            <p className="mt-6 text-lg leading-relaxed text-white/85">
-              En AriMar no preparamos solo una alternativa sin gluten:
-              <strong> toda nuestra cocina es 100 % sin gluten.</strong> Es una forma
-              más sencilla de organizar una celebración en la que hay personas
-              con celiaquía o que necesitan evitar el gluten.
-            </p>
-            <p className="mt-4 leading-relaxed text-white/75">
-              Puedes consultar ingredientes y otros alérgenos antes de confirmar
-              los platos, para elegir con información clara.
-            </p>
-            <Link href="/sin-gluten-gran-canaria" className="mt-6 inline-flex min-h-11 items-center font-bold text-[#d0f0e2] underline underline-offset-4 hover:text-white">
-              Conoce nuestra cocina sin gluten <span aria-hidden="true">→</span>
-            </Link>
-          </div>
-          <figure className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-[#2b5148]">
-            <Image
-              src="/images/arimar-20261023-costillas-asadas.webp"
-              alt="Costillas asadas de AriMar, una de las elaboraciones de nuestra cocina sin gluten"
-              fill
-              sizes="(max-width: 768px) 100vw, 45vw"
-              className="object-cover"
-            />
-          </figure>
-        </div>
+      <section className={s.steps}>
+        <h2>Cómo hacer tu encargo</h2>
+        <ol>{pasos.map(p=><li key={p.numero}><em>{p.numero}</em><h3>{p.titulo}</h3><p>{p.texto}</p></li>)}</ol>
       </section>
-
-      <section className="bg-[#f5f9f7] py-16 md:py-20" aria-labelledby="preguntas-encargos">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 md:grid-cols-[0.83fr_1.17fr] md:gap-16 lg:px-8">
-          <div>
-            <p className="mb-5 text-xs font-extrabold uppercase tracking-[0.2em] text-primary-800">
-              Todo claro antes de encargar
-            </p>
-            <h2 id="preguntas-encargos" className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
-              Preguntas sobre nuestro catering para llevar
-            </h2>
-            <p className="mt-5 leading-relaxed text-slate-600">
-              Preparamos comida para eventos, pero no un servicio de catering
-              con camareros. Queremos que sepas cómo funciona antes de pedir.
-            </p>
-            <a href={siteConfig.mapsUrl} target="_blank" rel="noopener noreferrer" className={enlace + ' mt-6'}>
-              Cómo llegar a AriMar <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-          <div className="divide-y divide-slate-200 border-y border-slate-200">
-            {dudas.map(({ pregunta, respuesta }) => (
-              <details key={pregunta} className="group py-5">
-                <summary className="cursor-pointer pr-5 text-base font-bold leading-snug text-slate-900 marker:text-primary-700 hover:text-primary-800">
-                  {pregunta}
-                </summary>
-                <p className="mt-3 max-w-xl leading-relaxed text-slate-600">{respuesta}</p>
-              </details>
-            ))}
-          </div>
-        </div>
+      <section className={s.kitchen}>
+        <div className={s.photo}><Image fill sizes="(max-width:760px) 94vw, 45vw" src="/images/arimar-vitrina-comida-para-llevar.webp" alt="Vitrina de comida casera en AriMar, Playa de Arinaga"/></div>
+        <div><p className={s.label}>AriMar FoodLab</p><h2>Una mesa para todos.</h2>
+          <p>Toda nuestra cocina es 100 % sin gluten. Desde el primer picoteo hasta el postre, todos podéis compartir los mismos platos.</p>
+          <Link href="/sin-gluten-gran-canaria">Conocer nuestra cocina →</Link></div>
       </section>
-
-      <section className="mx-4 overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-primary-50 to-[#f8f4ed] px-6 py-12 sm:mx-6 sm:px-10 md:mx-8 md:py-16" aria-labelledby="presupuesto-heading">
-        <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-8 md:flex-row md:items-center">
-          <div>
-            <p className="mb-4 text-xs font-extrabold uppercase tracking-[0.2em] text-primary-800">
-              Comida por encargo en Gran Canaria
-            </p>
-            <h2 id="presupuesto-heading" className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
-              ¿Cuántos vienen a celebrar?
-            </h2>
-            <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-600">
-              Escríbenos la fecha y cuántos seréis. Te ayudamos a elegir
-              una propuesta de comida casera 100 % sin gluten.
-            </p>
-            <p className="mt-4 text-sm leading-relaxed text-slate-600">
-              Recogida en <Link href="/contacto" className="font-semibold underline underline-offset-4">Avenida Polizón 67, Playa de Arinaga</Link>,
-              Agüimes, Gran Canaria.
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-col items-start gap-3">
-            <a href={urlPresupuesto} target="_blank" rel="noopener noreferrer" className={boton}>
-              Solicitar presupuesto <span aria-hidden="true">→</span>
-            </a>
-            <p className="max-w-[260px] text-sm text-slate-500">
-              Por WhatsApp. Sin compromiso hasta que confirmemos el pedido.
-            </p>
-          </div>
-        </div>
+      <Suspense fallback={null}><GoogleReviewsSection/></Suspense>
+      <section className={s.faq}>
+        <h2>Antes de encargar</h2>
+        <div>{dudas.map(d=><details key={d.pregunta}><summary>{d.pregunta}</summary><p>{d.respuesta}</p></details>)}</div>
+      </section>
+      <section className={s.close}>
+        <h2>¿Cuántos sois?</h2>
+        <a className={s.button} href={urlPresupuesto}>Hablar con AriMar por WhatsApp →</a>
+        <p><a href={siteConfig.mapsUrl}>Avda. Polizón, 67 · Playa de Arinaga</a> · <Link href="/contacto">Contacto</Link></p>
       </section>
     </div>
   )

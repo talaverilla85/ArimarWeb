@@ -1,0 +1,67 @@
+.page {
+  --ink:#153f3c; --sea:#126a69; --paper:#fbf4e5; --line:#153f3c36;
+  --serif:Georgia,'Times New Roman',serif;
+  --edge:max(5vw, (100vw - 1160px)/2);
+  color:var(--ink); background:linear-gradient(#fbf4e5de,#fbf4e5de),url('/images/bg-textura-reciclado.webp') var(--paper);
+  overflow:clip; line-height:1.6;
+}
+.page :is(h1,h2,h3){font-family:var(--serif);font-weight:500;line-height:1.03;letter-spacing:-.04em;text-wrap:balance}
+.page h1{font-size:clamp(3.2rem,5.7vw,5.55rem);margin:1rem 0 1.65rem}
+.page h2{font-size:clamp(2.4rem,4.4vw,4.3rem);margin:.65rem 0 1.5rem}
+.page h3{font-size:clamp(1.55rem,2.1vw,2rem);margin:.6rem 0;letter-spacing:-.025em}
+.page em{color:var(--sea)}
+.label{font-size:.77rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.hero,.food,.events,.quote,.steps,.roast,.kitchen,.faq,.close{padding:clamp(3.2rem,6vw,6rem) var(--edge);scroll-margin-top:78px}
+.hero,.events,.quote,.roast,.kitchen,.faq{display:grid;grid-template-columns: minmax(0, .85fr) minmax(0,1.15fr);gap:6vw;align-items:center}
+.hero{padding-top:clamp(7.5rem,10vw,10rem);padding-bottom:3rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4vw}
+.hero h1 em{position:relative;white-space:nowrap}
+.hero h1 em:after{content:'';position:absolute;inset:auto 0 -.09em 1%;height:.18em;border-top:.055em solid #d59a50;transform:rotate(-2deg);border-radius:50%}
+.copy>p:not(.label){font-size:clamp(1rem,1.32vw,1.22rem);max-width:46ch}
+.actions{display:flex;align-items:center;gap:1.3rem;flex-wrap:wrap;margin-top:1.5rem}
+.page :is(.copy,.dishes,.roast,.kitchen,.close) a:not(.button){display:inline-block;font-weight:700;text-decoration:underline;text-underline-offset:.26em;text-decoration-thickness:1px;padding:.65rem 0}
+.page .button,.quote>div:last-child a{display:inline-flex;justify-content:center;text-align:center;align-items:center;color:white;background:var(--sea);padding:.9rem 1.3rem;border-radius:.85rem;font-weight:750;line-height:1.35;min-height:50px}
+.page .button:hover,.quote>div:last-child a:hover{background:var(--ink)}
+.season{color:#893e3b;margin-top:.7rem;font-size:.95rem}
+.spread,.photo{position:relative;aspect-ratio:1/1}
+.page :is(.spread,.photo) img{object-fit:cover}
+.spread>img{border-radius:50% 50% 8% 44%}
+.spread>div{position:absolute;width:43%;aspect-ratio:1;bottom:-3%;left:-6%;border:7px solid var(--paper);border-radius:50%;overflow:hidden;box-shadow:0 12px 26px #43260124}
+.dishes,.steps ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3vw;margin-top:2rem}
+.photo{aspect-ratio:1.35;overflow:hidden;border-radius:1.35rem}
+.dishes .label{margin-top:1.4rem;color:var(--sea)}
+.dishes a,.kitchen a,.roast a{margin-top:.7rem}
+.quote{background:#f1e4ca}
+.quote p+p{margin-top:1rem}
+.quote>div:last-child>a,.quote>div:last-child>label{margin-top:1rem}
+.quote>div:last-child>label{display:block;font-size:.87rem;font-weight:600}
+.quote textarea{display:block;width:100%;margin-top:.3rem;border:1px solid #aeb9ac;border-radius:6px;padding:.6rem;font:normal 1rem system-ui}
+.events,.faq{align-items:start}
+.events article+article,.faq details{border-top:1px solid var(--line);margin-top:1.2rem;padding-top:1rem}
+.events article:first-child h3,.faq details:first-child{margin-top:0}
+.roast,.close{background:var(--ink);color:var(--paper)}
+.roast{grid-template-columns:1.15fr 1fr}
+.roast video{width:100%;max-height:490px;border-radius:1.4rem;background:#102e2a}
+.roast em,.roast a{color:#f3ca86}
+.steps li{border-top:1px solid var(--line);padding-top:.75rem}
+.steps em{font:italic 2.2rem var(--serif)}
+.kitchen{padding-top:0;grid-template-columns:1fr 1fr}
+.kitchen .photo{border-radius:50% 50% 1rem 1rem}
+.faq summary{font-weight:700;cursor:pointer;padding-bottom:.5rem}
+.close{text-align:center;padding-bottom:7rem}
+.close .button{background:#f3ca86;color:var(--ink);margin-bottom:1rem}
+.close .button:hover{background:white}
+@media(max-width:760px){
+  .page{--edge:6vw}
+  .hero,.events,.quote,.roast,.kitchen,.faq,.dishes,.steps ol{grid-template-columns:minmax(0,1fr);gap:2rem}
+  .hero{padding-top:6rem;padding-bottom:1rem;gap:1.25rem}
+  .page h1{font-size:clamp(2.5rem,11.4vw,4.3rem);margin:.7rem 0 1.2rem}
+  .page h2{font-size:clamp(2.1rem,9vw,3rem);margin-bottom:1rem}
+  .actions{gap:.9rem;margin-top:1rem;font-size:.94rem}
+  .actions .button{padding:.8rem 1rem}
+  .season{margin-top:.25rem}
+  .spread{aspect-ratio:1.32;margin-left:4%}
+  .spread>div{border-width:5px}
+  .quote,.faq,.events{gap:1rem}
+  .quote>div:last-child a{width:100%}
+  .label{font-size:.71rem}
+}
