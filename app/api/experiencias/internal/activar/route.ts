@@ -1,8 +1,10 @@
+import {timer} from '@/lib/telegramTimer'
 import {activate} from '@/lib/telegramGestion'
 import {db} from '@/lib/navidadDb'
 export const dynamic='force-dynamic'
 // Only a pre-authorized provisioning job can run. No configuration from the request.
-export async function GET(){
+export async function POST(req:Request){
+ if(!timer(req))return new Response(null,{status:403})
  if(process.env.VERCEL_ENV!=='production')return new Response(null,{status:404})
  const sql=db()
  const [job]=await sql`UPDATE experiencias_telegram_control SET provision=false,state='starting',updated_at=now() WHERE singleton AND provision AND updated_at>now()-interval '5 minutes' RETURNING singleton`

@@ -7,10 +7,6 @@
     {
       "path": "/api/experiencias/internal/recordatorios",
       "schedule": "0 9 * * *"
-    },
-    {
-      "path": "/api/experiencias/internal/resumen",
-      "schedule": "*/10 * * * *"
     }
   ]
 }

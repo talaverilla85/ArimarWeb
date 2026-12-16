@@ -1,3 +1,4 @@
+import {reminders} from '@/lib/telegramGestion'
 import {createHash,timingSafeEqual} from 'node:crypto'
 import {db,json} from '@/lib/navidadDb'
 import {prepareReminders,type State} from '@/lib/experiencias'
@@ -9,6 +10,7 @@ export async function GET(req:Request){
  const secret=process.env.CRON_SECRET
  if(!secret||!timingSafeEqual(digest(req.headers.get('authorization')||''),digest('Bearer '+secret)))return json({error:'Acceso restringido.'},401)
  try{
+  await reminders().catch(()=>console.warn('Resumen Telegram pendiente'))
   const sql=db()
   for(let i=0;i<3;i++){
    const [row]=await sql`SELECT revision,data FROM experiencias_demo WHERE id=true`
