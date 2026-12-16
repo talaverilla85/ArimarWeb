@@ -26,9 +26,10 @@ export async function initialize(){
  singleton boolean primary key default true check(singleton), chat text not null, title text not null,
  credential text not null, last_error boolean not null default false, last_sent timestamptz)`
 }
+export class PairingError extends Error{}
 function telegram<T>(token:string,method:string,payload:object={}):Promise<T>{
  return new Promise((resolve,reject)=>{
-  const fail=()=>reject(Error('telegram'))
+  const fail=()=>reject(new PairingError('Telegram no respondió a tiempo. Pulsa de nuevo para reintentar.'))
   const req=request({hostname:'api.telegram.org',method:'POST',path:'/bot'+token+'/'+method,
    signal:AbortSignal.timeout(6000),headers:{'Content-Type':'application/json'}},res=>{
    let raw=''
@@ -36,7 +37,12 @@ function telegram<T>(token:string,method:string,payload:object={}):Promise<T>{
    res.on('error',fail)
    res.on('data',chunk=>{raw+=chunk;if(raw.length>5000000)res.destroy(Error('limit'))})
    res.on('end',()=>{
-    try{const data=JSON.parse(raw);if(data.ok)resolve(data.result);else fail()}catch{fail()}
+    try{const data=JSON.parse(raw);if(data.ok)resolve(data.result)
+    else reject(new PairingError(data.error_code===401||method==='getMe'?'Telegram no reconoce la clave. Copia el token completo de BotFather.':
+     data.error_code===409?'Otro servicio está recibiendo los mensajes del bot. Comprueba que sea el bot exclusivo de Experiencias.':
+     data.error_code===429?'Telegram pide esperar. Vuelve a probar en un minuto.':
+     method==='sendMessage'?'El bot encontró el grupo pero no pudo escribir. Revisa si puede enviar mensajes.':
+     'Telegram no permitió consultar el grupo. Comprueba que el bot siga dentro.'))}catch{fail()}
    })
   })
   req.on('error',fail)
@@ -44,15 +50,22 @@ function telegram<T>(token:string,method:string,payload:object={}):Promise<T>{
  })
 }
 type Update={message?:{text?:string,date:number,chat:{type:string,id:number,title?:string}}}
+export async function identify(token:string){
+ if(!/^\d{5,16}:[\w-]{25,100}$/.test(token))throw new PairingError('Pega solo el token completo de BotFather, incluidos los números del principio.')
+ if(token===process.env.PATA_TELEGRAM_BOT_TOKEN)throw new PairingError('Usa el bot exclusivo de Experiencias.')
+ const me=await telegram<{username:string,can_join_groups?:boolean}>(token,'getMe')
+ if(me.can_join_groups===false)throw new PairingError('Activa /setjoingroups en BotFather para este bot.')
+ return me.username
+}
 export async function connect(token:string,code:string){
- if(!/^\d{5,16}:[\w-]{25,100}$/.test(token)||!/^\/vincular_[a-f0-9]{16}$/.test(code))return 'Revisa la clave de BotFather y el código.'
- if(token===process.env.PATA_TELEGRAM_BOT_TOKEN)return 'Usa el bot exclusivo de Experiencias.'
- const me=await telegram<{username:string}>(token,'getMe')
- const updates=await telegram<Update[]>(token,'getUpdates',{timeout:0})
+ const username=await identify(token)
+ const prefix='/vincular@'+username+' '
+ if(!code.startsWith(prefix)||!/^[a-f0-9]{16}$/.test(code.slice(prefix.length)))return 'Vuelve a comprobar la clave y copia el mensaje completo.'
+ const updates=await telegram<Update[]>(token,'getUpdates',{timeout:0,limit:100})
  const found=updates.map(u=>u.message).filter(m=>m&&m.date*1000>Date.now()-900000&&
-  ['group','supergroup'].includes(m.chat.type)&&[code,code+'@'+me.username].includes(m.text?.trim()||''))
+  ['group','supergroup'].includes(m.chat.type)&&code===m.text?.trim().replace(/\s+/g,' '))
  const chat=found[0]?.chat
- if(!chat||found.some(m=>m?.chat.id!==chat.id))return 'Envía el código en el grupo privado con el bot y vuelve a pulsar Conectar.'
+ if(!chat||found.some(m=>m?.chat.id!==chat.id))return 'El bot aún no ha recibido este código. Envíalo completo en el grupo donde está @'+username+' y vuelve a pulsar Conectar. El bot responderá al pulsar el botón.'
  const id=String(chat.id)
  const count=await telegram<number>(token,'getChatMemberCount',{chat_id:id})
  const info=await telegram<{username?:string}>(token,'getChat',{chat_id:id})
