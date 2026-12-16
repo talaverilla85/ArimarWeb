@@ -5,7 +5,7 @@ export default function Telegram(){
  const [code,setCode]=useState(''),[title,setTitle]=useState(''),[busy,setBusy]=useState(false)
  const [error,setError]=useState(''),[ready,setReady]=useState(false),[copied,setCopied]=useState(false)
  const input=useRef<HTMLInputElement>(null)
- async function run(action:'identify'|'connect'|'disconnect'|'status'){
+ async function run(action:'identify'|'connect'|'disconnect'|'status'|'menu'){
   const needsToken=action==='identify'||action==='connect'
   const token=needsToken?input.current?.value.trim():undefined
   if(needsToken&&!token){setError('Pega primero la clave de BotFather.');return}
@@ -36,6 +36,7 @@ export default function Telegram(){
  return <details id="telegram" style={{padding:16,background:'#ecf6f3',color:'#134742',borderRadius:14,margin:'12px 0'}} onToggle={e=>{if(e.currentTarget.open&&!ready&&!busy)void run('status')}}>
   <summary style={{cursor:'pointer',fontWeight:800}}>Avisos por Telegram</summary>
   {ready&&(title?<><p>Grupo conectado · <strong>{title}</strong></p><p>Las nuevas solicitudes del formulario y de lista de espera llegarán al grupo.</p>
+   <button disabled={busy} onClick={()=>run('menu')}>Enviar menú al grupo</button>
    <button disabled={busy} onClick={()=>run('disconnect')}>Desconectar</button></>:<>
    <p>1. Pega la clave de BotFather aquí. No la envíes al grupo.</p>
    <label>Clave del bot<input type="password" autoComplete="off" disabled={busy} onChange={()=>{setCode('');setError('')}} ref={input} style={{display:'block',background:'white',padding:10,width:'100%',border:'1px solid #8da7a2',borderRadius:8}}/></label>

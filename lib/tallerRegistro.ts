@@ -2,7 +2,7 @@ import {after} from 'next/server'
 import {notify} from './experienciasTelegram'
 import {randomUUID,createHmac} from 'node:crypto'
 import {authenticated,validOrigin,db,json,body} from './navidadDb'
-import {totals,persons,started,phase,christmasKey,type Workshop,type Register,type Entry} from './tallerNavidad'
+import {changeEntry,totals,persons,started,phase,christmasKey,type Workshop,type Register,type Entry} from './tallerNavidad'
 type Data=Register&{workshop?:Workshop,hits:{key:string,at:number}[]}
 class Invalid extends Error{}
 const rejectInput=(message:string):never=>{throw new Invalid(message)}
@@ -22,12 +22,8 @@ function modify(s:Data,d:Record<string,unknown>,admin:boolean,now:number,key:str
  if(admin&&d.action!=='add'){
   const e=s.entries.find(x=>x.id===d.id)
   if(!e||e.status==='cancelled')return rejectInput('Inscripción no disponible.')
-  if(d.action==='cancel')e.status='cancelled'
-  else if(d.action==='confirm'&&e.status==='request'){
-   if(confirmed+persons(e)>s.capacity)return rejectInput('No hay plazas para todo el grupo.')
-   e.status='confirmed'
-  }else if(e.status==='confirmed'&&(d.action==='present'||d.action==='absent'))e.attendance=d.action
-  else return rejectInput('Revisa la operación.')
+  const invalid=changeEntry(s,e,String(d.action),d.qty,'Panel web')
+  if(invalid)return rejectInput(invalid)
   return
  }
  if(!admin){

@@ -1,4 +1,5 @@
 import 'server-only'
+import {btn,ref} from './tallerMenu'
 import {createCipheriv,createDecipheriv,createHmac,randomBytes} from 'node:crypto'
 import {request} from 'node:https'
 import {db} from './navidadDb'
@@ -15,7 +16,7 @@ function seal(token:string,chat:string){
  const data=Buffer.concat([cipher.update(token),cipher.final()])
  return Buffer.concat([iv,cipher.getAuthTag(),data]).toString('base64')
 }
-function open(value:string,chat:string){
+export function open(value:string,chat:string){
  const b=Buffer.from(value,'base64'),cipher=createDecipheriv('aes-256-gcm',key(),b.subarray(0,12))
  cipher.setAAD(Buffer.from(chat))
  cipher.setAuthTag(b.subarray(12,28))
@@ -27,7 +28,7 @@ export async function initialize(){
  credential text not null, last_error boolean not null default false, last_sent timestamptz)`
 }
 export class PairingError extends Error{}
-function telegram<T>(token:string,method:string,payload:object={}):Promise<T>{
+export function telegram<T>(token:string,method:string,payload:object={}):Promise<T>{
  return new Promise((resolve,reject)=>{
   const fail=()=>reject(new PairingError('Telegram no respondió a tiempo. Pulsa de nuevo para reintentar.'))
   const req=request({hostname:'api.telegram.org',method:'POST',path:'/bot'+token+'/'+method,
@@ -37,7 +38,7 @@ function telegram<T>(token:string,method:string,payload:object={}):Promise<T>{
    res.on('error',fail)
    res.on('data',chunk=>{raw+=chunk;if(raw.length>5000000)res.destroy(Error('limit'))})
    res.on('end',()=>{
-    try{const data=JSON.parse(raw);if(data.ok)resolve(data.result)
+    try{const data=JSON.parse(raw);if(data.ok||data.description?.includes('message is not modified'))resolve(data.result)
     else reject(new PairingError(data.error_code===401||method==='getMe'?'Telegram no reconoce la clave. Copia el token completo de BotFather.':
      data.error_code===409?'Otro servicio está recibiendo los mensajes del bot. Comprueba que sea el bot exclusivo de Experiencias.':
      data.error_code===429?'Telegram pide esperar. Vuelve a probar en un minuto.':
@@ -82,8 +83,9 @@ export function notice(event:string,s:Register&{workshop?:Workshop},e:Entry){
  w.title,workshopDate(w.date)+' · '+w.time+' h',
  e.adults+' adulto'+(e.adults===1?'':'s')+(e.kids?' · '+e.kids+' menor'+(e.kids===1?'':'es'):''),
  confirmed+' de '+s.capacity+' plazas confirmadas · '+free+' libres tras las solicitudes',
+ free<=2?(free===0?'Sin plazas libres para nuevas solicitudes':'Últimas plazas disponibles'):'',
  'Referencia '+e.id.slice(0,8)].join('\n'),
- reply_markup:{inline_keyboard:[[{text:'Gestionar inscripciones',url:'https://arimarfoodlab.es'+managementUrl(event)}]]}}
+ reply_markup:{inline_keyboard:[[btn('Ver solicitud','entry:'+ref(event)+':'+ref(e.id)),btn('Menú','home')],[{text:'Gestionar inscripciones',url:'https://arimarfoodlab.es'+managementUrl(event)}]]}}
 }
 export async function notify(event:string,s:Register&{workshop?:Workshop},entry:Entry){
  try{
@@ -93,7 +95,7 @@ export async function notify(event:string,s:Register&{workshop?:Workshop},entry:
   const [row]=await sql`SELECT chat,credential FROM experiencias_telegram WHERE singleton`
   if(!row)return
   try{
-   await telegram(open(row.credential,row.chat),'sendMessage',{chat_id:row.chat,...notice(event,s,entry)})
+   await telegram(open(row.credential,row.chat),'sendMessage',{chat_id:row.chat,protect_content:true,...notice(event,s,entry)})
   }catch{
    await sql`UPDATE experiencias_telegram SET last_error=true WHERE credential=${row.credential}`
    return

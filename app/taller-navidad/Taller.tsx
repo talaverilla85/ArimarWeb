@@ -63,6 +63,8 @@ export default function Taller({admin=false,eventId=christmasKey,info}:{admin?:b
   return <article key={e.id} className={css.card}>
    <b>{e.name} · {persons(e)} {persons(e)===1?'plaza':'plazas'}</b>
    <p>{family&&<>Adultos {e.adults} · Niños {e.kids} · </>}{e.manual?'Manual':'Web'} · {new Date(e.created).toLocaleString('es-ES',{timeZone:'Atlantic/Canary'})}</p>
+   {e.attendance==='partial'&&<p>Asistencia parcial · {e.arrived} de {persons(e)}</p>}
+   {e.operator&&<small>Último cambio · {e.operator}</small>}
    {e.phone&&<a href={'https://wa.me/'+e.phone} target="_blank" rel="noreferrer">WhatsApp +{e.phone}</a>}
    {e.email&&<p>{e.email}</p>}
    {e.status!=='cancelled'&&<div className={css.tools}>
@@ -70,6 +72,8 @@ export default function Taller({admin=false,eventId=christmasKey,info}:{admin?:b
      <button className={e.attendance==='present'?'':css.light} disabled={busy} onClick={()=>run({action:'present',id:e.id})}>{e.attendance==='present'?'✓ Asistió':'Asistió'}</button>
      <button className={e.attendance==='absent'?'':css.light} disabled={busy} onClick={()=>run({action:'absent',id:e.id})}>{e.attendance==='absent'?'✓ No asistió':'No asistió'}</button>
     </>}
+    {confirmed&&e.attendance&&<button className={css.light} disabled={busy} onClick={()=>run({action:'reset',id:e.id})}>Borrar marca de asistencia</button>}
+    {e.standby&&<button className={css.light} disabled={busy} onClick={()=>run({action:'release',id:e.id})}>Devolver a solicitudes</button>}
     <button className={css.light} disabled={busy} onClick={()=>{if(confirm('¿Cancelar la inscripción de '+e.name+'?'))void run({action:'cancel',id:e.id})}}>Cancelar</button>
    </div>}
   </article>
