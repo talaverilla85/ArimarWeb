@@ -1,3 +1,5 @@
+import {after} from 'next/server'
+import {notify} from './experienciasTelegram'
 import {randomUUID,createHmac} from 'node:crypto'
 import {authenticated,validOrigin,db,json,body} from './navidadDb'
 import {totals,persons,started,phase,christmasKey,type Workshop,type Register,type Entry} from './tallerNavidad'
@@ -69,6 +71,10 @@ export async function register(req:Request,admin:boolean,event=christmasKey){
     added=modify(s,d,admin,now,key)
     const saved=await sql`UPDATE experiencias_reales SET revision=revision+1,data=${JSON.stringify(s)}::jsonb,updated_at=now() WHERE event_key=${event} AND revision=${row.revision} RETURNING revision`
     if(!saved.length)continue
+    if(!admin&&added){
+     const entry=added
+     try{after(()=>notify(event,s,entry))}catch{console.warn('Aviso de inscripción no programado')}
+    }
    }
    if(admin)return json({workshop:s.workshop,entries:s.entries,capacity:s.capacity,paused:s.paused,revision:row.revision+(write?1:0)})
    const {free,waiting}=totals(s)

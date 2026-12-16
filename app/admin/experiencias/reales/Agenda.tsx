@@ -1,4 +1,5 @@
 'use client'
+import Telegram from './Telegram'
 import {useEffect,useState} from 'react'
 import {managementUrl,workshopDate,workshopUrl,type RealSummary} from '@/lib/tallerNavidad'
 import Taller from '../../../taller-navidad/Taller'
@@ -31,6 +32,7 @@ export default function Agenda({direct=false}:{direct?:boolean}){
   <div className={css.body}>
    <div className={css.tools}><button disabled={busy} onClick={reload}>{busy?'Cargando…':'Actualizar'}</button><a href="/admin">Administración</a></div>
    {error?<p role="alert">{error} <a href="/admin">Iniciar sesión</a></p>:<>
+    {!busy&&<Telegram/>}
     {open.map(card)}
     {!busy&&!list.some(x=>!x.closed)&&<p>No hay inscripciones abiertas.</p>}
     <details><summary>Pausados y finalizados · {list.filter(x=>x.closed).length}</summary>{list.filter(x=>x.closed).reverse().map(card)}</details>
