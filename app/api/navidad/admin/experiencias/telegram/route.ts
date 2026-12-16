@@ -6,6 +6,9 @@ export async function POST(req:Request){
  if(!validOrigin(req))return json({error:'Origen no autorizado.'},403)
  try{
   const d=await body(req)
+  if((d.action==='identify'||d.action==='connect')&&(typeof d.token!=='string'||!d.token.trim())){
+   return json({error:'La clave no llegó al servidor. Recarga Mis talleres y vuelve a pegarla.'},400)
+  }
   await initialize()
   if(d.action==='identify'&&typeof d.token==='string')return json({username:await identify(d.token.trim())})
   if(d.action==='connect'&&typeof d.token==='string'&&typeof d.code==='string'){

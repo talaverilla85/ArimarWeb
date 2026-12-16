@@ -5,12 +5,15 @@ export default function Telegram(){
  const [code,setCode]=useState(''),[title,setTitle]=useState(''),[busy,setBusy]=useState(false)
  const [error,setError]=useState(''),[ready,setReady]=useState(false),[copied,setCopied]=useState(false)
  const input=useRef<HTMLInputElement>(null)
- async function run(action:string){
+ async function run(action:'identify'|'connect'|'disconnect'|'status'){
+  const needsToken=action==='identify'||action==='connect'
+  const token=needsToken?input.current?.value.trim():undefined
+  if(needsToken&&!token){setError('Pega primero la clave de BotFather.');return}
   if(action==='disconnect'&&!window.confirm('¿Desconectar el grupo y borrar la clave guardada?'))return
   setBusy(true);setError('')
   try{
    const r=await fetch('/api/navidad/admin/experiencias/telegram',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({action,code,token:action==='connect'?input.current?.value:undefined})})
+    body:JSON.stringify({action,code,token})})
    const data=await r.json()
    if(!r.ok){setError(data.error||'Revisa la conexión.');return}
    if(action==='identify'){
