@@ -116,6 +116,20 @@ export default function PanelMostradorPata(){
   const interval=window.setInterval(()=>setReload(n=>n+1),60000)
   return ()=>window.clearInterval(interval)
  },[authenticated,refreshAll])
+ const linkedDayHandled=useRef(false)
+ useEffect(()=>{
+  if(!calendar||calendarBusy||busy||linkedDayHandled.current)return
+  linkedDayHandled.current=true
+  const day=new URLSearchParams(location.search).get('fecha')
+  if(!day)return
+  const slot=calendar.days.find(d=>d.date===day)
+  if(!slot||slot.blocked||slot.available<1||day<calendar.first){
+   setCalendarError('La fecha elegida ya no está disponible. Selecciona otra fecha.')
+   return
+  }
+  setMonth(day.slice(0,7))
+  pick(day)
+ },[calendar,calendarBusy,busy])
  useEffect(()=>{if(authenticated&&reload>0)void refreshAll()},[reload,authenticated,refreshAll])
  useEffect(()=>{
   if(!modalOpen)return

@@ -1,22 +1,22 @@
 'use client'
 import {useEffect,useState} from 'react'
-import {firstPickupDate,dateISO} from '@/lib/pataReservasDates'
+import {firstPickupDate,dateISO,operationalDay} from '@/lib/pataReservasDates'
 import {dateLabel} from '@/lib/navidadTypes'
 import {NAVIDAD_LAST_DAY} from '@/lib/navidadSeason'
 
 const calendar='/pata-asada-gran-canaria'
 const anchor='#solicitar-presupuesto'
 type Result={date:string,status:'available'|'full'|'closed'|'error',units?:number}
-export default function PataNavidad({day,change}:{day:string,change:(value:string)=>void}){
+export default function PataNavidad({day,change,area}:{day:string,change:(value:string)=>void,area?:'admin'|'mostrador'}){
  const [first,setFirst]=useState('')
  const [result,setResult]=useState<Result>()
  const [retry,setRetry]=useState(0)
  useEffect(()=>{
-  const update=()=>setFirst(firstPickupDate())
+  const update=()=>setFirst(area==='admin'?operationalDay():firstPickupDate())
   update()
   const timer=setInterval(update,30000)
   return ()=>clearInterval(timer)
- },[])
+ },[area])
  const valid=!!first&&dateISO(day)&&day>=first&&day<=NAVIDAD_LAST_DAY
  useEffect(()=>{
   setResult(undefined)
@@ -63,10 +63,10 @@ export default function PataNavidad({day,change}:{day:string,change:(value:strin
    <p role="status" aria-live="polite" className={'mt-2 font-bold '+(full?'text-red-800':available?'text-emerald-800':'text-slate-700')}>{label}</p>
    {failed&&<button type="button" className="min-h-11 font-bold underline" onClick={()=>setRetry(x=>x+1)}>Volver a consultar</button>}
    <a className={'mt-2 flex min-h-12 items-center justify-center rounded-xl px-2 py-2 text-center font-bold '+(available?'bg-primary-600 text-white':'border border-primary-700 text-primary-800 bg-white')}
-     href={calendar+(available?'?fecha='+day:'')+anchor} target="_blank" rel="noopener noreferrer">
+     href={(area?'/'+area+'/pata-asada':calendar)+(available?'?fecha='+day:'')+(area?'':anchor)} target="_blank" rel="noopener noreferrer">
     {available?'Reservar pata asada':full||state?.status==='closed'?'Ver otras fechas':'Ver calendario de pata asada'} ↗
    </a>
-   <p className="mt-2 text-xs text-slate-600">Se abre aparte para conservar tu menú. AriMar confirmará la reserva.</p>
+   <p className="mt-2 text-xs text-slate-600">{area?'Se abre en otra pestaña. La pata se registra y se cobra por separado.':'Se abre aparte para conservar tu menú. AriMar confirmará la reserva.'}</p>
   </div>
  </div>
 }

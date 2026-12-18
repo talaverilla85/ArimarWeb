@@ -1,5 +1,6 @@
 'use client'
 import {useEffect,useState,useRef,type FormEvent} from 'react'
+import PataNavidad from '@/app/navidad/PataNavidad'
 import Link from 'next/link'
 import {categories,money,dateLabel,statusLabel,type Product,type Day,type Order} from '@/lib/navidadTypes'
 import {productionRows,type ProductionLine,type ProductionOrder} from '@/lib/navidadProduction'
@@ -24,6 +25,7 @@ function exportCSV(rows:(string|number)[][],filename:string){
 }
 export default function NavidadCounterAdmin({products,days,legacy,mode}:{products:Product[];days:Day[];legacy:Order[];mode:'reservas'|'produccion'}){
  const [orders,setOrders]=useState<CounterOrder[]>([]),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('')
+ const [pataDay,setPataDay]=useState<string|null>(null)
  const [date,setDate]=useState(''),[status,setStatus]=useState('todos'),[search,setSearch]=useState(''),[view,setView]=useState<'list'|'matrix'>('list')
  const [edit,setEdit]=useState<CounterOrder|null>(null),[reason,setReason]=useState(''),[add,setAdd]=useState(''),[receipt,setReceipt]=useState<CounterOrder|null>(null)
  const [transition,setTransition]=useState<{order:CounterOrder;status:string}|null>(null),[settlementMethod,setSettlementMethod]=useState('CASH'),[settlementConfirmed,setSettlementConfirmed]=useState(false)
@@ -71,9 +73,10 @@ export default function NavidadCounterAdmin({products,days,legacy,mode}:{product
  body:has(#counter-reprint) #counter-production-print {display:none!important}
  }`}</style>
  {error&&!edit&&!transition&&<p role="alert" className="rounded-xl bg-rose-100 p-3 text-rose-900">{error}</p>}{notice&&<p role="status" className="rounded-xl bg-[#dcece0] p-3 text-[#24523a]">{notice}</p>}
- <div className={card+' flex flex-wrap items-end gap-3'}><div className="flex-1 min-w-[180px]"><label className="block text-sm font-bold">Fecha de recogida<select className={field} value={date} onChange={e=>{setDate(e.target.value);if(e.target.value)setView('list')}}><option value="">Toda la campaña</option>{allDates.map(d=><option key={d} value={d}>{dateLabel(d)}</option>)}</select></label></div>
+ <div className={card+' flex flex-wrap items-end gap-3'}><div className="flex-1 min-w-[180px]"><label className="block text-sm font-bold">Fecha de recogida<select className={field} value={date} onChange={e=>{setPataDay(null);setDate(e.target.value);if(e.target.value)setView('list')}}><option value="">Toda la campaña</option>{allDates.map(d=><option key={d} value={d}>{dateLabel(d)}</option>)}</select></label></div>
  {mode==='reservas'&&<><label className="flex-1 min-w-[140px] text-sm font-bold">Estado<select className={field} value={status} onChange={e=>setStatus(e.target.value)}><option value="todos">Todos</option>{['CONFIRMED','READY','COLLECTED','CANCELLED'].map(s=><option key={s} value={s}>{statusLabel[s]}</option>)}</select></label><label className="flex-1 min-w-[180px] text-sm font-bold">Buscar<input className={field} placeholder="Cliente, teléfono o referencia" value={search} onChange={e=>setSearch(e.target.value)}/></label></>}
  <button className={secondary} disabled={busy} onClick={load}>Actualizar</button>{mode==='reservas'&&<Link href="/mostrador/navidad" className={btn}>+ Nueva reserva</Link>}</div>
+ {mode==='reservas'&&<section className={card}><h3 className="font-bold">Pata asada · 90 €</h3><PataNavidad area="admin" day={pataDay??date} change={setPataDay}/></section>}
  {!loaded?<div className={card}>Cargando reservas…</div>:mode==='reservas'?<>
  <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[['Reservas activas / recogidas',live.length,'#f1e4d7'],['Importe total',money(live.reduce((s,o)=>s+o.total_cents,0)),'#e4e9f4'],['Anticipos recibidos',money(live.reduce((s,o)=>s+o.deposit_cents,0)),'#dcece0'],['Pendiente de cobro',money(live.filter(o=>o.status!=='COLLECTED').reduce((s,o)=>s+Math.max(0,o.balance_cents),0)),'#f6e8d0']].map(([label,value,bg])=><div key={label} className="rounded-2xl border border-black/10 p-4" style={{background:String(bg)}}><p className="text-sm font-bold">{label}</p><p className="mt-1 text-2xl font-black tabular-nums">{value}</p></div>)}</div>
  {live.some(o=>o.status!=='COLLECTED'&&o.balance_cents<0)&&<p className="rounded-xl bg-amber-100 p-3 font-bold">Hay reservas con dinero pendiente de devolver: {money(live.filter(o=>o.status!=='COLLECTED').reduce((s,o)=>s+Math.max(0,-o.balance_cents),0))}. No se ha registrado ninguna devolución automáticamente.</p>}

@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from 'react'
 import Link from 'next/link'
 import {PATA_CAPACIDAD_MAX_CONFIGURABLE} from '@/lib/pataAsadaConfig'
-import {operationalDay} from '@/lib/pataReservasDates'
+import {dateISO,operationalDay} from '@/lib/pataReservasDates'
 type Day={date:string;capacity:number;occupied:number;available:number;blocked:boolean;note:string|null}
 type ManualPaymentMethod='PENDING'|'CARD'|'CASH'|'MONEI'
 const paymentMethodLabels:Record<ManualPaymentMethod,string>={PENDING:'Pendiente',CARD:'Tarjeta',CASH:'Efectivo',MONEI:'Monei'}
@@ -94,6 +94,26 @@ export default function PanelPataAsada(){
   if(month===viewMonth){setDays(d.days);setOrders(o.orders)}
   await loadUpcoming()
  }
+ const linkedDay=useRef('')
+ useEffect(()=>{
+  const day=new URLSearchParams(location.search).get('fecha')
+  if(dateISO(day)&&day>=operationalDay()&&day<='2027-01-06'){
+   linkedDay.current=day
+   setViewMonth(day.slice(0,7))
+  }
+ },[])
+ useEffect(()=>{
+  const day=linkedDay.current
+  if(!day||loading||loadingCalendar||!days.length||viewMonth!==day.slice(0,7))return
+  linkedDay.current=''
+  const slot=days.find(d=>d.date===day)
+  if(!slot||slot.blocked||slot.available<1||day<operationalDay()){
+   setMessage('La fecha elegida ya no está disponible. Selecciona otra fecha.')
+   return
+  }
+  selectDate(day)
+  setDayAction('manual')
+ },[days,viewMonth,loading,loadingCalendar])
  useEffect(()=>{api('session').then(d=>setAuthenticated(d.authenticated)).catch(()=>setAuthenticated(false))},[])
  useEffect(()=>{
   if(!configOpen)return
