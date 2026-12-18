@@ -2,6 +2,7 @@ import {categories,dateLabel,money,statusLabel,paymentLabel,type Order} from '@/
 import {productionRows,type ProductionOrder} from '@/lib/navidadProduction'
 
 type CounterPrint=Omit<ProductionOrder,'items'> & {
+ pata_ref?:string;pata_qty?:number;pata_paid?:number;pata_status?:string;pata_date?:string;
  reference:string;slot:string;name:string;phone:string;notes:string;operator:string
  total_cents:number;deposit_cents:number;balance_cents:number;payment_method:string
  settlement_cents:number|null;settlement_method:string|null
@@ -75,9 +76,14 @@ export function printOrder(o:CounterPrint|Order){
  const info=[day(date)+' · '+o.slot+' h · '+(statusLabel[status]||status),o.name+' · '+o.phone]
  if(counter)info.push('Atendido por '+o.operator)
  if(o.notes)info.push('Observaciones — '+o.notes)
- const summary=['Total del pedido   '+money(o.total_cents)]
+ const summary=['Total del menú   '+money(o.total_cents)]
  if(counter){
   summary.push('Anticipo ('+(paymentLabel[o.payment_method]||o.payment_method)+')   '+money(o.deposit_cents))
+  if(o.pata_ref){
+   const paid=Number(o.pata_paid??0)
+   summary.push(o.pata_qty+' × Pata asada · '+o.pata_ref+' · '+(o.pata_date?day(o.pata_date):'')+(o.pata_status==='MANUAL_CONFIRMED'?' · Abonada al 100 % '+money(paid):' · Anulada'))
+   if(o.pata_status==='MANUAL_CONFIRMED'&&status!=='CANCELLED')summary.push('Total menú y pata '+money(o.total_cents+paid)+' · Cobrado al reservar '+money(o.deposit_cents+paid))
+  }
   if(status==='CANCELLED')summary.push('ANULADO · Revisar devolución del anticipo')
   else if(status==='COLLECTED'){
    const settled=o.settlement_cents??0

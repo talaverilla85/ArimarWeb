@@ -1,4 +1,7 @@
 import {createHash} from 'node:crypto'
+import {firstPickupDate,todayCanary} from '@/lib/pataReservasDates'
+import {reservationsReady} from '@/lib/pataReservasDb'
+import {notifyConfirmedPataBooking} from '@/lib/pataTelegram'
 import {staffAuthenticated} from '@/lib/pataReservasStaff'
 import {validOrigin} from '@/lib/pataReservasAdmin'
 import {body,catalog,db,fail,json,str,integer,date} from '@/lib/navidadDb'
@@ -24,10 +27,30 @@ export async function POST(req:Request){
    return {id:i.id as string,qty:i.qty as number,priceCents:integer(i.priceCents,1,1000000)}
   }).sort((a,b)=>a.id.localeCompare(b.id))
   const totalCents=integer(d.totalCents,1,100000000),depositCents=integer(d.depositCents,1,100000000)
-  if((d.pataQuantity??0)!==0||(d.pataCents??0)!==0)throw Error('NAV_PRODUCT')
+  const qty=integer(d.pataQuantity??0,0,3)
+  if((d.pataCents??0)!==qty*9000||qty&&(d.receivedCents!==depositCents+qty*9000||name.length>100))throw Error('NAV_PRICE')
+  if(qty&&(!reservationsReady()||pickup<firstPickupDate()))return json({error:'La pata no está disponible para esa fecha. Revisa el calendario.'},409)
   const payload={key,date:pickup,slot,name,phone,operator,notes,paymentMethod,paymentReceipt:'',totalCents,depositCents,pataQuantity:0,pataCents:0,items}
-  const fingerprint=createHash('sha256').update(JSON.stringify(payload)).digest('hex')
+  const fingerprint=createHash('sha256').update(JSON.stringify(qty?{...payload,pataQuantity:qty,pataCents:qty*9000}:payload)).digest('hex')
+  if(qty){
+   // La misma sentencia confirma ambas reservas o revierte las dos si falla el cupo.
+   const combined=await db()`WITH menu AS MATERIALIZED (
+    SELECT navidad_counter_reserve(${JSON.stringify(payload)}::jsonb,${fingerprint}) AS result
+   )
+   SELECT menu.result,b.order_id::text AS id,b.reservation_ref AS ref FROM menu
+   CROSS JOIN LATERAL pata_staff_booking_paid_with_review_email(
+    ${pickup}::date,${qty}::integer,${name},${phone},'Menú '||(menu.result->>'reference'),
+    ${operator},${key}::uuid,${paymentMethod},${todayCanary()}::date,'REFERENCIA FISCAL PENDIENTE',NULL::text,false
+   ) b`
+   const row=combined[0]
+   if(!row?.ref)throw Error('NAV_UNAVAILABLE')
+   await notifyConfirmedPataBooking(row.id).catch(()=>undefined)
+   return json({...row.result,pata_ref:row.ref,pata_qty:qty,pata_paid:qty*9000},201)
+  }
   const rows=await db()`SELECT navidad_counter_reserve(${JSON.stringify(payload)}::jsonb,${fingerprint}) AS result`
   return json(rows[0].result,201)
- }catch(e){return fail(e)}
+ }catch(e){
+  if(e instanceof Error&&/PATA_CAPACITY_FULL|PATA_DATE_BLOCKED/.test(e.message))return json({error:'No queda cupo suficiente de pata. No se ha guardado este pedido. Revisa la disponibilidad.'},409)
+  return fail(e)
+ }
 }
