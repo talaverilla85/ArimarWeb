@@ -1,0 +1,72 @@
+'use client'
+import {useEffect,useState} from 'react'
+import {firstPickupDate,dateISO} from '@/lib/pataReservasDates'
+import {dateLabel} from '@/lib/navidadTypes'
+import {NAVIDAD_LAST_DAY} from '@/lib/navidadSeason'
+
+const calendar='/pata-asada-gran-canaria'
+const anchor='#solicitar-presupuesto'
+type Result={date:string,status:'available'|'full'|'closed'|'error',units?:number}
+export default function PataNavidad({day,change}:{day:string,change:(value:string)=>void}){
+ const [first,setFirst]=useState('')
+ const [result,setResult]=useState<Result>()
+ const [retry,setRetry]=useState(0)
+ useEffect(()=>{
+  const update=()=>setFirst(firstPickupDate())
+  update()
+  const timer=setInterval(update,30000)
+  return ()=>clearInterval(timer)
+ },[])
+ const valid=!!first&&dateISO(day)&&day>=first&&day<=NAVIDAD_LAST_DAY
+ useEffect(()=>{
+  setResult(undefined)
+  if(!valid)return
+  let active=true
+  let controller:AbortController|undefined
+  async function check(){
+   controller?.abort()
+   const current=controller=new AbortController()
+   const timeout=setTimeout(()=>current.abort(),10000)
+   try{
+    const r=await fetch('/api/pata-asada/availability?from='+day+'&to='+day+'&detail=1',{cache:'no-store',signal:current.signal})
+    if(!r.ok)throw Error()
+    const data=await r.json()
+    if(!Array.isArray(data.days)||typeof data.soldOut!=='boolean')throw Error()
+    const units=data.days.find((item:{date:string})=>item.date===day)?.available
+    if(active&&current===controller)setResult({date:day,units,status:Number.isInteger(units)&&units>0?'available':data.soldOut?'full':'closed'})
+   }catch{
+    if(active&&current===controller)setResult({date:day,status:'error'})
+   }finally{clearTimeout(timeout)}
+  }
+  const refresh=()=>{if(!document.hidden)void check()}
+  void check()
+  const timer=setInterval(refresh,60000)
+  document.addEventListener('visibilitychange',refresh)
+  return ()=>{active=false;controller?.abort();clearInterval(timer);document.removeEventListener('visibilitychange',refresh)}
+ },[day,valid,retry])
+ const state=valid&&result?.date===day?result:undefined
+ const available=state?.status==='available'
+ const full=state?.status==='full'
+ const failed=state?.status==='error'
+ const noDates=first>NAVIDAD_LAST_DAY
+ const label=noDates?'Consulta otras fechas en el calendario de pata asada.':
+  !day?'Elige un día para consultar la disponibilidad.':!first?'Consultando…':!valid?'Fecha fuera de plazo. Elige otro día.':
+  !state?'Consultando disponibilidad…':failed?'No se pudo consultar la disponibilidad.':
+  (full?'Agotada':available?(state.units===1?'Queda 1 pata':'Quedan '+state.units+' patas'):'No disponible')+' · '+dateLabel(day)
+ return <div className="mt-auto pt-4">
+  <div className="rounded-xl border border-[#dccba9] bg-[#fbf4e6] p-3 text-sm">
+   <strong className="text-[#155d5c]">Reserva independiente del menú</strong>
+   {!noDates&&<label className="mt-2 block font-semibold">Día de recogida de la pata
+    <input type="date" min={first||undefined} max={NAVIDAD_LAST_DAY} value={day} onChange={e=>change(e.target.value)}
+     className="mt-1 block w-full min-w-0 max-w-full rounded-lg border border-[#c7bda7] bg-white px-2 py-2 text-base text-slate-900" style={{minHeight:46,appearance:'none'}}/>
+   </label>}
+   <p role="status" aria-live="polite" className={'mt-2 font-bold '+(full?'text-red-800':available?'text-emerald-800':'text-slate-700')}>{label}</p>
+   {failed&&<button type="button" className="min-h-11 font-bold underline" onClick={()=>setRetry(x=>x+1)}>Volver a consultar</button>}
+   <a className={'mt-2 flex min-h-12 items-center justify-center rounded-xl px-2 py-2 text-center font-bold '+(available?'bg-primary-600 text-white':'border border-primary-700 text-primary-800 bg-white')}
+     href={calendar+(available?'?fecha='+day:'')+anchor} target="_blank" rel="noopener noreferrer">
+    {available?'Reservar pata asada':full||state?.status==='closed'?'Ver otras fechas':'Ver calendario de pata asada'} ↗
+   </a>
+   <p className="mt-2 text-xs text-slate-600">Se abre aparte para conservar tu menú. AriMar confirmará la reserva.</p>
+  </div>
+ </div>
+}

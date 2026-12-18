@@ -61,6 +61,8 @@ export default function ReservaPataModalCliente(){
  const [availability,setAvailability]=useState<Record<string,number>>({})
  const [calendarState,setCalendarState]=useState<LoadingState>('loading')
  const [reload,setReload]=useState(0)
+ const linkedDayHandled=useRef(false)
+ const [linkedNotice,setLinkedNotice]=useState('')
  const [selected,setSelected]=useState('')
  const [modalOpen,setModalOpen]=useState(false)
  const [modalUnits,setModalUnits]=useState<number|null>(null)
@@ -137,6 +139,7 @@ export default function ReservaPataModalCliente(){
  }
  function selectDay(day:string){
   if(calendarState!=='ready'||day<startDate||day>endDate||(availability[day]??0)<1)return
+  setLinkedNotice('')
   previousFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null
   checkoutKey.current=null
   setSelected(day)
@@ -145,6 +148,14 @@ export default function ReservaPataModalCliente(){
   setModalUnits(null)
   setModalOpen(true)
  }
+ useEffect(()=>{
+  if(calendarState!=='ready'||linkedDayHandled.current)return
+  linkedDayHandled.current=true
+  const day=new URLSearchParams(location.search).get('fecha')
+  if(!day||!/^\d{4}-\d{2}-\d{2}$/.test(day))return
+  if(day>=startDate&&day<=endDate&&(availability[day]??0)>0)selectDay(day)
+  else setLinkedNotice('La fecha elegida ya no está disponible. Selecciona otro día en el calendario.')
+ },[calendarState,availability,startDate,endDate])
  function modalKeys(event:KeyboardEvent<HTMLDivElement>){
   if(event.key==='Escape'){
    event.preventDefault()
@@ -260,6 +271,7 @@ export default function ReservaPataModalCliente(){
    <div className="mt-4 sm:mt-6">
     <h3 className="text-base font-bold text-[#1E293B]">Selecciona una fecha</h3>
     <p className="mt-1 text-sm text-slate-600">Pulsa un día disponible para indicar las unidades y tus datos.</p>
+    {linkedNotice&&<p role="status" className="my-2 rounded-lg bg-amber-50 p-3 font-semibold text-amber-950">{linkedNotice}</p>}
     <CalendarioPataCliente
      from={startDate} to={endDate} quantity={1} value={selected}
      available={availability} status={calendarState}

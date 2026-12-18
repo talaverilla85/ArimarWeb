@@ -16,6 +16,7 @@ export async function GET(request:Request){
   // Respuesta estrictamente pública: sin notas internas, nombres,
   // fechas bloqueadas o completas, ni referencias de encargos.
   return NextResponse.json({
+   ...(from===to&&u.searchParams.get('detail')==='1'?{soldOut:days.some(d=>!d.blocked&&d.capacity>0&&d.available===0)}:{}),
    days:days.filter(d=>!d.blocked&&d.available>0)
     .map(d=>({date:d.date,available:d.available}))
   },{headers:noStore})

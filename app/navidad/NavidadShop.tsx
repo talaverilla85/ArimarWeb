@@ -3,6 +3,7 @@ import {useEffect,useMemo,useRef,useState} from 'react'
 import {categories,dateLabel,money,type Catalog,type Product,type AdminData} from '@/lib/navidadTypes'
 import {estimateMenu,isWeight,quantityText,rangeText} from '@/lib/navidadEstimate'
 import {getWhatsAppUrl,siteConfig} from '@/lib/siteConfig'
+import PataNavidad from './PataNavidad'
 import Link from 'next/link'
 import styles from './NavidadShop.module.css'
 import {canaryDate,earliestNavidadPickup,isNavidadCampaignOpen,isNavidadPickupAllowed,NAVIDAD_LAST_DAY} from '@/lib/navidadSeason'
@@ -16,6 +17,7 @@ const mediaAction='inline-flex min-h-11 items-center justify-center gap-2 rounde
 export default function NavidadShop({initialCatalog=null,initialPreview=false}:{initialCatalog?:Catalog|null;initialPreview?:boolean}){
  const [preview,setPreview]=useState(initialPreview),[catalog,setCatalog]=useState<Catalog>(initialCatalog??empty),[loading,setLoading]=useState(!initialCatalog),[error,setError]=useState(''),[date,setDate]=useState(''),[pickupTime,setPickupTime]=useState(''),[other,setOther]=useState(false),[category,setCategory]=useState('todos'),[cart,setCart]=useState<Record<string,number>>({}),[diners,setDiners]=useState(''),[notes,setNotes]=useState('')
  const [currentDate,setCurrentDate]=useState(canaryDate),[summaryVisible,setSummaryVisible]=useState(false)
+ const [pataDay,setPataDay]=useState<string|null>(null)
  const [photo,setPhoto]=useState<{name:string;url:string}|null>(null)
  const photoDialog=useRef<HTMLDialogElement>(null)
  const openPhoto=(p:Product)=>{setPhoto({name:p.name,url:p.image});photoDialog.current?.showModal()}
@@ -36,7 +38,7 @@ export default function NavidadShop({initialCatalog=null,initialPreview=false}:{
   }
   return()=>{alive=false}
  },[initialCatalog,initialPreview])
- const selected=useMemo(()=>categories.flatMap(c=>catalog.products.filter(p=>p.category===c.id&&cart[p.id]>0&&p.price_cents!==null).map(product=>({product,quantity:cart[product.id]}))),[catalog.products,cart])
+ const selected=useMemo(()=>categories.flatMap(c=>catalog.products.filter(p=>p.category===c.id&&p.booking_kind!=='pata'&&cart[p.id]>0&&p.price_cents!==null).map(product=>({product,quantity:cart[product.id]}))),[catalog.products,cart])
  const total=selected.reduce((sum,{product,quantity})=>sum+Math.round(quantity*(product.price_cents||0)),0)
  const estimate=useMemo(()=>estimateMenu(selected),[selected])
  const actual=Number(diners),actualCount=Number.isInteger(actual)&&actual>=1&&actual<=1000?actual:0
@@ -44,9 +46,9 @@ export default function NavidadShop({initialCatalog=null,initialPreview=false}:{
  const products=catalog.products.filter(p=>category==='todos'||p.category===category)
  const validDate=isNavidadPickupAllowed(date,currentDate)
  const ready=validDate&&pickupTimes.includes(pickupTime)&&selected.length>0
- function quantity(p:Product,delta:number){const step=isWeight(p)?0.5:1;setCart(old=>({...old,[p.id]:Math.max(0,Math.min(100,(old[p.id]||0)+delta*step))}))}
- function chooseDate(next:string){if(isNavidadPickupAllowed(next,currentDate)){setOther(false);setDate(next)}}
- function chooseOther(){if(canChooseOther){setOther(true);setDate('')}}
+ function quantity(p:Product,delta:number){if(p.booking_kind==='pata')return;const step=isWeight(p)?0.5:1;setCart(old=>({...old,[p.id]:Math.max(0,Math.min(100,(old[p.id]||0)+delta*step))}))}
+ function chooseDate(next:string){if(isNavidadPickupAllowed(next,currentDate)){setPataDay(null);setOther(false);setDate(next)}}
+ function chooseOther(){if(canChooseOther){setPataDay(null);setOther(true);setDate('')}}
  function message(forSharing=false){
   const lines=forSharing?['Nuestro menú de Navidad · AriMar FoodLab','100% sin gluten','',date?'Fecha prevista: '+fullDate(date)+(other?' (a consultar)':''):'Fecha por decidir','']:['Hola AriMar, me gustaría solicitar este menú de Navidad.', '', 'Fecha de recogida: '+fullDate(date)+(other?' (otras fechas, a consultar)':''),'']
   lines.splice(lines.length-1,0,pickupTime?'Hora de recogida solicitada: '+pickupTime+' h':'Hora por decidir')
@@ -94,7 +96,7 @@ export default function NavidadShop({initialCatalog=null,initialPreview=false}:{
      <p className="mt-2 text-sm text-slate-500">Selecciona la fecha de recogida. Te confirmaremos disponibilidad.</p>
      <div className="mt-3 rounded-xl border border-[#e1cba5] bg-[#fff3db] px-4 py-3 text-sm text-[#674423] font-bold">Encargos con al menos 7 días de antelación (una semana antes de la recogida).{!canChooseOther&&<p className="mt-1 font-normal">El plazo de encargos de esta campaña ha finalizado.</p>}</div>
      <div className={styles.dateGrid+' mt-4 grid gap-2'}>{catalog.days.map(d=><button key={d.date} type="button" onClick={()=>chooseDate(d.date)} aria-pressed={!other&&date===d.date} disabled={!isNavidadPickupAllowed(d.date,currentDate)} className={'min-h-12 rounded-xl border px-3 py-3 font-semibold capitalize text-sm sm:text-base '+(!other&&date===d.date?'border-primary-500 bg-primary-50 text-primary-700 ring-1 ring-primary-500':'border-slate-200 bg-white hover:border-primary-300')}>{dateLabel(d.date)}{!isNavidadPickupAllowed(d.date,currentDate)&&<small className="block normal-case font-normal">Plazo cerrado</small>}</button>)}<button type="button" aria-pressed={other} onClick={chooseOther} disabled={!canChooseOther} className={'min-h-12 rounded-xl border px-3 py-3 font-bold text-sm '+(other?'border-primary-500 bg-primary-50 text-primary-700 ring-1 ring-primary-500':'border-slate-200 text-primary-700 hover:border-primary-300')}>Otras fechas (consultar)</button></div>
-     {other&&<div className="mt-3 rounded-xl bg-primary-50 p-3 sm:max-w-sm"><label className="block text-sm font-bold text-primary-800" htmlFor="other-date">Selecciona otra fecha en el calendario</label><input id="other-date" type="date" min={earliestPickup} max={NAVIDAD_LAST_DAY} value={date} onChange={e=>setDate(e.target.value)} className="mt-2 w-full min-h-12 rounded-xl border border-primary-300 bg-white p-3 text-slate-900 focus:ring-2 focus:ring-primary-400"/><p className="mt-2 text-xs text-primary-800">Se enviará como fecha a consultar.</p></div>}
+     {other&&<div className="mt-3 rounded-xl bg-primary-50 p-3 sm:max-w-sm"><label className="block text-sm font-bold text-primary-800" htmlFor="other-date">Selecciona otra fecha en el calendario</label><input id="other-date" type="date" min={earliestPickup} max={NAVIDAD_LAST_DAY} value={date} onChange={e=>{setPataDay(null);setDate(e.target.value)}} className="mt-2 w-full min-h-12 rounded-xl border border-primary-300 bg-white p-3 text-slate-900 focus:ring-2 focus:ring-primary-400"/><p className="mt-2 text-xs text-primary-800">Se enviará como fecha a consultar.</p></div>}
     </section>
     <div className={styles.layout}>
      <section ref={catalogueRef} className={styles.catalogue}>
@@ -106,7 +108,7 @@ export default function NavidadShop({initialCatalog=null,initialPreview=false}:{
        <div className="p-3.5 sm:p-4 flex flex-1 flex-col"><div className="flex items-start justify-between gap-2"><h4 className="text-base sm:text-lg font-black leading-snug">{p.name}</h4><span className="text-base sm:text-lg whitespace-nowrap font-black text-primary-700">{money(p.price_cents||0)}{isWeight(p)&&<small>/kg</small>}</span></div><p className="text-sm font-semibold text-slate-600 mt-1">{p.unit}{p.servings?' · '+p.servings:''}</p>{p.description&&<p className="mt-1 text-sm text-slate-600">{p.description}</p>}{p.booking_kind==='pata'&&<p className="mt-1 text-xs text-slate-500">Peso con hueso incluido.</p>}
         {p.allergens&&<details className="mt-2 text-xs text-slate-500"><summary className="cursor-pointer">Alérgenos e información</summary><p className="mt-1">{p.allergens}</p></details>}
         {(p.image||p.video)&&<div className="mt-3 flex flex-wrap gap-2">{p.image&&<button type="button" className={mediaAction} onClick={()=>openPhoto(p)}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4 shrink-0"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Ver fotografía</button>}{p.video&&<a className={mediaAction} href={publicMediaUrl(p.video)} target="_blank" rel="noopener noreferrer" aria-label={'Cómo preparar y servir '+p.name+' (abre otra pestaña)'}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4 shrink-0"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg>Cómo preparar y servir</a>}</div>}
-        <div className="mt-auto pt-3 flex items-center justify-between gap-3"><span className="text-xs text-slate-500">{cart[p.id]>0?money(Math.round(cart[p.id]*(p.price_cents||0))):isWeight(p)?'Desde 0,5 kg':''}</span>{cart[p.id]>0?<div className="inline-flex items-center bg-primary-50 rounded-xl"><button type="button" className="w-12 h-12 text-xl font-black" aria-label={'Quitar '+p.name} onClick={()=>quantity(p,-1)}>−</button><span className="min-w-[30px] px-1 text-center font-black">{isWeight(p)?formatKg(cart[p.id]):cart[p.id]}</span><button type="button" aria-label={'Añadir '+p.name} disabled={cart[p.id]>=100} className="w-12 h-12 text-xl font-black disabled:opacity-30" onClick={()=>quantity(p,1)}>+</button></div>:<button aria-label={'Añadir '+p.name} className="rounded-xl bg-primary-600 px-4 py-2.5 min-h-11 font-bold text-white" onClick={()=>quantity(p,1)}>+ {isWeight(p)?'0,5 kg':'Añadir'}</button>}</div>
+        {p.booking_kind==='pata'?<PataNavidad day={pataDay??date} change={setPataDay}/>:<div className="mt-auto pt-3 flex items-center justify-between gap-3"><span className="text-xs text-slate-500">{cart[p.id]>0?money(Math.round(cart[p.id]*(p.price_cents||0))):isWeight(p)?'Desde 0,5 kg':''}</span>{cart[p.id]>0?<div className="inline-flex items-center bg-primary-50 rounded-xl"><button type="button" className="w-12 h-12 text-xl font-black" aria-label={'Quitar '+p.name} onClick={()=>quantity(p,-1)}>−</button><span className="min-w-[30px] px-1 text-center font-black">{isWeight(p)?formatKg(cart[p.id]):cart[p.id]}</span><button type="button" aria-label={'Añadir '+p.name} disabled={cart[p.id]>=100} className="w-12 h-12 text-xl font-black disabled:opacity-30" onClick={()=>quantity(p,1)}>+</button></div>:<button aria-label={'Añadir '+p.name} className="rounded-xl bg-primary-600 px-4 py-2.5 min-h-11 font-bold text-white" onClick={()=>quantity(p,1)}>+ {isWeight(p)?'0,5 kg':'Añadir'}</button>}</div>}
        </div>
       </article>)}</div></div>)}</div>}
       <p className="mt-6 text-sm text-slate-600">Platos envasados al vacío según el producto, con indicaciones para regenerar y servir en casa. Consulta alérgenos y condiciones de recogida con AriMar antes de confirmar.</p>
