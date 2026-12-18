@@ -2,7 +2,7 @@
 import {useEffect,useState,useRef,type FormEvent} from 'react'
 import PataNavidad from '@/app/navidad/PataNavidad'
 import {printOrder,printProduction} from './printNavidad'
-import Link from 'next/link'
+import NavidadCounter from '@/app/mostrador/navidad/NavidadCounter'
 import {categories,money,dateLabel,statusLabel,type Product,type Day,type Order} from '@/lib/navidadTypes'
 import {productionRows,type ProductionLine,type ProductionOrder} from '@/lib/navidadProduction'
 import {isWeight} from '@/lib/navidadEstimate'
@@ -27,6 +27,7 @@ function exportCSV(rows:(string|number)[][],filename:string){
 }
 export default function NavidadCounterAdmin({products,days,legacy,mode}:{products:Product[];days:Day[];legacy:Order[];mode:'reservas'|'produccion'}){
  const [orders,setOrders]=useState<CounterOrder[]>([]),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('')
+ const [draft,setDraft]=useState<{day:string;qty:number}|null>(null)
  const [pataDay,setPataDay]=useState<string|null>(null)
  const [date,setDate]=useState(''),[status,setStatus]=useState('CONFIRMED'),[search,setSearch]=useState(''),[view,setView]=useState<'list'|'matrix'>('list')
  const [edit,setEdit]=useState<CounterOrder|null>(null),[reason,setReason]=useState(''),[add,setAdd]=useState(''),[receipt,setReceipt]=useState<CounterOrder|null>(null)
@@ -58,6 +59,7 @@ export default function NavidadCounterAdmin({products,days,legacy,mode}:{product
   exportCSV([columns,...chosen.map(r=>[catName(r.category),r.name,r.unit,...(view==='matrix'?productionDates.map(d=>fmt(r.days[d]||0)):[]),fmt(r.quantity),r.quantity_kind==='KG'?'kg':'ud.',...(view==='list'?[fmt(r.ready),fmt(r.quantity-r.ready)]:[]),r.minKg===null?'':fmt(r.minKg),r.maxKg===null?'':fmt(r.maxKg)])],'AriMar-produccion-'+(view==='matrix'?'cuadrante':date||'total')+'.csv')
  }
  const modal=(title:string,content:React.ReactNode,close:()=>void)=><div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-900/60 p-3"><section role="dialog" aria-modal="true" aria-label={title} className="max-h-[94dvh] w-full max-w-3xl overflow-auto rounded-3xl bg-[#f7f2ec] p-5 shadow-xl"><div className="mb-4 flex items-center justify-between gap-2"><h2 className="text-xl font-black">{title}</h2><button className={secondary} disabled={busy} onClick={close}>Cerrar</button></div>{error&&<p role="alert" className="mb-3 rounded-xl bg-rose-100 p-3 text-rose-900">{error}</p>}{content}</section></div>
+ if(draft)return <NavidadCounter admin initialDay={draft.day} initialQty={draft.qty} onBack={()=>{setDraft(null);void load()}}/>
  return <section id="nav-counter-admin" className="space-y-4 text-slate-800">
  <style>{`@media print {
  @page {${receipt?'margin:3mm':'size:A4;margin:12mm'}}
@@ -77,8 +79,8 @@ export default function NavidadCounterAdmin({products,days,legacy,mode}:{product
  {error&&!edit&&!transition&&<p role="alert" className="rounded-xl bg-rose-100 p-3 text-rose-900">{error}</p>}{notice&&<p role="status" className="rounded-xl bg-[#dcece0] p-3 text-[#24523a]">{notice}</p>}
  <div className={card+' flex flex-wrap items-end gap-3'}><div className="flex-1 min-w-[180px]"><label className="block text-sm font-bold">Fecha de recogida<select className={field} value={date} onChange={e=>{setPataDay(null);setDate(e.target.value);if(e.target.value)setView('list')}}><option value="">Toda la campaña</option>{allDates.map(d=><option key={d} value={d}>{dateLabel(d)}</option>)}</select></label></div>
  {mode==='reservas'&&<><label className="flex-1 min-w-[140px] text-sm font-bold">Estado<select className={field} value={status} onChange={e=>setStatus(e.target.value)}><option value="todos">Todos</option>{['CONFIRMED','READY','COLLECTED','CANCELLED'].map(s=><option key={s} value={s}>{statusLabel[s]}</option>)}</select></label><label className="flex-1 min-w-[180px] text-sm font-bold">Buscar<input className={field} placeholder="Cliente, teléfono o referencia" value={search} onChange={e=>setSearch(e.target.value)}/></label></>}
- <button className={secondary} disabled={busy} onClick={load}>Actualizar</button>{mode==='reservas'&&<Link href="/mostrador/navidad" className={btn}>+ Nueva reserva</Link>}</div>
- {mode==='reservas'&&<section className={card}><h3 className="font-bold">Pata asada · 90 €</h3><PataNavidad area="admin" day={pataDay??date} change={setPataDay}/></section>}
+ <button className={secondary} disabled={busy} onClick={load}>Actualizar</button>{mode==='reservas'&&<button type="button" className={btn} onClick={()=>setDraft({day:date,qty:0})}>+ Nueva reserva</button>}</div>
+ {mode==='reservas'&&<section className={card}><h3 className="font-bold">Pata asada · 90 €</h3><PataNavidad area="admin" day={pataDay??date} change={setPataDay} combo={{date:pataDay??date,qty:0,select:qty=>setDraft({day:pataDay??date,qty})}}/></section>}
  {!loaded?<div className={card}>Cargando reservas…</div>:mode==='reservas'?<>
  <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[['Reservas sin anular',live.length,'#f1e4d7'],['Importe total',money(live.reduce((s,o)=>s+o.total_cents+pataAmount(o),0)),'#e4e9f4'],['Cobrado al reservar',money(live.reduce((s,o)=>s+o.deposit_cents+pataAmount(o),0)),'#dcece0'],['Pendiente de cobro',money(live.filter(o=>o.status!=='COLLECTED').reduce((s,o)=>s+Math.max(0,o.balance_cents),0)),'#f6e8d0']].map(([label,value,bg])=><div key={label} className="rounded-2xl border border-black/10 p-4" style={{background:String(bg)}}><p className="text-sm font-bold">{label}</p><p className="mt-1 text-2xl font-black tabular-nums">{value}</p></div>)}</div>
  {live.some(o=>o.status!=='COLLECTED'&&o.balance_cents<0)&&<p className="rounded-xl bg-amber-100 p-3 font-bold">Hay reservas con dinero pendiente de devolver: {money(live.filter(o=>o.status!=='COLLECTED').reduce((s,o)=>s+Math.max(0,-o.balance_cents),0))}. No se ha registrado ninguna devolución automáticamente.</p>}
