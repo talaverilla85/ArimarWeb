@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   // Conservamos el titulo y la URL por su historial de posicionamiento.
   title: 'Freiduría sin gluten en Gran Canaria | AriMar FoodLab',
   description:
-    'Freiduría en Playa de Arinaga: fingers de pollo crujiente, croquetas caseras, churros de pescado y otros fritos para llevar. Consulta disponibilidad y pide online.',
+    'Freiduría 100 % sin gluten en Playa de Arinaga (Agüimes, Gran Canaria). Croquetas caseras, fingers de pollo y fritos para recoger. Consulta qué hay hoy.',
   alternates: { canonical: pagePath },
   openGraph: {
     title: 'Freiduría sin gluten en Gran Canaria | AriMar FoodLab',
@@ -84,9 +84,10 @@ export default function FreiduriaSinGlutenGranCanariaPage() {
                 para llevar. Raciones para cuando te apetece algo sabroso sin tener que cocinar.
               </p>
               <p className="mt-4 max-w-xl leading-relaxed text-slate-600">
-                Nuestra freiduría forma parte de una cocina 100 % sin gluten.
-                Preparamos las raciones en Playa de Arinaga, Gran Canaria,
-                y su disponibilidad depende de la producción del día.
+                Nuestra freiduría forma parte de una cocina 100 % sin gluten,
+                en Avenida Polizón 67, Playa de Arinaga, dentro del municipio de Agüimes.
+                Si buscas una freiduría sin gluten en Agüimes o Arinaga,
+                consulta las raciones del día y ven a recoger tu pedido.
               </p>
               <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
                 <Link href={siteConfig.pickupUrl} className={primaryButton}>
@@ -220,6 +221,46 @@ export default function FreiduriaSinGlutenGranCanariaPage() {
         </div>
       </section>
 
+      <section className="bg-[#f8f5ef] py-16 md:py-20" aria-labelledby="freiduria-aguimes">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 md:grid-cols-[0.85fr_1.15fr] md:gap-16 lg:px-8">
+          <div>
+            <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-primary-800">
+              Para recoger en el sureste de Gran Canaria
+            </p>
+            <h2 id="freiduria-aguimes" className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
+              ¿Buscas una freiduría sin gluten en Agüimes?
+            </h2>
+          </div>
+          <div className="border-t-2 border-primary-500 pt-6">
+            <p className="text-lg leading-relaxed text-slate-700">
+              <strong>AriMar es una freiduría y casa de comidas 100 % sin gluten en Playa de Arinaga,
+              municipio de Agüimes.</strong> Preparamos croquetas, fingers y otras frituras
+              para llevar. Estamos en Avenida Polizón 67: puedes consultar qué tenemos
+              disponible, pedir online y recoger en el establecimiento.
+            </p>
+            <p className="mt-4 leading-relaxed text-slate-600">
+              Si vienes desde Cruce de Arinaga, Vecindario, El Doctoral o Ingenio,
+              comprueba primero los platos del día. No ofrecemos reparto a domicilio
+              ni servicio de comedor.
+            </p>
+            <p className="mt-4 leading-relaxed text-slate-600">
+              ¿Organizas un cumpleaños o una comida de grupo? También puedes
+              consultarnos por raciones y propuestas para compartir, preparadas
+              por encargo y recogidas en AriMar.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-6 text-sm font-bold">
+              <Link href="/encargos" className="text-primary-800 underline underline-offset-4 hover:text-primary-950">
+                Comida para cumpleaños y eventos →
+              </Link>
+              <a href={siteConfig.mapsUrl} target="_blank" rel="noopener noreferrer"
+                className="text-primary-800 underline underline-offset-4 hover:text-primary-950">
+                Dónde estamos ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="mx-auto max-w-4xl px-4 py-16 sm:px-6 md:py-20 lg:px-8" aria-labelledby="preguntas-freiduria">
         <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-primary-700">Antes de venir</p>
         <h2 id="preguntas-freiduria" className="mb-8 text-2xl font-bold text-slate-900 md:text-3xl">
@@ -238,6 +279,23 @@ export default function FreiduriaSinGlutenGranCanariaPage() {
             <p className="mt-3 leading-relaxed text-slate-600">
               Sí. Nuestra cocina y freiduría trabajan 100 % sin gluten.
               Si necesitas información sobre otros alérgenos, consúltanos antes de pedir.
+            </p>
+          </details>
+          <details className="group py-5">
+            <summary className="cursor-pointer font-semibold text-slate-900">¿Hay una freiduría 100 % sin gluten en Agüimes?</summary>
+            <p className="mt-3 leading-relaxed text-slate-600">
+              Sí. AriMar está en Playa de Arinaga, dentro del municipio de Agüimes,
+              en Avenida Polizón 67. Tenemos croquetas y otros fritos sin gluten para
+              recoger, sujetos a disponibilidad de cada día.
+            </p>
+          </details>
+          <details className="group py-5">
+            <summary className="cursor-pointer font-semibold text-slate-900">¿Puedo encargar fritos para un cumpleaños o una reunión?</summary>
+            <p className="mt-3 leading-relaxed text-slate-600">
+              Puedes consultar raciones de croquetas, fingers y otras elaboraciones
+              para compartir. Preparamos un presupuesto según los comensales,
+              la fecha y nuestra capacidad de producción. La comida se recoge en el local.
+              {' '}<Link href="/encargos" className="font-semibold text-primary-800 underline underline-offset-4">Ver encargos para eventos</Link>.
             </p>
           </details>
           <details className="group py-5">
