@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   // Se conserva el titulo y la URL actuales: la mejora es de intencion y contenido.
   title: 'Comida para llevar sin gluten en Gran Canaria | AriMar FoodLab',
   description:
-    'Comida casera y platos preparados para llevar en Gran Canaria: guisos, arroces, ensaladas y asados. Consulta la vitrina del día, pide online y recoge en Playa de Arinaga.',
+    'Comida casera preparada para llevar en Gran Canaria: guisos, arroces, asados y ensaladas 100 % sin gluten. Pide online y recoge en Playa de Arinaga (Agüimes).',
   alternates: {
     canonical: pagePath,
   },
@@ -106,9 +106,9 @@ export default function ComidaParaLlevarSinGlutenGranCanariaPage() {
                   <span className="mt-2 block text-primary-700">Hoy cocinamos nosotros.</span>
                 </h1>
                 <p className="mt-7 text-lg leading-relaxed text-slate-700 md:text-xl">
-                  ¿No te apetece cocinar? Tenemos platos preparados para llevar:
-                  guisos, arroces, ensaladas, asados y otras elaboraciones que
-                  van saliendo de nuestra cocina.
+                  ¿Buscas comida casera preparada para llevar en Gran Canaria?
+                  En AriMar cocinamos guisos, arroces, ensaladas, asados y otras
+                  elaboraciones 100 % sin gluten. Pide online y recoge en Playa de Arinaga.
                 </p>
                 <p className="mt-4 leading-relaxed text-slate-600">
                   Elige en nuestra vitrina o consulta desde el móvil qué hay hoy.
@@ -290,6 +290,48 @@ export default function ComidaParaLlevarSinGlutenGranCanariaPage() {
                 >
                   Ver ubicación y horario <span aria-hidden="true">→</span>
                 </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="py-16 md:py-20" aria-labelledby="platos-preparados-recogida">
+          <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 md:grid-cols-[0.82fr_1.18fr] md:gap-16 lg:px-8">
+            <div>
+              <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-primary-800">
+                Comida para llevar en Agüimes y Arinaga
+              </p>
+              <h2 id="platos-preparados-recogida" className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
+                ¿Dónde comprar comida preparada sin gluten?
+              </h2>
+            </div>
+            <div className="border-t-2 border-primary-500 pt-6">
+              <p className="text-lg leading-relaxed text-slate-700">
+                En <strong>AriMar, Avenida Polizón 67, Playa de Arinaga (Agüimes, Gran Canaria)</strong>,
+                encontrarás platos caseros preparados en una cocina 100 % sin gluten.
+                Puedes elegir en nuestra vitrina o comprobar la oferta diaria y pedir
+                para recoger en el local.
+              </p>
+              <p className="mt-4 leading-relaxed text-slate-600">
+                Si estás en Vecindario, El Doctoral, Cruce de Arinaga o Ingenio,
+                puedes venir a recoger la comida que hayas reservado.
+                No tenemos servicio a domicilio ni comedor; la disponibilidad
+                de cada plato cambia según lo que cocinemos ese día.
+              </p>
+              <p className="mt-4 leading-relaxed text-slate-600">
+                ¿Necesitas comida para un cumpleaños, una comunión o una reunión de empresa?
+                Además de las raciones diarias, <Link href="/encargos"
+                className="font-semibold text-primary-800 underline underline-offset-4">preparamos encargos para celebraciones</Link>,
+                con presupuesto y recogida acordada.
+              </p>
+              <div className="mt-7 flex flex-wrap gap-6">
+                <Link href={siteConfig.pickupUrl} className={orderButton}>
+                  Consultar los platos de hoy <span aria-hidden="true">→</span>
+                </Link>
+                <a href={siteConfig.mapsUrl} target="_blank" rel="noopener noreferrer"
+                   className="inline-flex min-h-12 items-center font-bold text-primary-800 underline underline-offset-4">
+                  Cómo llegar ↗
+                </a>
               </div>
             </div>
           </div>
