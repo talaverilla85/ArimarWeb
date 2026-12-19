@@ -8,12 +8,12 @@ const pageUrl = 'https://arimarfoodlab.es' + pagePath
 const chickenImage = '/images/arimar-20261023-pollos-asados.webp'
 
 export const metadata: Metadata = {
-  title: 'Pollo asado en Arinaga con papas y jugo | 13 € – AriMar',
+  title: 'Asadero de pollos en Arinaga | Pollo asado 13 € · AriMar',
   description:
-    'Pollo asado jugoso y dorado, con papas naturales en dados y su propio jugo por 13 €. Lo preparamos a diario. Pide para recoger en Playa de Arinaga.',
+    '¿Buscas un asadero de pollos en Playa de Arinaga? Pollo asado diario con papas y jugo por 13 €, en nuestra cocina 100 % sin gluten. Recogida en AriMar.',
   alternates: { canonical: pagePath },
   openGraph: {
-    title: 'Pollo asado con papas y su jugo · 13 € | AriMar',
+    title: 'Asadero de pollos en Arinaga | Pollo asado con papas · AriMar',
     description:
       'Pollo asado a diario con papas naturales cortadas en dados y su propio jugo. Todo por 13 € para recoger en Playa de Arinaga.',
     type: 'website',
@@ -71,7 +71,7 @@ export default function PollosAsadosArinagaPage() {
             <div className="grid items-center gap-10 lg:grid-cols-[0.88fr_1.12fr] lg:gap-14">
               <div className="max-w-xl">
                 <p className="mb-5 text-xs font-bold uppercase tracking-[0.19em] text-primary-700 md:text-sm">
-                  Pollo asado · Playa de Arinaga
+                  Asadero de pollos · Playa de Arinaga
                 </p>
                 <h1 className="text-balance text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl lg:text-[3.7rem]">
                   Pollo asado en Arinaga.
@@ -245,9 +245,12 @@ export default function PollosAsadosArinagaPage() {
             </div>
             <div className="space-y-5 text-lg leading-relaxed text-slate-700">
               <p>
-                Preparamos pollo asado todos los días en AriMar, en Avenida Polizón 67,
+                En AriMar, nuestra casa de comidas y freiduría 100 % sin gluten,
+                preparamos pollo asado todos los días en Avenida Polizón 67,
                 Playa de Arinaga (Agüimes, Gran Canaria).
-                Puedes acercarte al local o consultar las unidades disponibles y
+                Si buscas un asadero de pollos o asador de pollos en Arinaga,
+                aquí puedes comprarlo con papas naturales y su propio jugo,
+                por 13 €. Puedes consultar las unidades disponibles y
                 pedir online para recoger.
               </p>
               <p className="text-base text-slate-600">
@@ -283,6 +286,60 @@ export default function PollosAsadosArinagaPage() {
                   Ver la carta completa <span aria-hidden="true">→</span>
                 </Link>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-[#f8f5ef] py-16 md:py-20" aria-labelledby="faq-asadero-pollos">
+          <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 md:grid-cols-[0.86fr_1.14fr] md:gap-16 lg:px-8">
+            <div>
+              <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-primary-800">
+                Antes de recoger tu pollo
+              </p>
+              <h2 id="faq-asadero-pollos" className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
+                Preguntas sobre nuestro asador de pollos
+              </h2>
+            </div>
+            <div className="divide-y divide-slate-200 border-y border-slate-200">
+              <details className="py-5">
+                <summary className="cursor-pointer font-semibold text-slate-900">
+                  ¿Hay un asadero de pollos en Playa de Arinaga?
+                </summary>
+                <p className="mt-3 leading-relaxed text-slate-600">
+                  En AriMar preparamos pollo asado todos los días. Somos una casa de comidas y
+                  freiduría 100 % sin gluten con pollos asados para llevar, en
+                  Avenida Polizón 67, Playa de Arinaga (Agüimes, Gran Canaria).
+                </p>
+              </details>
+              <details className="py-5">
+                <summary className="cursor-pointer font-semibold text-slate-900">
+                  ¿Cuánto cuesta el pollo asado y qué incluye?
+                </summary>
+                <p className="mt-3 leading-relaxed text-slate-600">
+                  Nuestro pollo asado cuesta 13 € e incluye papas naturales cortadas
+                  en dados y el jugo del propio asado. Consulta la disponibilidad
+                  diaria antes de desplazarte.
+                </p>
+              </details>
+              <details className="py-5">
+                <summary className="cursor-pointer font-semibold text-slate-900">
+                  ¿Puedo comprar pollo asado si vivo en Vecindario o El Doctoral?
+                </summary>
+                <p className="mt-3 leading-relaxed text-slate-600">
+                  Sí, puedes pedir online y recogerlo en AriMar, Playa de Arinaga.
+                  No ofrecemos reparto a domicilio. Comprueba las unidades
+                  disponibles antes de venir.
+                </p>
+              </details>
+              <details className="py-5">
+                <summary className="cursor-pointer font-semibold text-slate-900">
+                  ¿El pollo asado de AriMar es sin gluten?
+                </summary>
+                <p className="mt-3 leading-relaxed text-slate-600">
+                  Sí. Toda nuestra cocina es 100 % sin gluten. Para consultar
+                  otros alérgenos o ingredientes, pregunta al equipo antes de comprar.
+                </p>
+              </details>
             </div>
           </div>
         </section>
