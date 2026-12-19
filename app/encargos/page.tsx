@@ -22,12 +22,12 @@ const mainImage = '/images/arimar-20261023-costillas-asadas.webp'
 export const metadata: Metadata = {
   title: 'Catering sin gluten en Gran Canaria para recoger | AriMar',
   description:
-    'Comida para cumpleaños, comuniones y eventos en Gran Canaria: picoteo, asados y platos caseros 100 % sin gluten. Encarga y recoge en Playa de Arinaga.',
+    'Catering en Gran Canaria para cumpleaños, comuniones y eventos: asados, picoteo y comida casera 100 % sin gluten. Presupuesto y recogida en Playa de Arinaga.',
   alternates: { canonical: pagePath },
   openGraph: {
     title: 'Catering sin gluten en Gran Canaria para recoger | AriMar',
     description:
-      'Nosotros cocinamos, tú celebras. Comida casera 100 % sin gluten por encargo para cumpleaños, comuniones y reuniones. Recogida en Playa de Arinaga.',
+      'Catering para llevar en Gran Canaria: comida casera 100 % sin gluten para cumpleaños, comuniones y eventos. Preparación por encargo y recogida en AriMar.',
     url: pageUrl,
     type: 'website',
     locale: 'es_ES',
@@ -126,9 +126,9 @@ const pasos = [
 
 const dudas = [
   {
-    pregunta: '¿Preparáis catering para cumpleaños y comuniones en Gran Canaria?',
+    pregunta: '¿Ofrecéis catering para cumpleaños, comuniones y eventos en Gran Canaria?',
     respuesta:
-      'Sí. En AriMar preparamos comida casera por encargo para cumpleaños, comuniones, bautizos, reuniones familiares y eventos de empresa. Nuestro formato actual es catering para llevar: se recoge en el local de Playa de Arinaga, sin servicio en el lugar del evento.',
+      'Sí. AriMar ofrece catering de comida casera 100 % sin gluten para recoger, por encargo para cumpleaños, comuniones, bautizos, reuniones familiares y eventos de empresa. Lo recoges en el local de Playa de Arinaga; no ofrecemos entrega, montaje ni servicio en el lugar del evento.',
   },
   {
     pregunta: '¿Toda la comida para eventos es sin gluten?',
@@ -168,7 +168,7 @@ const dudas = [
 ] as const
 
 const mensajePresupuesto = [
-  'Hola, AriMar. Quiero pedir presupuesto de comida para una celebración.',
+  'Hola, AriMar. Quiero pedir presupuesto de catering para recoger para una celebración.',
   '',
   'Tipo de evento (cumpleaños, comunión, bautizo, reunión de empresa, etc.):',
   'Fecha de la celebración:',
@@ -227,9 +227,9 @@ export default function Encargos() {
 
       <section className={s.hero}>
         <div className={s.copy}>
-          <p className={s.label}>Encargos · Playa de Arinaga</p>
+          <p className={s.label}>Catering sin gluten · Para recoger en Playa de Arinaga</p>
           <h1>Nosotros cocinamos,<br/><em>tú celebras.</em></h1>
-          <p><strong>Catering para llevar en Gran Canaria.</strong> Preparamos comida casera 100 % sin gluten para cumpleaños, comuniones y reuniones. Tú la recoges en AriMar y disfrutas de tu gente.</p>
+          <p><strong>Catering para llevar en Gran Canaria.</strong> Preparamos comida casera 100 % sin gluten para cumpleaños, comuniones, bautizos y eventos de empresa. Eliges los platos con nosotros, recoges tu pedido en AriMar, Playa de Arinaga, y disfrutas de tu gente. Sin reparto ni servicio de camareros.</p>
           <div className={s.actions}>
             <a className={s.button} href="#presupuesto">Pedir presupuesto →</a>
             <a href="#que-preparamos">Ver platos ↓</a>
@@ -244,6 +244,7 @@ export default function Encargos() {
       <section className={s.food} id="que-preparamos">
         <p className={s.label}>Ideas para tu menú</p>
         <h2>¿Qué ponemos en la mesa?</h2>
+        <p>Un catering de comida casera para compartir: bandejas de picoteo, croquetas, fingers, pata asada y platos para grupos. Preparación por encargo, según fecha y disponibilidad.</p>
         <div className={s.dishes}>
           {referencias.map(ref=><article key={ref.numero}>
             <div className={s.photo}><Image fill sizes="(max-width:760px) 93vw, 30vw" src={ref.image} alt={ref.alt}/></div>
@@ -263,7 +264,7 @@ export default function Encargos() {
         <EventQuote celebrations/>
       </section>
       <section className={s.events}>
-        <div><p className={s.label}>Comida por encargo en Gran Canaria</p><h2>Para cada ocasión,<br/><em>su menú.</em></h2></div>
+        <div><p className={s.label}>Catering para cumpleaños, comuniones y empresas</p><h2>Para cada ocasión,<br/><em>su menú.</em></h2></div>
         <div>{tipoEventos.map(e=><article key={e.numero}><h3>{e.titulo}</h3><p>{e.texto}</p></article>)}</div>
       </section>
       <section className={s.roast}>
@@ -273,7 +274,7 @@ export default function Encargos() {
           <Link href={referencias[1].href}>Ver la pata asada y reservar →</Link></div>
       </section>
       <section className={s.steps}>
-        <h2>Cómo hacer tu encargo</h2>
+        <h2>Cómo pedir tu catering para recoger</h2>
         <ol>{pasos.map(p=><li key={p.numero}><em>{p.numero}</em><h3>{p.titulo}</h3><p>{p.texto}</p></li>)}</ol>
       </section>
       <section className={s.kitchen}>
