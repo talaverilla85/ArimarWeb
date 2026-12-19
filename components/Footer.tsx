@@ -38,7 +38,7 @@ export default function Footer() {
             </p>
             <ul className="space-y-2">
               <li><Link href="/hoy">Comida para recoger</Link></li>
-              <li><Link href="/encargos">Encargos y celebraciones</Link></li>
+              <li><Link href="/encargos">Catering para recoger y celebraciones</Link></li>
               <li><Link href="/experiencias">Talleres de cocina</Link></li>
               <li><Link href="/sin-gluten-gran-canaria">100 % sin gluten</Link></li>
               <li><Link href="/en/gluten-free-gran-canaria" lang="en">Gluten-free in Gran Canaria</Link></li>
