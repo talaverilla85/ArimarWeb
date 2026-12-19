@@ -26,7 +26,7 @@ export default function Home() {
         <div>
           <p className={s.label}>Comida para llevar en Gran Canaria</p>
           <h2 id="comida-dia-a-dia-heading">Nos vemos en <em>la vitrina.</em></h2>
-          <p>Hay días de arroz y otros de potaje. En nuestra casa de comidas en Playa de Arinaga encontrarás también pollo asado, tortillas, ensaladas y guisos que cambian según el día.</p>
+          <p>Hay días de arroz y otros de potaje. En nuestra casa de comidas en Playa de Arinaga encontrarás también <Link href="/pollos-asados-arinaga" className="font-semibold underline underline-offset-4">pollo asado con papas</Link>, tortillas, ensaladas y guisos que cambian según el día. Somos también freiduría y asador de pollos para llevar.</p>
           <p>Puedes elegir aquí mismo o consultar qué queda y hacer tu pedido antes de salir de casa.</p>
           <div className={s.actions}>
             <Link className={s.button} href={siteConfig.pickupUrl}>Consultar y pedir →</Link>
