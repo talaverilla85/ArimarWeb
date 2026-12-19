@@ -47,9 +47,9 @@ export default function Home() {
       <section className={s.roast} aria-labelledby="asados-home-heading">
         <Image src="/images/arimar-20261023-pata-horno.webp" alt="Pata asada canaria en el horno de AriMar" fill sizes="100vw" className="object-cover"/>
         <div>
-          <p className={s.label}>Encargos y celebraciones</p>
+          <p className={s.label}>Catering sin gluten · Encargos y celebraciones</p>
           <h2 id="asados-home-heading">¿Cuántos vienen <em>a comer?</em></h2>
-          <p>Para esas comidas en las que hay que buscar más sillas, preparamos pata asada y comida por encargo para cumpleaños, comuniones y reuniones. Todo 100 % sin gluten para recoger en Playa de Arinaga.</p>
+          <p>Para esas comidas en las que hay que buscar más sillas, ofrecemos catering para llevar: pata asada y comida casera por encargo para cumpleaños, comuniones y reuniones. Todo 100 % sin gluten para recoger en Playa de Arinaga.</p>
           <div className={s.actions}>
             <Link className={s.button} href="/pata-asada-gran-canaria">Ver la pata asada →</Link>
             <Link className={s.link} href="/encargos">Catering para llevar y encargos →</Link>
