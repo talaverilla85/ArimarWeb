@@ -17,8 +17,8 @@ export default function Footer() {
               Tú disfruta, nosotros cocinamos.
             </p>
             <p className="text-slate-600 text-sm leading-relaxed mb-4">
-              Casa de comidas y freiduría en Playa de Arinaga, Gran Canaria. Comida casera para llevar,
-              apta para celíacos y pensada para todo el mundo.
+              Casa de comidas, freiduría y asador de pollos en Playa de Arinaga, Gran Canaria.
+              Comida casera 100 % sin gluten para llevar, con recogida en AriMar.
             </p>
             <p className="text-slate-600 text-sm leading-relaxed" aria-label="Nombre, dirección y teléfono">
               <span className="font-semibold text-slate-800">AriMar FoodLab</span>
@@ -38,6 +38,8 @@ export default function Footer() {
             </p>
             <ul className="space-y-2">
               <li><Link href="/hoy">Comida para recoger</Link></li>
+              <li><Link href="/freiduria-sin-gluten-gran-canaria">Freiduría sin gluten en Arinaga</Link></li>
+              <li><Link href="/pollos-asados-arinaga">Asadero de pollos en Arinaga</Link></li>
               <li><Link href="/encargos">Catering para recoger y celebraciones</Link></li>
               <li><Link href="/experiencias">Talleres de cocina</Link></li>
               <li><Link href="/sin-gluten-gran-canaria">100 % sin gluten</Link></li>
