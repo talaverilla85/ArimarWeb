@@ -254,6 +254,19 @@ export default function PollosAsadosArinagaPage() {
                 Atendemos de 11:30 a 16:00, salvo cambios puntuales de horario.
                 El pollo está disponible hasta agotar existencias.
               </p>
+              <p className="text-base text-slate-600">
+                ¿Quieres comprar pollo asado si estás en Vecindario, El Doctoral,
+                Cruce de Arinaga o Ingenio? Puedes consultar las unidades del día
+                y encargar tu pollo con papas y jugo para recogerlo en AriMar.
+                No ofrecemos reparto a domicilio.
+              </p>
+              <p className="text-base text-slate-600">
+                Para otras opciones de comida casera preparada,
+                {' '}<Link href="/comida-para-llevar-sin-gluten-gran-canaria"
+                  className="font-semibold text-primary-700 underline decoration-primary-300 underline-offset-4">
+                  conoce nuestra casa de comidas para llevar
+                </Link>.
+              </p>
               <div className="flex flex-wrap gap-5 pt-2 text-base font-semibold">
                 <a
                   href={siteConfig.mapsUrl}
