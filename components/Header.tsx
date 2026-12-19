@@ -6,9 +6,9 @@ import Logo from './Logo'
 import {siteConfig} from '@/lib/siteConfig'
 import type {Banner} from '@/lib/avisosWeb'
 
-const main=[['/carta','Carta'],['/encargos','Encargos'],['/experiencias','Experiencias']]
+const main=[['/carta','Carta'],['/encargos','Catering y encargos'],['/experiencias','Experiencias']]
 const about=[['/nuestra-cocina','Nuestra cocina'],['/valores','Valores'],['/sin-gluten-gran-canaria','100 % sin gluten'],['/preguntas-frecuentes','Preguntas frecuentes']]
-const mobile=[main[0],['/encargos','Encargos y celebraciones'],['/experiencias','AriMar Experiencias'],about[2],about[0],about[1],['/contacto','Ubicación y contacto'],about[3]]
+const mobile=[main[0],['/encargos','Catering para recoger y celebraciones'],['/experiencias','AriMar Experiencias'],about[2],about[0],about[1],['/contacto','Ubicación y contacto'],about[3]]
 
 export default function Header(){
  const path=usePathname()
