@@ -35,7 +35,7 @@ export default async function HeroSection() {
       {isNavidadCampaignOpen(day) && (
         <Link href="/navidad" prefetch={false} className={s.season}>
           <strong>✧ Navidad en AriMar</strong>
-          <span>{canBook ? 'Encargos con 7 días de antelación' : 'El plazo de encargos ha finalizado'}</span>
+          <span>{canBook ? 'Solicitudes hasta el 28 de diciembre a las 16:00 h' : 'El plazo de encargos ha finalizado'}</span>
           <b>{canBook ? 'Crea tu menú' : 'Ver carta de Navidad'} →</b>
         </Link>
       )}
