@@ -1,5 +1,10 @@
 export const NAVIDAD_LAST_DAY='2027-01-06'
 export const NAVIDAD_ADVANCE_DAYS=7
+// Plazo público especial para solicitar menús. Canarias está en UTC en diciembre.
+// Esta fecha límite NO afecta a los encargos internos de administración o mostrador.
+export const NAVIDAD_MENU_CUTOFF_LOCAL='2026-12-28T16:00'
+export const NAVIDAD_MENU_CUTOFF=Date.parse('2026-12-28T16:00:00Z')
+export const isNavidadMenuOpen=(now=Date.now())=>now<NAVIDAD_MENU_CUTOFF
 export const canaryDate=(now=new Date())=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Atlantic/Canary',year:'numeric',month:'2-digit',day:'2-digit'}).format(now)
 export const isNavidadCampaignOpen=(day=canaryDate())=>day<=NAVIDAD_LAST_DAY
 export function earliestNavidadPickup(day=canaryDate()){
@@ -16,7 +21,11 @@ export function isCounterPickupAllowed(date:string,day=canaryDate()){
  return !Number.isNaN(parsed.getTime())&&parsed.toISOString().slice(0,10)===date&&isNavidadCampaignOpen(day)&&date>=day&&date<=NAVIDAD_LAST_DAY
 }
 
-export function isNavidadPickupAllowed(date:string,day=canaryDate(),now=Date.now()){
- return isCounterPickupAllowed(date,day)&&(date>=earliestNavidadPickup(day)||
-  (christmasExtension(now)&&(date==='2026-12-24'||date==='2026-12-25')))
+export function isNavidadPickupAllowed(date:string,day=canaryDate(),now=Date.now(),cutoffLocal?:string){
+ // La web pública respeta el cierre del 28/12 a las 16:00 y, si existe,
+ // también el cierre específico configurado para esa fecha en administración.
+ // En diciembre y enero la hora de Canarias coincide con UTC.
+ const cutoff=cutoffLocal?Date.parse(cutoffLocal+':00Z'):NAVIDAD_MENU_CUTOFF
+ return isCounterPickupAllowed(date,day)&&isNavidadMenuOpen(now)&&
+  Number.isFinite(cutoff)&&now<cutoff
 }
