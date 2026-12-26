@@ -8,8 +8,7 @@ import Link from 'next/link'
 import { getWhatsAppUrl, siteConfig } from '@/lib/siteConfig'
 import {
   isNavidadCampaignOpen,
-  earliestNavidadPickup,
-  NAVIDAD_LAST_DAY,
+  isNavidadMenuOpen,
 } from '@/lib/navidadSeason'
 
 // La campaña de Navidad se muestra solo mientras se admitan encargos.
@@ -182,7 +181,7 @@ const urlPresupuesto = getWhatsAppUrl(mensajePresupuesto)
 
 export default function Encargos() {
   const campanaNavidad =
-    isNavidadCampaignOpen() && earliestNavidadPickup() <= NAVIDAD_LAST_DAY
+    isNavidadCampaignOpen() && isNavidadMenuOpen()
 
   const faqJsonLd = {
     '@context': 'https://schema.org',
