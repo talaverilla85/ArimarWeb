@@ -126,7 +126,7 @@ export default function NavidadCounter({admin=false,initialDay='',initialQty=0,o
  }
  @media (max-width:500px) {#nav-counter .counter-deposit {flex-wrap:wrap;gap:4px}}
  }`}</style>
- <div className="mb-4 flex flex-wrap items-center justify-between gap-2">{back}{!admin&&<button type="button" className="counter-secondary min-h-11 rounded-xl border px-4 font-bold" disabled={busy} onClick={async()=>{try{await request('session','DELETE');setAuth(false);setCatalog(null);reset()}catch(e){setError((e as Error).message)}}}>Salir</button>}</div>
+ <div className="mb-4 flex flex-wrap items-center justify-between gap-2">{back}{!admin&&<Link href="/mostrador/historial" className="counter-secondary min-h-11 rounded-xl border px-4 py-2 font-bold">🧾 Histórico de pedidos / Reimprimir</Link>}{!admin&&<button type="button" className="counter-secondary min-h-11 rounded-xl border px-4 font-bold" disabled={busy} onClick={async()=>{try{await request('session','DELETE');setAuth(false);setCatalog(null);reset()}catch(e){setError((e as Error).message)}}}>Salir</button>}</div>
  {receipt?<><div className="mb-4 rounded-2xl border border-teal-300 bg-teal-50 p-4"><h1 className="text-2xl font-black text-teal-900">Reserva guardada</h1><p className="mt-1">El cobro se ha registrado. Se abre la impresión automáticamente. Si no sale el ticket, puedes volver a imprimirlo.</p></div>
  <div id="counter-ticket" className="mx-auto max-w-md rounded-xl border bg-white p-5 text-sm shadow-sm">
  <div className="text-center"><h2 className="text-2xl font-black">AriMar</h2><p>100 % sin gluten · Playa de Arinaga</p><p className="mt-2 font-black">JUSTIFICANTE DE RESERVA NAVIDAD 2026</p><p className="mt-2 break-all font-mono text-xs font-bold">{receipt.reference}</p></div>
