@@ -79,11 +79,12 @@ export default function HistorialPedidos(){
  const menuCount=orders.filter(p=>p.tipo==='MENU').length
  const pataCount=orders.filter(p=>p.tipo==='PATA').length
 
- return <main className="mx-auto max-w-7xl px-3 pb-20 pt-24 text-[#243d3c] sm:px-6 sm:pt-28">
+ return <section className="mx-auto max-w-7xl px-3 pb-20 pt-24 text-[#243d3c] sm:px-6 sm:pt-28">
   <style>{`@media print {
     @page {margin:3mm}
     html,body {background:white!important;color:black!important}
     body * {visibility:hidden!important}
+    body *:has(#historial-ticket) {overflow:visible!important;max-height:none!important;max-width:none!important;position:static!important}
     #historial-ticket,#historial-ticket * {visibility:visible!important}
     #historial-ticket {position:absolute!important;top:0!important;left:0!important;
       width:72mm!important;max-width:72mm!important;min-height:0!important;
@@ -234,5 +235,5 @@ export default function HistorialPedidos(){
      </div>
     </div>
    </div>}
- </main>
+ </section>
 }
