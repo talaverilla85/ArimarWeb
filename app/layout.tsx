@@ -12,8 +12,7 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://arimarfoodlab.es'),
   title: 'AriMar | Comida casera y freiduría 100% sin gluten en Arinaga',
   icons: {
-    icon: '/favicon.ico',
-    apple: '/apple-touch-icon.png',
+    icon: { url: '/favicon.svg', type: 'image/svg+xml', sizes: 'any' },
   },
   description:
     'Casa de comidas, freiduría y asadero de pollos 100 % sin gluten en Playa de Arinaga, Gran Canaria. Comida casera para llevar, pollo asado, croquetas, guisos y arroces.',
