@@ -2,13 +2,13 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { siteConfig } from '@/lib/siteConfig'
 import { connection } from 'next/server'
-import { canaryDate, earliestNavidadPickup, isNavidadCampaignOpen, NAVIDAD_LAST_DAY } from '@/lib/navidadSeason'
+import { canaryDate, isNavidadCampaignOpen, isNavidadMenuOpen } from '@/lib/navidadSeason'
 import s from './portada.module.css'
 
 export default async function HeroSection() {
   await connection()
   const day = canaryDate()
-  const canBook = earliestNavidadPickup(day) <= NAVIDAD_LAST_DAY
+  const canBook = isNavidadMenuOpen()
   return (
     <section className={s.opening} aria-labelledby="portada-titulo">
       <div className={s.cover}>
